@@ -1,3 +1,4 @@
+import {own} from '../data.js'
 import * as T from 'three'
 import {pace} from './pace.js'
 import {EMOTES,place,showing} from '../core/people.js'
@@ -17,7 +18,7 @@ export const motions=()=>once('moves.bin',async()=>{
 })
 const paint={coat:0,pale:1,marks:2}
 let kinds
-export const looks=()=>kinds??=fetch(new URL('kinds.json',base)).then(r=>r.ok?r.json():Promise.reject(Error('kinds.json · '+r.status))).catch(e=>{kinds=null;throw e})
+export const looks=()=>kinds??=own('public/people/kinds.json').catch(e=>{kinds=null;throw e})
 
 const files=new Map()
 const once=(key,load)=>files.get(key)??files.set(key,load().catch(e=>{files.delete(key);throw e})).get(key)

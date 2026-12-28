@@ -24,14 +24,18 @@ export async function readJSON(response,limit){
   return JSON.parse(new TextDecoder().decode(bytes))
 }
 
-// A file of the page itself. The network can fail for a moment, so ask three times.
+// A file of the page itself. The network can fail for a moment, or never answer at all, so ask three times and wait only so long.
 export async function own(path,limit=4*1024**2){
   for(let n=0;;n++) try{
-    const r=await fetch(new URL(path,home))
-    if(!r.ok) throw Error(String(r.status))
-    return await readJSON(r,limit)
+    const stop=new AbortController(),late=setTimeout(()=>stop.abort(),[8000,20000,45000][n])
+    try{
+      const r=await fetch(new URL(path,home),{signal:stop.signal,...(n?{cache:'reload'}:{})})
+      if(!r.ok) throw Object.assign(Error(String(r.status)),{status:r.status})
+      return await readJSON(r,limit)
+    }catch(e){throw stop.signal.aborted?Error('no answer'):e}
+    finally{clearTimeout(late)}
   }catch(e){
-    if(n>1) throw Error(path+' · '+e.message)
+    if(n>1) throw Object.assign(Error(path+' · '+e.message),{status:e.status})
     await new Promise(done=>setTimeout(done,400*3**n))
   }
 }

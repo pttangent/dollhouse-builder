@@ -1,5 +1,4 @@
-import catalogue from '../../public/catalogue.json' with {type:'json'}
-import finishes from '../../public/finishes.json' with {type:'json'}
+import {stock} from './stock.js'
 import {check} from '../index.js'
 import {normalizeBrief,random,round} from './brief.js'
 import {area,nearby,programme} from './rooms.js'
@@ -12,16 +11,16 @@ import {revise as resize,mix as combine,retained} from './edit.js'
 export {questions,normalizeBrief} from './brief.js'
 export {compare,learn,distance,diversity} from './preferences.js'
 export {daylight,sun,lampsAt} from './daylight.js'
-export function score(plan,brief,settings=catalogue){return evaluate(plan,brief,settings)}
+export function score(plan,brief,settings=stock.catalogue){return evaluate(plan,brief,settings)}
 export function revise(plan,brief,request,settings={}){
-  return resize(plan,brief,request,{catalogue:settings.catalogue??(settings.items||Array.isArray(settings)?settings:catalogue)})
+  return resize(plan,brief,request,{catalogue:settings.catalogue??(settings.items||Array.isArray(settings)?settings:stock.catalogue)})
 }
 export function mix(a,b,take={},settings={}){
   if(a?.a&&a.b){
     if(Array.isArray(b)) return mix(b[0],b[1],a,take)
     if(a.a.rooms||a.a.plan) return mix(a.a,a.b,a.parts??{b:a.take,keep:a.keep},a)
   }
-  return combine(a,b,take,{catalogue:settings.catalogue??take.catalogue??catalogue})
+  return combine(a,b,take,{catalogue:settings.catalogue??take.catalogue??stock.catalogue})
 }
 
 const words=(en,zh)=>({en,zh})
@@ -75,7 +74,7 @@ function distinguish(choices){
 }
 
 export function options(input,settings={}){
-  const b=normalizeBrief(input),lib=settings.catalogue??catalogue
+  const b=normalizeBrief(input),lib=settings.catalogue??stock.catalogue
   if(settings.seed!=null) b.seed=settings.seed
   const count=Math.max(1,Math.floor(settings.count??3))
   const previous=settings.plan??settings.base??b.base??b.plan
@@ -83,7 +82,7 @@ export function options(input,settings={}){
   const base=(fixed||b.keep?.length)&&previous
   const parent=b.parent??base?.option??'house-'+Math.floor(random(JSON.stringify(b))()*2**32).toString(36)
   const studio=programme(b).studio
-  const plans=base?retained(base,b,lib):layouts(b,settings.finishes??finishes,Math.max(studio?33:15,count*4))
+  const plans=base?retained(base,b,lib):layouts(b,settings.finishes??stock.finishes,Math.max(studio?33:15,count*4))
   const chosen=[],failures=new Set()
   let j=0
   for(const plan of plans){

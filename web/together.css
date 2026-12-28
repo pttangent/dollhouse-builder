@@ -143,3 +143,4 @@ html[data-space] body:not(.arranging) :is(header,#drawer,#topbar,#dock,#tool-hin
 #life .round.primary{background:var(--accent);color:#fff;font-weight:700;padding:0 17px}
 #life .round.primary span{display:inline}
 .home #new-plot{display:none}
+#waiting p{margin:0;max-width:300px;text-align:center;overflow-wrap:anywhere}#waiting p:empty,#waiting.stuck i{display:none}

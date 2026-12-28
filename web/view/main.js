@@ -9,6 +9,7 @@ import {catalogueDrawer} from './catalogue.js'
 import {files} from './files.js'
 import {starters} from './build/start.js'
 import {own} from '../data.js'
+import {stock} from '../core/design/stock.js'
 import {tryLiving} from './build/round.js'
 import {handCommands} from './build/commands.js'
 
@@ -81,21 +82,21 @@ function translate() {
   for (const e of all('[data-placeholder]')) e.placeholder=t(...e.dataset.placeholder.split('|'))
 }
 async function read(file,fallback) {
-  const r=await fetch(new URL(file,base))
-  if (r.status===404) {
+  try {return await own('public/'+file,32*1024**2)} catch(e) {
+    if (e.status!==404) throw e
     notice('本地素材还未就绪','Local assets are not ready')
     return fallback
   }
-  if (!r.ok) throw Error(file+' · '+r.status)
-  return r.json()
 }
 async function main() {
+  window.dollhouseStarted=true
   icons()
   translate()
   if (script==='hant') undoScript=traditional()
   const [catalogue,finishes]=await Promise.all([
     read('catalogue.json',{categories:[],items:[]}),read('finishes.json',{finishes:[]})
   ])
+  Object.assign(stock,{catalogue,finishes})
   const assets=new Map(catalogue.items.map(a=>[a.id,a]))
   const ui={$,all,t,el,button,pressed,name,options,assets,run,notice,panel,mobile,check:p=>core.check(p,catalogue),
     finishes:finishes.finishes,open:(...args)=>desk.open(...args),get plan(){return plan},get view(){return view},get tab(){return tab},
@@ -300,6 +301,8 @@ function missing({error}) {
   })
 }
 main().catch(e=>{
+  // The cover of a Space tells it
+  document.documentElement.dataset.failed=e.message
   console.error(e)
   $('#note').hidden=false
   $('#note').textContent=e.message

@@ -6,7 +6,7 @@ import {alone} from './core/alone.js'
 import {face} from './view/portrait.js'
 import {hud,icon} from './life.js'
 
-const NAMES={golden:['黄金猎犬','Golden retriever'],collie:['边境牧羊犬','Border collie'],shiba:['柴犬','Shiba'],husky:['哈士奇','Husky'],
+const NAMES={golden:['黄金猎犬','Golden retriever'],collie:['边境牧羊犬','Border collie'],shiba:['柴犬','Shiba'],husky:['哈士奇','Husky'],sake:['唐狗','Tugou'],
   blackcat:['黑猫','Black cat'],orangecat:['橘猫','Orange cat'],greycat:['灰白猫','Grey cat'],peachcat:['奶桃猫','Peach cat']}
 const PARTNAMES={coat:['毛色','Coat'],pale:['浅色','Pale'],marks:['花纹','Marks'],eyes:['眼睛','Eyes']}
 const DOING={auto:['自己找事做','Whatever it likes'],read:['看书','Read','reading'],work:['工作','Work','working'],play:['打电动','Play a game','playing a game'],bath:['洗澡','Wash','washing'],

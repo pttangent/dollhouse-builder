@@ -20,7 +20,7 @@ space  --catalogue near   (default) every other thing is still in the drawer and
                           or a house.json of your own: --layout 'cosy.json=Two desks by the window'. A cosy.webp or .png beside it is its picture.
        --people           all animals and their movements as files (38 MB): for a page that may not fetch from elsewhere
 """
-import argparse,json,re,sys,urllib.request
+import argparse,json,posixpath,re,sys,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -117,6 +117,22 @@ def space(source,house,folder,add,catalogue,people,residents,building=True,layou
     size=fetch(source,jobs,folder)
     write=lambda p,d:((folder/p).parent.mkdir(parents=True,exist_ok=True),(folder/p).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')),'utf8'))
     write('public/catalogue.json',lib);write('public/finishes.json',fin);write('public/sets.json',sets)
+    # Every script at once. Found one by one they stand in line, and behind a slow door that takes longer than anybody waits.
+    have,seen,line=set(jobs.values()),[],['view/main.js','together.js']
+    while line:
+        b=line.pop(0)
+        if b in seen or b not in have:continue
+        seen.append(b)
+        for ref in re.findall(r'''(?:from|import)\s*\(?\s*['"]([^'"]+)['"]''',(folder/b).read_text('utf8')):
+            if ref=='three':line.append('vendor/three.module.js')
+            elif ref.startswith('three/addons/'):line.append('vendor/jsm/'+ref[13:])
+            elif ref.startswith('.'):line.append(posixpath.normpath(posixpath.join(posixpath.dirname(b),ref)))
+    ahead=''.join(f'  <link rel="modulepreload" href="./{b}">\n' for b in seen)
+    html=(folder/'index.html').read_text('utf8')
+    for a,b in (('<body>','<body>\n  <div id="waiting"><i></i><p></p><button type="button" class="primary" hidden></button><button type="button" hidden></button></div>\n  <script src="./waiting.js"></script>'),('</head>','  <link rel="stylesheet" href="./together.css">\n'+ahead+'</head>')):
+        if html.count(a)!=1:raise SystemExit('index.html has changed: '+a)
+        html=html.replace(a,b)
+    (folder/'index.html').write_text(html,'utf8');(folder/'waiting.js').write_bytes(source.read('kit/space/waiting.js'))
     # The page opens plans/studio.json by itself, so the chosen house takes that place
     write('plans/studio.json',plan);shelf=[]
     # The house it opens with is one of them, so that one can come back to it
@@ -155,12 +171,8 @@ def backend(source,house,folder,add,layouts):
     dump=lambda d:json.dumps(d,ensure_ascii=False,separators=(',',':'))
     put('server/src/dollhouse/house.js','// Written by kit/pull.py. The same house as page/plans/studio.json.\nexport const plan='+dump(plan)+'\nexport const items='+dump(items)+'\nexport const layouts='+dump([{'id':h['id'],'name':h.get('name') or h['zh'],'words':h.get('words') if isinstance(h.get('words'),str) else (h.get('words') or {}).get('zh',''),'plan':json.loads((page/h['plan']).read_text('utf8'))} for h in shelf])+'\n')
     for f in ('actions.ts','schema.ts','identity.ts'):put('server/src/'+f,source.read('kit/space/'+f).decode('utf8'))
-    put('client/src/bridge.ts',source.read('kit/space/bridge.ts').decode('utf8'));put('page/waiting.js',source.read('kit/space/waiting.js').decode('utf8'));put('README.md',source.read('kit/space/README.md').decode('utf8'))
-    html=(page/'index.html').read_text('utf8')
-    for a,b in (('<html ','<html data-space '),('<body>','<body>\n  <div id="waiting"><i></i><button type="button"></button></div>\n  <script src="./waiting.js"></script>'),('</head>','  <link rel="stylesheet" href="./together.css">\n</head>')):
-        if html.count(a)!=1:raise SystemExit('index.html has changed: '+a)
-        html=html.replace(a,b)
-    (page/'index.html').write_text(html,'utf8')
+    put('client/src/bridge.ts',source.read('kit/space/bridge.ts').decode('utf8'));put('README.md',source.read('kit/space/README.md').decode('utf8'))
+    html=(page/'index.html').read_text('utf8');(page/'index.html').write_text(html.replace('<html ','<html data-space ',1),'utf8')
     return {**out,'folder':str(folder),'open':'README.md','server':len(need)+4}
 
 def main():

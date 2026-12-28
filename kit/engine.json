@@ -1,4 +1,4 @@
-{"version":1,"kb":4934,"files":[
+{"version":1,"kb":4935,"files":[
 "LICENSE",
 "LICENSE-ASSETS.md",
 "NOTICE",
@@ -22,6 +22,7 @@
 "web/core/design/preferences.js",
 "web/core/design/rooms.js",
 "web/core/design/score.js",
+"web/core/design/stock.js",
 "web/core/events.js",
 "web/core/groups.js",
 "web/core/hant.js",

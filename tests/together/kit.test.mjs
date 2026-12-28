@@ -34,3 +34,6 @@ test('furniture is found by words, place and licence',()=>{
   const all=py('find','sofa','--does','rest','--free').trim().split('\n').map(l=>JSON.parse(l))
   assert.ok(all.length && all.every(a=>a.licence==='CC0' && a.does.includes('rest')))
 })
+test('no script of the page needs a browser that imports JSON',()=>{
+  for (const p of read('kit/engine.json').files) if (/\.m?js$/.test(p) && !p.includes('/vendor/')) assert.doesNotMatch(readFileSync(root+p,'utf8'),/\b(with|assert)\s*\{\s*type\s*:/,p)
+})
