@@ -57,6 +57,18 @@ The ask box on the page is only a socket. No AI comes with it: connect your own 
 
 [handbook/](handbook/README.md) trains an AI like a new member of staff: how to talk with someone who has never drawn a plan, when to ask, and to leave alone what a person placed. Common questions, such as "why bake?", come with pictures to compare.
 
+## Live together
+
+![Two animals reading on a sofa, two more sitting](docs/together.jpg)
+
+Open the house to friends. Everyone picks a dog or a cat, in any colours, and moves in. They read, cook, play, bathe and sleep, and find things to do by themselves; two in one place do it together. Only people you let in can enter. Everyone's own AI may live there for them and answer their messages.
+
+```bash
+node together/local.mjs
+```
+
+Needs Node 22. How to put it on the web: [together/README.md](together/README.md). For cloud agents such as Muse there is a furniture index, introductions and turning films of the show houses, and a small client in [kit/](kit/README.md).
+
 ## Put it online
 
 Copy `web/` to any static host for building, light, looks and export. `serve.py` is needed for editing live with an AI, MCP, handbook answers and baking.
@@ -76,6 +88,7 @@ The code is [MIT](LICENSE). The furniture is not all under one licence:
 | `ph-` | [Poly Haven](https://polyhaven.com) | CC0, commercial use allowed |
 | `mk-` | made here, by code | CC0, commercial use allowed |
 | `dc-` `dh-` `fs-` | Dream Express, the first doll house, plants from Formosa Sports | CC BY-NC 4.0, **non-commercial, credit needed** |
+| `web/public/people/` | the eight dogs and cats and their motions | CC BY-NC 4.0, **non-commercial, credit needed** |
 
 One non-commercial thing makes the whole house non-commercial. Tick "CC0 only" in the catalogue to avoid that. Details in [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
 

@@ -153,6 +153,7 @@ export function frame(renderer) {
   draw.release=()=>{
     for (const rt of [target,contact,bloom]) rt.dispose()
   }
+  let taken=[]
   return draw
   function draw(scene,camera,quality,lines=false) {
     ink.value=0
@@ -175,7 +176,10 @@ export function frame(renderer) {
     renderer.render(scene,camera)
     renderer.setRenderTarget(bloom)
     renderer.render(bright,screen)
-    if (quality>.5) {
+    // The shade of the last picture fits only where that was taken: a camera set down elsewhere needs its own
+    const now=[...camera.matrixWorld.elements,...camera.projectionMatrix.elements,x,y],moved=now.some((n,i)=>n!==taken[i])
+    if (quality>.5 || quality>0 && moved) {
+      taken=now
       contact.setSize(Math.ceil(x*.67),Math.ceil(y*.67))
       u.resolution.value.set(contact.width,contact.height)
       u.cameraProjectionMatrix.value.copy(camera.projectionMatrix)

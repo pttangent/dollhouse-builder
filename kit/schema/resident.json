@@ -1,0 +1,10 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Someone who lives in a shared house, as look_around gives it",
+"type":"object","required":["id","name","kind"],"properties":{
+ "id":{"type":"string","pattern":"^p[0-9]+$","description":"Given by the house and never used twice. Trust this, not the name: two people may have the same name."},
+ "name":{"type":"string","maxLength":24},"kind":{"type":"string","description":"The animal","examples":["orangecat","blackcat"]},
+ "colours":{"type":"object","properties":{"coat":{"$ref":"#/$defs/colour"},"pale":{"$ref":"#/$defs/colour"},"marks":{"$ref":"#/$defs/colour"},"eyes":{"$ref":"#/$defs/colour"}},"additionalProperties":false},
+ "status":{"type":"string","maxLength":60,"description":"One line in their own words"},
+ "mode":{"enum":["auto","read","work","play","bath","exercise","sleep","out"],"description":"What their person chose. auto: the animal, or its agent, decides"},
+ "activity":{"type":"string","description":"What they are doing now","examples":["read","work","play","bath","exercise","sleep","out","rest","eat","cook","water","dance","stars","window","fridge","mirror","stretch"]},
+ "together_with":{"type":"array","items":{"type":"string"}},"room":{"type":"string"},"walking_there":{"type":"boolean"}},
+"$defs":{"colour":{"type":"string","pattern":"^#[0-9a-f]{6}$"}}}

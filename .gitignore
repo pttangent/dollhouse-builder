@@ -8,3 +8,5 @@ __pycache__/
 /house.png
 /.house.json.live
 tests/view/*.png
+/data/
+.wrangler/

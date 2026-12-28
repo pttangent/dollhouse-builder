@@ -408,7 +408,7 @@ export function editing(ui) {
     }
   })
   canvas.addEventListener('pointerdown',e=>{
-    if (fingers.busy || view.walk.active || e.button!==0 || down || drag.active) return
+    if (ui.visiting || fingers.busy || view.walk.active || e.button!==0 || down || drag.active) return
     const hit=view.point(e), start=point(e)
     down={x:e.clientX,y:e.clientY,id:e.pointerId,hit,start}
     if(tool==='wall'){
@@ -498,7 +498,7 @@ export function editing(ui) {
     else run('look',{view:'top',level:level().id})
   }
   addEventListener('keydown',async e=>{
-    if (view.walk.active || e.target.closest('dialog')) return
+    if (ui.visiting || view.walk.active || e.target.closest('dialog')) return
     if (e.key==='Escape') {cancel();return}
     if (e.target.closest('input,textarea,select,dialog,[contenteditable]')) return
     const key=e.key.toLowerCase()
@@ -637,7 +637,7 @@ export function editing(ui) {
         const a=assets.get(i.asset), row=el('div',null,'entry')
         const b=button(name(a)||i.id,()=>focus([i.id]))
         b.title=i.id
-        if (a?.thumb) b.prepend(Object.assign(el('img'),{src:'./public/'+portrait(ui.plan,a),alt:'',loading:'lazy'}))
+        if (a?.thumb) b.prepend(Object.assign(el('img'),{src:portrait(ui.plan,a).replace(/^(?!https?:)/,'./public/'),alt:'',loading:'lazy'}))
         row.append(b)
         if (a?.lamp||a?.power) {
           const sw=button(i.on_state?t('开','On'):t('关','Off'),()=>toggle(i))

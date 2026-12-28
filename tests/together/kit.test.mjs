@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+import {execFileSync} from 'node:child_process'
+import {existsSync,mkdtempSync,readFileSync,rmSync,statSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+const root=new URL('../../',import.meta.url).pathname,read=p=>JSON.parse(readFileSync(root+p)),py=(...a)=>execFileSync('python3',['-B',root+'kit/pull.py',...a],{encoding:'utf8'})
+test('the lists for agents fit the catalogue and the houses (else: node kit/make.mjs)',()=>{
+  execFileSync('node',['--no-warnings',root+'kit/make.mjs','--check'],{stdio:'pipe'})
+  for (const h of read('kit/houses.json').houses) for (const p of [h.plan,h.draft,h.picture,...h.pictures]) assert.ok(existsSync(root+p),p)
+})
+test('one house is taken with everything it needs and nothing else',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'kit-')),to=join(dir,'home')
+  try {
+    const out=JSON.parse(py('space','pocket-court',to,'--add','mk-loveseat','--catalogue','only')),lib=JSON.parse(readFileSync(to+'/public/catalogue.json')),plan=JSON.parse(readFileSync(to+'/plans/studio.json'))
+    assert.ok(out.mb<25)
+    for (const i of plan.items) assert.ok(lib.items.some(a=>a.id===i.asset))
+    for (const a of lib.items) for (const k of ['glb','glb_small','glb_soft','thumb']) if (a[k]) assert.ok(statSync(to+'/public/'+a[k]).size>0,a[k])
+    assert.ok(lib.items.some(a=>a.id==='mk-loveseat'))
+    assert.match(readFileSync(to+'/CREDITS.txt','utf8'),/^Non-commercial/)
+    assert.throws(()=>py('space','loft',to),/not empty|Command failed/)
+  } finally {rmSync(dir,{recursive:true})}
+})
+test('furniture is found by words, place and licence',()=>{
+  const all=py('find','sofa','--does','rest','--free').trim().split('\n').map(l=>JSON.parse(l))
+  assert.ok(all.length && all.every(a=>a.licence==='CC0' && a.does.includes('rest')))
+})

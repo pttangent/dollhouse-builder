@@ -1,5 +1,6 @@
 import {attribution} from '../core/credits.js'
 import * as T from 'three'
+import {crowd,shown} from './people.js'
 import {batches,roomBatches,leafAt,rotor,exportHouse} from './meshes.js'
 import {backdrop} from './studio.js'
 import {walker} from './walk.js'
@@ -98,8 +99,8 @@ export function createView(canvas,core,catalogue,finishes,ui) {
   const scene=new T.Scene(), house=new T.Group(), objects=new T.Group(), guides=new T.Group()
   const traced=new T.Group(), temporary=new T.Group()
   const garden=new T.Group()
-  const walls=new T.Group(),furnishings=new T.Group()
-  scene.add(house,objects,guides,traced,garden,temporary,walls,furnishings)
+  const walls=new T.Group(),furnishings=new T.Group(),residents=new T.Group()
+  scene.add(house,objects,guides,traced,garden,temporary,walls,furnishings,residents)
   const draw=frame(renderer)
   let light=studio(scene,renderer,small,objects,traced)
   const bounce=liveLight(catalogue,finishes,small,request,{mix:v=>light.mix(v)})
@@ -109,15 +110,109 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     const {triangles=0,calls=0,frame=0}=renderer.info?.render??{}
     return {triangles:triangles-shadowTriangles,calls:calls-shadowCalls,shadowCalls,
       textureMB:memory?textureMB(renderer,scene,[...draw.textures,bounce.surface.map.value]):undefined,
-      frameMs,intervalMs,frame,ready:!lib.busy && !changed && jobs?.length===0,level:quality.level,pixelRatio:renderer.getPixelRatio?.()}
+      frameMs,intervalMs,frame,ready:!lib.busy && !changed && jobs?.length===0,level:quality.level,animals:people.triangles,pixelRatio:renderer.getPixelRatio?.()}
   }
   const assets=new Map(catalogue.items.map(a=>[a.id,a]))
   const cube=new T.BoxGeometry(), proxy=new T.MeshStandardMaterial({color:0xc9b8a4})
   const camera=rig(canvas,request), lib=library(finishes,renderer,loaded,ui.progress,small)
   const ground=backdrop(scene,lib), reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const walk=walker(canvas,camera,request,point,()=>edits?.('look',{view:'dollhouse'}))
-  const fans=new Map(), fading=new Map()
-  let terrain,day=1,split=0,stamp=0,frameId=0
+  let slid=0
+  const swings=new Map()
+  const kept=new Set(),fans=new Map(), fading=new Map(), people=crowd(residents,request,{
+    // How high something is at a point, from the thing as it is drawn
+    top(id,x,z,floor,from=2.2) {
+      if (jobs===undefined || lib.busy) return
+      const drop=new T.Raycaster(new V(x,floor+from,z),new V(0,-1,0))
+      drop.layers.enableAll()
+      const seen=drop.intersectObjects(objects.children.filter(o=>o.meta?.ids?.includes(id)),false).filter(h=>h.object.meta.ids[h.instanceId??0]===id)
+      return seen[0]?.point.y
+    },
+    thing(id) {
+      kept.add(id)
+      const a=assets.get(id),parts=a && lib.load(a).parts
+      if (!parts) return
+      const out=new T.Group()
+      for (const part of parts) {
+        const mesh=new T.Mesh(part.geometry,appearance(part.material,a,{}))
+        mesh.matrixAutoUpdate=false
+        mesh.matrix.copy(part.matrix)
+        out.add(mesh)
+      }
+      return out
+    },
+    // A chair comes out for whoever sits down. Only the picture knows, the plan stays.
+    slide(want) {
+      if (!want.size && !slid) return
+      slid=want.size
+      for (const o of objects.children) o.meta?.ids?.forEach((id,i)=>{
+        const [x,z]=want.get(id)??[0,0],[u,w]=o.slid?.[i]??[0,0]
+        if (Math.abs(x-u)+Math.abs(z-w)<1e-5) return
+        const old=new M(),by=new M().makeTranslation(x-u,0,z-w)
+        if (o.isInstancedMesh) {
+          o.getMatrixAt(i,old)
+          o.setMatrixAt(i,old.premultiply(by))
+          o.instanceMatrix.needsUpdate=true
+          o.boundingSphere=null
+        } else {
+          o.matrix.premultiply(by)
+          o.matrixWorldNeedsUpdate=true
+        }
+        o.slid??=[]
+        o.slid[i]=[x,z]
+        renderer.shadowMap.needsUpdate=true
+      })
+    },
+    size(id) {
+      const r=resolved?.items.find(r=>r.id===id),a=r && assets.get(r.asset)
+      return a && {w:a.size[0],h:a.size[1],d:a.size[2],matrix:r.matrix}
+    },
+    // A shut door opens for whoever walks through and falls shut behind them. Its leaf is drawn a second time, turned about the hinge.
+    // want: ids of openings. True while one still moves.
+    ajar(want,dt) {
+      let turning=false
+      for (const id of want) if (!swings.has(id)) {
+        const o=plan.openings.find(o=>o.id===id),of=n=>parts.filter(p=>p.name.includes('-'+id+'-'+n+'-') || p.name.startsWith(id+'-'+n+'-')),middle=p=>new T.Box3().setFromArray(p.positions).getCenter(new V())
+        const hinge=of('hinge')[0],leaf=of('leaf')[0]
+        if (o?.kind!=='door' || !hinge || !leaf || (o.open??0)>.7) continue
+        const pivot=middle(hinge),away=middle(leaf).sub(pivot).setY(0),mid=leafAt(leaf,plan),inside=new V(pivot.x-mid[0],0,pivot.z-mid[1])
+        // Inwards is where the hinge stands off the middle of the wall
+        inside.addScaledVector(away,-inside.dot(away)/away.lengthSq())
+        const twins=house.children.filter(m=>m.meta?.leaf && m.meta.level===leaf.level && Math.hypot(m.meta.leaf[0]-mid[0],m.meta.leaf[1]-mid[1])<.05).map(from=>{
+          const twin=new T.Mesh(from.geometry,from.material)
+          twin.matrixAutoUpdate=false
+          twin.castShadow=twin.receiveShadow=true
+          twin.meta=from.meta
+          residents.add(twin)
+          return {from,twin}
+        })
+        swings.set(id,{u:0,pivot,twins,far:Math.sign(away.z*inside.x-away.x*inside.z)*Math.PI/2*(.95-(o.open??0))})
+      }
+      for (const [id,s] of swings) {
+        const u=Math.min(1,Math.max(0,s.u+(want.has(id)?dt/.55:-dt/.8)))
+        if (u!==s.u) turning=true
+        s.u=u
+        if (!u || s.twins.some(t=>t.from.parent!==house)) {
+          for (const {twin} of s.twins) residents.remove(twin)
+          swings.delete(id)
+          continue
+        }
+        const m=new M().makeTranslation(s.pivot).multiply(new M().makeRotationY(s.far*u*u*(3-2*u))).multiply(new M().makeTranslation(s.pivot.clone().negate()))
+        for (const {from,twin} of s.twins) {twin.matrix.copy(m).multiply(from.matrix);twin.matrixWorldNeedsUpdate=true}
+      }
+      return turning
+    },
+    // The glass of a television, found by the name of its material
+    screen(id) {
+      const r=resolved?.items.find(r=>r.id===id),a=r && assets.get(r.asset),parts=a && lib.load(a).parts
+      const glass=parts?.find(p=>/screen|crt|all the pictures/i.test(p.material.name) && !/marquee/i.test(p.material.name))
+      if (!glass) return
+      glass.geometry.computeBoundingBox()
+      const box=glass.geometry.boundingBox.clone().applyMatrix4(glass.matrix),size=box.getSize(new V()),mid=box.getCenter(new V())
+      return new M().fromArray(r.matrix).multiply(new M().makeTranslation(mid.x,mid.y,box.max.z+.004)).multiply(new M().makeScale(size.x*.97,size.y*.97,1))
+    }
+  })
+  let walked=false,terrain,day=1,split=0,stamp=0,frameId=0
   const ray=new T.Raycaster()
   const grid=new T.GridHelper(60,120,0xb39075,0xa49782)
   grid.material.transparent=true
@@ -152,7 +247,8 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     const blending=!draft && bounce.step(now,reduce.matches || document.hidden)
     const strolling=round.step(document.hidden?0:dt)
     // A fan that turns must not keep the whole picture coarse: only what moves for a moment does
-    const spinning=motion(now,document.hidden),fade=fading.size>0,calmFan=spinning && !fade && quality.rank>0
+    const company=document.hidden?'':people.step(now,{rich:quality.rank>0,level:walk.active?null:camera.shot.level,plan})
+    const spinning=motion(now,document.hidden) || !!company,fade=fading.size>0,calmFan=spinning && !fade && quality.rank>0
     const animate=spinning && !calmFan || blending || strolling
     const breeze=quality.rank>0 && !document.hidden && !reduce.matches && (garden.children.some(inView) ||
       objects.visible && objects.children.some(o=>o.painted && inView(o)))
@@ -163,7 +259,9 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     intervalMs=interactive && active?now-interactive:0
     interactive=active?now:0
     changing=false
-    render(!quick,false,(breeze || calmFan) && calm)
+    // Whoever walks takes the shade along
+    render(!quick,false,(breeze || calmFan) && calm && company!=='walk' && !walked)
+    walked=company==='walk'
     if (!quick && !changed && !document.hidden && quality.idle && !small && renderer.getContext) {
       const start=performance.now(),gl=renderer.getContext()
       render(true)
@@ -176,8 +274,10 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     if(projectAgain||moving){overlay?.();projectAgain=moving}
     calm=!quick && !changed
     clearTimeout(qualityTimer)
+    // How long until the page could draw again, whoever asked for this picture
+    if (people.count && !document.hidden && !lib.busy && !jobs?.length) requestAnimationFrame(()=>{const ms=performance.now()-now;if (ms<400) people.took(ms)})
     if (!document.hidden && (moving || animate || !draft && jobs?.length)) request()
-    else if ((breeze || calmFan) && !draft) qualityTimer=setTimeout(request,quick?110:calmFan?24:45)
+    else if ((breeze || calmFan) && !draft) qualityTimer=setTimeout(request,quick?110:calmFan?company==='idle' && !fans.size?66:24:45)
     else if (quick && !draft && !lib.busy) qualityTimer=setTimeout(request,130)
   }
   document.addEventListener('visibilitychange',()=>{
@@ -478,7 +578,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
         if (spin) fans.set(mesh,{...spin,base:mesh.matrix.clone()})
       }
     }
-    lib.retain(new Set([...plan.items.map(i=>i.asset),carried]),detail)
+    lib.retain(new Set([...plan.items.map(i=>i.asset),carried,...kept]),detail)
   }
   function baked() {
     clear(traced)
@@ -604,6 +704,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
       const l=plan.levels.find(l=>l.id===r.level)
       return l && eye.y>=l.y && eye.y<l.y+l.height && inside([eye.x,eye.z],r.poly)
     })
+    const turned=new Map([...swings.values()].flatMap(s=>s.twins.map(t=>[t.from,t.twin])))
     for (const group of [house,objects,traced,garden,temporary]) for (const o of group.children) {
       const m=o.meta
 let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
@@ -624,6 +725,8 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
           if (m.kind==='item' && facing<-.06) hide=true
         } else if (facing<-.06) hide=true
       }
+      const twin=turned.get(o)
+      if (twin) {twin.visible=!hide;hide=true}
       o.layers.set(hide?1:0)
     }
     grid.visible=!plan.rooms.length || (flat && ui.drawing())
@@ -644,6 +747,8 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
     const curve=cosy(lookOf(plan))?T.NeutralToneMapping:T.ACESFilmicToneMapping
     renderer.toneMapping=curve
     clean.value=+(curve===T.NeutralToneMapping)
+    shown.neutral.value=clean.value
+    shown.exposure.value=renderer.toneMappingExposure
     cut()
     if (checkDetail && hq && !draft && !photo) detail(cam)
     prepare()
@@ -880,6 +985,6 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
     bounce.relight(light.state)
     request()
   }
-  return {stats,previewLamp,preview:previewPlan,project,overlay(cb){overlay=cb},lock(value){locked=value},previewLight,proposal,compare(value){if (!split && value) renderer.shadowMap.needsUpdate=true;split=value;request()},walk,apply,look,screenshot,exportGLB,showBake,onEdit(cb){edits=cb},edit:(...args)=>edits(...args),
+  return {people,stats,previewLamp,preview:previewPlan,project,overlay(cb){overlay=cb},lock(value){locked=value},previewLight,proposal,compare(value){if (!split && value) renderer.shadowMap.needsUpdate=true;split=value;request()},walk,apply,look,screenshot,exportGLB,showBake,onEdit(cb){edits=cb},edit:(...args)=>edits(...args),
     quality:quality.choose,point,ghost,select,request,rehearsal:round,wallMode(mode){wallMode=mode;request()},controls:camera.controls,get shot(){return camera.shot}}
 }

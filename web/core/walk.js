@@ -193,9 +193,10 @@ function route(ctx,issue,cache,extra,bodyWidth){
 }
 
 // Raster indices are local to a storey. Only stair landings link two storeys.
-export function dailyRound(input,catalogue=[],visitor='person'){
+// Every floor and the stairs between them, as one net to walk on
+export function footways(input,catalogue=[],visitor='person'){
   const p=normalize(input),ctx=context(p,catalogue),stairs=flights(p,ctx.stairs)
-  const {bodies,walls,cuts}=ctx,grids=new Map(),links=new Map(),points=[],stops=[],missed=[]
+  const {bodies,walls}=ctx,grids=new Map(),links=new Map()
   let size=0
   for(const l of [...p.levels].sort((a,b)=>a.y-b.y)){
     const rooms=p.rooms.filter(r=>r.level===l.id&&!r.void)
@@ -205,7 +206,7 @@ export function dailyRound(input,catalogue=[],visitor='person'){
     size+=g.cells.length
     grids.set(l.id,g)
   }
-  if(!size) return {points,stops,missed}
+  if(!size) return null
   const layers=[...grids.values()].reverse()
   const grid=k=>layers.find(g=>g.offset<=k)
   const xyz=([x,z],y)=>[x,y,z]
@@ -250,6 +251,34 @@ export function dailyRound(input,catalogue=[],visitor='person'){
     for(let k=end;k!==start;k=parent[k]) walk.push(k)
     return walk.reverse()
   }
+  function xyzOf(k){
+    const g=grid(k),i=k-g.offset
+    return {at:xyz(g.pos(i),g.l.y),tight:!!g.tight[i],level:g.l.id,room:g.rooms[g.ids[i]-1]?.id}
+  }
+  // The biggest floor one can reach without a jump. A gap under a table is not on it.
+  function mainland(){
+    const mark=new Int32Array(size)
+    let best=0,most=0,id=0
+    for(const g of layers) for(let i=0;i<g.cells.length;i++) if(g.cells[i]&&!mark[i+g.offset]){
+      let count=1
+      queue[0]=i+g.offset; mark[queue[0]]=++id
+      const push=v=>{if(!mark[v]){mark[v]=id;queue[count++]=v}}
+      for(let j=0;j<count;j++){
+        const k=queue[j],h=grid(k),q=k-h.offset
+        for(const d of [-1,1,-h.nx,h.nx]) if(h.cells[q+d]) push(k+d)
+        if(links.has(k)) push(links.get(k).to)
+      }
+      if(count>most){most=count;best=id}
+    }
+    return k=>mark[k]===best
+  }
+  return {p,ctx,grids,layers,links,near,path,xyzOf,mainland}
+}
+
+export function dailyRound(input,catalogue=[],visitor='person'){
+  const points=[],stops=[],missed=[],net=footways(input,catalogue,visitor)
+  if(!net) return {points,stops,missed}
+  const {p,ctx,grids,layers,links,near,path,xyzOf}=net,{bodies,cuts}=ctx
   const targets=[]
   const rooms=p.rooms.filter(r=>!r.void)
   function target(r,b){
@@ -275,8 +304,8 @@ export function dailyRound(input,catalogue=[],visitor='person'){
   if(current<0) current=ground.cells.findIndex((v,i)=>v&&!ground.tight[i])
   if(current<0) current=ground.cells.findIndex(Boolean)
   function visit(k){
-    const g=grid(k),i=k-g.offset
-    points.push({at:xyz(g.pos(i),g.l.y),tight:!!g.tight[i]})
+    const {at,tight}=xyzOf(k)
+    points.push({at,tight})
   }
   if(current>=0) visit(current)
   for(const {id,k} of targets){

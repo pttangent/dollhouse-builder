@@ -1,0 +1,346 @@
+{
+ "orangecat": {
+  "file": "orangecat.full.glb",
+  "name": "橘貓",
+  "height": 1.075,
+  "colours": {
+   "coat": "#d07838",
+   "pale": "#ddaf85",
+   "marks": "#ad5c26",
+   "eyes": "#4e301a"
+  },
+  "luminance": {
+   "coat": 134.5,
+   "pale": 181.8,
+   "marks": 104.9,
+   "eyes": 52.6
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "orangecat.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "orangecat.full.glb",
+    "triangles": 22836
+   },
+   {
+    "file": "orangecat.15k.glb",
+    "triangles": 14868
+   },
+   {
+    "file": "orangecat.10k.glb",
+    "triangles": 9998
+   },
+   {
+    "file": "orangecat.8k.glb",
+    "triangles": 7999
+   }
+  ],
+  "map": "orangecat.full.webp",
+  "mask": "orangecat.full.mask.webp",
+  "irises": "orangecat.full.eyes.webp"
+ },
+ "blackcat": {
+  "file": "blackcat.full.glb",
+  "name": "黑貓",
+  "height": 1.075,
+  "colours": {
+   "coat": "#201e1f",
+   "pale": null,
+   "marks": null,
+   "eyes": "#b87d12"
+  },
+  "luminance": {
+   "coat": 30.9,
+   "eyes": 132.0
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two flat ovals at the end of the index list",
+   "iris": "blackcat.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "blackcat.full.glb",
+    "triangles": 20438
+   },
+   {
+    "file": "blackcat.15k.glb",
+    "triangles": 14864
+   },
+   {
+    "file": "blackcat.10k.glb",
+    "triangles": 9994
+   },
+   {
+    "file": "blackcat.8k.glb",
+    "triangles": 7995
+   }
+  ],
+  "map": "blackcat.full.webp",
+  "mask": "blackcat.full.mask.webp",
+  "irises": "blackcat.full.eyes.webp"
+ },
+ "peachcat": {
+  "file": "peachcat.full.glb",
+  "name": "我的貓",
+  "height": 1.075,
+  "colours": {
+   "coat": "#d3a279",
+   "pale": "#e1cebb",
+   "marks": null,
+   "eyes": "#846d2f"
+  },
+  "luminance": {
+   "coat": 169.2,
+   "pale": 208.7,
+   "eyes": 109.8
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "peachcat.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "peachcat.full.glb",
+    "triangles": 22836
+   },
+   {
+    "file": "peachcat.15k.glb",
+    "triangles": 14868
+   },
+   {
+    "file": "peachcat.10k.glb",
+    "triangles": 9998
+   },
+   {
+    "file": "peachcat.8k.glb",
+    "triangles": 7999
+   }
+  ],
+  "map": "peachcat.full.webp",
+  "mask": "peachcat.full.mask.webp",
+  "irises": "peachcat.full.eyes.webp"
+ },
+ "greycat": {
+  "file": "greycat.full.glb",
+  "name": "灰白貓",
+  "height": 1.075,
+  "colours": {
+   "coat": "#6c6f78",
+   "pale": "#dfd7ce",
+   "marks": null,
+   "eyes": "#48301d"
+  },
+  "luminance": {
+   "coat": 110.6,
+   "pale": 216.4,
+   "eyes": 51.6
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "greycat.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "greycat.full.glb",
+    "triangles": 22836
+   },
+   {
+    "file": "greycat.15k.glb",
+    "triangles": 14868
+   },
+   {
+    "file": "greycat.10k.glb",
+    "triangles": 9998
+   },
+   {
+    "file": "greycat.8k.glb",
+    "triangles": 7999
+   }
+  ],
+  "map": "greycat.full.webp",
+  "mask": "greycat.full.mask.webp",
+  "irises": "greycat.full.eyes.webp"
+ },
+ "golden": {
+  "file": "golden.full.glb",
+  "name": "黃金獵犬",
+  "height": 1.05,
+  "colours": {
+   "coat": "#cd8134",
+   "pale": "#e3b780",
+   "marks": null,
+   "eyes": "#442715"
+  },
+  "luminance": {
+   "coat": 139.3,
+   "pale": 188.6,
+   "eyes": 44.0
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "golden.eyes.png alpha"
+  },
+  "pace": 0.36,
+  "levels": [
+   {
+    "file": "golden.full.glb",
+    "triangles": 24314
+   },
+   {
+    "file": "golden.15k.glb",
+    "triangles": 14685
+   },
+   {
+    "file": "golden.10k.glb",
+    "triangles": 9959
+   },
+   {
+    "file": "golden.8k.glb",
+    "triangles": 7904
+   }
+  ],
+  "map": "golden.full.webp",
+  "mask": "golden.full.mask.webp",
+  "irises": "golden.full.eyes.webp"
+ },
+ "shiba": {
+  "file": "shiba.full.glb",
+  "name": "柴犬",
+  "height": 1.098,
+  "colours": {
+   "coat": "#c57f39",
+   "pale": "#deb583",
+   "marks": null,
+   "eyes": "#442916"
+  },
+  "luminance": {
+   "coat": 136.8,
+   "pale": 186.0,
+   "eyes": 45.1
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "shiba.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "shiba.full.glb",
+    "triangles": 22515
+   },
+   {
+    "file": "shiba.15k.glb",
+    "triangles": 14763
+   },
+   {
+    "file": "shiba.10k.glb",
+    "triangles": 9928
+   },
+   {
+    "file": "shiba.8k.glb",
+    "triangles": 7874
+   }
+  ],
+  "map": "shiba.full.webp",
+  "mask": "shiba.full.mask.webp",
+  "irises": "shiba.full.eyes.webp"
+ },
+ "collie": {
+  "file": "collie.full.glb",
+  "name": "邊境牧羊犬",
+  "height": 1.125,
+  "colours": {
+   "coat": "#3d3229",
+   "pale": "#d7c1a9",
+   "marks": null,
+   "eyes": "#211510"
+  },
+  "luminance": {
+   "coat": 51.3,
+   "pale": 196.4,
+   "eyes": 23.1
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "collie.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "collie.full.glb",
+    "triangles": 22953
+   },
+   {
+    "file": "collie.15k.glb",
+    "triangles": 14715
+   },
+   {
+    "file": "collie.10k.glb",
+    "triangles": 9907
+   },
+   {
+    "file": "collie.8k.glb",
+    "triangles": 7803
+   }
+  ],
+  "map": "collie.full.webp",
+  "mask": "collie.full.mask.webp",
+  "irises": "collie.full.eyes.webp"
+ },
+ "husky": {
+  "file": "husky.full.glb",
+  "name": "哈士奇",
+  "height": 1.098,
+  "colours": {
+   "coat": "#302b27",
+   "pale": "#c6bbb1",
+   "marks": null,
+   "eyes": "#6690a5"
+  },
+  "luminance": {
+   "coat": 43.1,
+   "pale": 188.7,
+   "eyes": 136.6
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "husky.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "husky.full.glb",
+    "triangles": 22515
+   },
+   {
+    "file": "husky.15k.glb",
+    "triangles": 14763
+   },
+   {
+    "file": "husky.10k.glb",
+    "triangles": 9928
+   },
+   {
+    "file": "husky.8k.glb",
+    "triangles": 7874
+   }
+  ],
+  "map": "husky.full.webp",
+  "mask": "husky.full.mask.webp",
+  "irises": "husky.full.eyes.webp"
+ }
+}

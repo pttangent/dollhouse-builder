@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Take from the doll-house builder only what one house needs. Needs Python 3 and nothing else, not even the repository.
+
+  python3 pull.py houses                           the show houses, one line each
+  python3 pull.py find sofa --mount floor          look through the furniture (words, --category, --room, --free)
+  python3 pull.py space loft ./home                a folder with the page, that house and its things: serve it as it is
+  python3 pull.py space house.json ./home --add mk-loveseat,mk-tall-bookcase
+  python3 pull.py item mk-loveseat ./folder        one thing: model, picture and licence
+
+space  --catalogue near   (default) every other thing is still in the drawer and comes from the web when someone takes it
+       --catalogue only   only what was pulled: for a page that may not fetch from elsewhere
+       --people           also the animals, for a shared house
+"""
+import argparse,json,re,sys,urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+SOURCE='https://raw.githubusercontent.com/pttangent/dollhouse-builder/main/'
+HERE=Path(__file__).resolve().parent.parent
+P='web/public/'
+
+class Source:
+    """The web, or a copy of the repository on this computer"""
+    def __init__(s,at):s.at=at if '://' in at else str(Path(at).resolve())+'/';s.web='://' in at
+    def read(s,path):
+        if not s.web:return (Path(s.at)/path).read_bytes()
+        for again in (1,1,0):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(s.at+urllib.request.quote(path),headers={'User-Agent':'dollhouse-pull'}),timeout=40) as r:return r.read()
+            except OSError as e:
+                if not again or getattr(e,'code',0)==404:raise SystemExit(f'Could not fetch {path}: {e}')
+    def json(s,path):return json.loads(s.read(path))
+
+def safe(path):
+    if not re.fullmatch(r'[\w./-]+',path) or '..' in path or path.startswith('/'):raise SystemExit('Not a path of this library: '+path)
+    return path
+def fetch(source,jobs,folder):
+    """jobs: path in the library -> path in the folder"""
+    done=[0]
+    def one(job):
+        a,b=job;to=folder/b;to.parent.mkdir(parents=True,exist_ok=True)
+        data=source.read(safe(a));to.write_bytes(data);done[0]+=len(data)
+    with ThreadPoolExecutor(8) as pool:list(pool.map(one,jobs.items()))
+    return done[0]
+
+def surfaces(plan,known):
+    out=set()
+    def look(v,key=''):
+        if isinstance(v,dict):
+            for k,x in v.items():
+                if k not in ('items','name'):look(x,k)
+        elif isinstance(v,list):[look(x,key) for x in v]
+        elif isinstance(v,str) and v in known:out.add(v)
+    look(plan);return out
+
+def space(source,house,folder,add,catalogue,people):
+    houses={h['id']:h for h in source.json('kit/houses.json')['houses']}
+    plan=source.json(safe(houses[house]['plan'])) if house in houses else json.loads(Path(house).read_text('utf8'))
+    lib=source.json(P+'catalogue.json');fin=source.json(P+'finishes.json');things={a['id']:a for a in lib['items']}
+    used={i['asset'] for i in plan.get('items',[])}|set(add);strange=sorted(used-set(things))
+    if strange:raise SystemExit('Not in the catalogue: '+', '.join(strange))
+    if folder.exists() and any(folder.iterdir()):raise SystemExit(f'{folder} is not empty. Choose a new folder.')
+    known={f['id']:f for f in fin['finishes']};ground=surfaces(plan,known)|{'ceiling','trim-white','plaster-white','ground'}
+    jobs={p:p[4:] if p.startswith('web/') else p for p in source.json('kit/engine.json')['files']}
+    FILES=('glb','glb_small','glb_soft','thumb','thumb_soft')
+    for i in used:
+        for k in FILES:
+            if things[i].get(k):jobs[P+things[i][k]]='public/'+things[i][k]
+    def pictures(f):return [v for k,v in f.items() if isinstance(v,str) and v.startswith('finishes/')]
+    for g in ground:
+        for v in pictures(known.get(g,{})):jobs[P+v]='public/'+v
+    far=(source.at if source.web else SOURCE)+P
+    def away(a):return {k:far+v if isinstance(v,str) and re.match(r'(items|thumbs|finishes)/',v) else v for k,v in a.items()}
+    if catalogue=='only':
+        lib['items']=[a for a in lib['items'] if a['id'] in used];fin['finishes']=[f for f in fin['finishes'] if f['id'] in ground];sets={'version':1,'styles':[],'sets':[]}
+    else:
+        lib['items']=[a if a['id'] in used else away(a) for a in lib['items']];fin['finishes']=[f if f['id'] in ground else away(f) for f in fin['finishes']];sets=source.json(P+'sets.json')
+    if people:
+        kinds=source.json(P+'people/kinds.json');jobs[P+'people/kinds.json']='public/people/kinds.json';jobs[P+'people/moves.bin']='public/people/moves.bin'
+        for name,k in kinds.items():
+            for f in {k['map'],k['mask'],k['irises'],*(l['file'] for l in k['levels'])}:jobs[P+'people/'+f]='public/people/'+f
+    size=fetch(source,jobs,folder)
+    write=lambda p,d:((folder/p).parent.mkdir(parents=True,exist_ok=True),(folder/p).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')),'utf8'))
+    write('public/catalogue.json',lib);write('public/finishes.json',fin);write('public/sets.json',sets)
+    # The page opens plans/studio.json by itself, so the chosen house takes that place
+    write('plans/studio.json',plan);write('plans/houses.json',{'houses':[]})
+    credit={}
+    for a in [things[i] for i in sorted(used)]+[known[g] for g in sorted(ground) if g in known]:
+        nc=a['licence']!='CC0' or a['id'][:3] in ('dc-','dh-','fs-');credit.setdefault((a.get('source',''),a.get('credit',''),a['licence'] if a['licence']!='CC0' or not nc else 'CC BY-NC 4.0',a.get('url','')),[]).append(a['id'])
+    nc=any('NC' in k[2] for k in credit)
+    (folder/'CREDITS.txt').write_text(('Non-commercial use only. Keep this file with the house.\n' if nc or people else 'Free to use, also commercially.\n')+'\n'.join(' · '.join(filter(None,[', '.join(v),*k])) for k,v in credit.items())+('\nDogs and cats · pttangent · CC BY-NC 4.0' if people else '')+'\n','utf8')
+    return {'folder':str(folder),'open':'index.html (serve the folder, a file:// page cannot load models)','files':len(jobs)+6,'mb':round(size/1048576,1),'things':len(used),'noncommercial':nc,'credits':'CREDITS.txt'}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--from',dest='source',default=str(HERE) if (HERE/'kit/houses.json').exists() and (HERE/P).exists() else SOURCE,help='another address or a folder with the repository')
+    c=p.add_subparsers(dest='cmd',required=True);c.add_parser('houses')
+    f=c.add_parser('find');f.add_argument('words',nargs='*');[f.add_argument('--'+k) for k in ('category','room','mount','does')];f.add_argument('--free',action='store_true',help='only CC0');f.add_argument('--limit',type=int,default=20)
+    s=c.add_parser('space');s.add_argument('house');s.add_argument('folder',type=Path);s.add_argument('--add',default='');s.add_argument('--catalogue',choices=['near','only'],default='near');s.add_argument('--people',action='store_true')
+    i=c.add_parser('item');i.add_argument('id');i.add_argument('folder',type=Path)
+    a=p.parse_args();source=Source(a.source)
+    if a.cmd=='houses':out=[{k:h[k] for k in ('id','zh','for','style','ping','floors','offers','picture')} for h in source.json('kit/houses.json')['houses']]
+    elif a.cmd=='find':
+        words=[w.lower() for w in a.words]
+        def fits(t):
+            text=' '.join([t['id'],t['zh'],t['en'],t['category'],*t['styles']]).lower()
+            return all(w in text for w in words) and (not a.category or t['category']==a.category) and (not a.room or a.room in t['rooms']) and (not a.mount or t['mount']==a.mount) and (not a.does or a.does in t.get('does',[])) and not (a.free and t.get('noncommercial'))
+        out=[{k:t[k] for k in ('id','zh','en','size','mount','seats','does','licence','kb') if k in t} for t in source.json('kit/items.json')['items'] if fits(t)][:a.limit]
+    elif a.cmd=='item':
+        t=next((t for t in source.json('kit/items.json')['items'] if t['id']==a.id),None) or sys.exit('No such thing: '+a.id)
+        a.folder.mkdir(parents=True,exist_ok=True);fetch(source,{P+t['glb']:a.id+'.glb',P+t['thumb']:a.id+'.webp'},a.folder);(a.folder/(a.id+'.json')).write_text(json.dumps(t,ensure_ascii=False,indent=1),'utf8');out={'folder':str(a.folder),'licence':t['licence']}
+    else:out=space(source,a.house,a.folder,[x for x in a.add.split(',') if x],a.catalogue,a.people)
+    if isinstance(out,list):print('\n'.join(json.dumps(o,ensure_ascii=False) for o in out))
+    else:print(json.dumps(out,ensure_ascii=False,indent=1))
+if __name__=='__main__':main()

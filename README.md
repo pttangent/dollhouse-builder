@@ -57,6 +57,18 @@ claude mcp add --transport stdio dollhouse -- python3 "$PWD/dh.py" mcp
 
 [handbook/](handbook/README.md) 是給 AI 的新人手冊：怎麼跟不懂裝修的人說話、什麼時候該問、不要亂動人放的東西。常見問題都配了對比圖，例如「為什麼要烘焙」。
 
+## 一起住
+
+![兩隻動物在沙發上看書，另外兩隻坐著](docs/together.jpg)
+
+把房子開給朋友，每個人選一隻狗或貓住進來，可以換毛色。牠們會看書、做飯、打電動、洗澡、睡覺，也會自己找事做；兩隻在同一個地方，就一起做。只有你允許的人進得來。每個人的 AI 可以替他住、替他回訊息。
+
+```bash
+node together/local.mjs
+```
+
+需要 Node 22。放上網的方法在 [together/README.md](together/README.md)。給 Muse 這類雲端 AI 的家具目錄、樣板屋介紹、旋轉影片和連線程式在 [kit/](kit/README.md)。
+
 ## 放到網路上
 
 `web/` 整個資料夾放到任何靜態網站空間，就能建造、換光、換畫風和匯出。需要 `serve.py` 的是：AI 即時一起編輯、MCP、手冊問答和烘焙。
@@ -76,12 +88,14 @@ claude mcp add --transport stdio dollhouse -- python3 "$PWD/dh.py" mcp
 | `ph-` | [Poly Haven](https://polyhaven.com) | CC0，可商用 |
 | `mk-` | 這裡用程式做的 | CC0，可商用 |
 | `dc-` `dh-` `fs-` | 夢遊列車、第一棟娃娃屋、Formosa Sports 的植物 | CC BY-NC 4.0，**不可商用，要標作者** |
+| `web/public/people/` | 八隻狗和貓，和牠們的動作 | CC BY-NC 4.0，**不可商用，要標作者** |
 
 房子裡只要有一件非商用的東西，整棟就不可商用。目錄勾「只看 CC0」就能避開。完整說明在 [LICENSE-ASSETS.md](LICENSE-ASSETS.md)。
 
 ## 還沒確認的
 
 - 手機是用 Chrome 模擬的，還沒在很多真的手機上試過。
+- 「一起住」在這台電腦和 Cloudflare 的模擬環境試過，還沒有很多人同時住過。
 - 建議和檢查是給你參考的。真的要施工，結構、水電和法規請找當地的專業人士。
 
 ## 想改它

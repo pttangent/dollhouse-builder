@@ -21,7 +21,8 @@ ChatGPT
   Drop it onto your editor page and return the edited file. Hosted chats cannot use a localhost MCP address.
 
 Muse
-  If your host accepts MCP servers, choose Streamable HTTP and enter http://127.0.0.1:5190/mcp
+  Choosing a house, taking only its furniture, living together: read kit/README.md in the repository.
+  Muse runs in the cloud and cannot reach 127.0.0.1. It connects to a shared house that is on the web, with kit/home.py.
   If it controls the page, wait for document.documentElement.dataset.ready === "true", then run
   await window.house.help()
   await window.house.answer("How do I move a chair?")
