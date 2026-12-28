@@ -10,7 +10,7 @@ The code is MIT (`LICENSE`). The furniture, pictures and surfaces are not all th
 | `dc-` | from Dream Express 夢遊列車, by pttangent | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | **no**, and credit is needed |
 | `dh-` | from the first doll house, by pttangent | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | **no**, and credit is needed |
 | `fs-` | garden plants from Formosa Sports, by pttangent | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | **no**, and credit is needed |
-| `web/public/people/` | the eight dogs and cats, and their motions from Formosa Sports, by pttangent | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | **no**, and credit is needed |
+| `web/public/people/` | the nine dogs and cats, and their motions from Formosa Sports, by pttangent | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | **no**, and credit is needed |
 
 - The dogs and cats were sculpted with Tripo Studio, then rigged, thinned and coloured by hand-written tools.
 - `dc-planet-mobile` uses planet maps by [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0.

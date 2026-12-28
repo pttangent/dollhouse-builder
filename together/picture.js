@@ -1,7 +1,7 @@
 // A plan of one floor from above, with everyone on it. Plain pixels, so that Node and Cloudflare draw it alike.
 import {body} from '../web/core/resolve.js'
 const FLOOR={living:'#ead9bd',bedroom:'#e3d3dc',kitchen:'#dfe3cf',bathroom:'#cfe0e2',outdoor:'#c3d3a2',study:'#d9dbe3',dining:'#ecdcc0',hall:'#e6dfd2'}
-const COAT={golden:'#d9a55b',collie:'#2b2b2e',shiba:'#d08a4c',husky:'#8a93a3',blackcat:'#211f20',orangecat:'#d07838',greycat:'#8d9198',peachcat:'#efc9a8'}
+const COAT={golden:'#d9a55b',collie:'#2b2b2e',shiba:'#d08a4c',husky:'#8a93a3',sake:'#26201b',blackcat:'#211f20',orangecat:'#d07838',greycat:'#8d9198',peachcat:'#efc9a8'}
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
 export async function picture(plan,assets,people,level,me,wide=640) {
   const rooms=plan.rooms.filter(r=>r.level===level && !r.void),q=rooms.flatMap(r=>r.poly),lo=[0,1].map(i=>Math.min(...q.map(p=>p[i]))-.4),hi=[0,1].map(i=>Math.max(...q.map(p=>p[i]))+.4)

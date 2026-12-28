@@ -342,5 +342,49 @@
   "map": "husky.full.webp",
   "mask": "husky.full.mask.webp",
   "irises": "husky.full.eyes.webp"
+ },
+ "sake": {
+  "file": "sake.full.glb",
+  "name": "唐狗",
+  "height": 1.098,
+  "colours": {
+   "coat": "#211b16",
+   "pale": "#d2c2b2",
+   "marks": "#9a7a61",
+   "eyes": "#261811"
+  },
+  "luminance": {
+   "coat": 27.9,
+   "pale": 196.3,
+   "marks": 126.9,
+   "eyes": 26.6
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "sake.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "levels": [
+   {
+    "file": "sake.full.glb",
+    "triangles": 22515
+   },
+   {
+    "file": "sake.15k.glb",
+    "triangles": 14763
+   },
+   {
+    "file": "sake.10k.glb",
+    "triangles": 9928
+   },
+   {
+    "file": "sake.8k.glb",
+    "triangles": 7874
+   }
+  ],
+  "map": "sake.full.webp",
+  "mask": "sake.full.mask.webp",
+  "irises": "sake.full.eyes.webp"
  }
 }

@@ -6,5 +6,6 @@
 {"id":"golden","zh":"黃金獵犬","en":"Golden retriever","film":"kit/films/animals/golden.mp4","colours":{"coat":"#cd8134","pale":"#e3b780","eyes":"#442715"}},
 {"id":"collie","zh":"邊境牧羊犬","en":"Border collie","film":"kit/films/animals/collie.mp4","colours":{"coat":"#3d3229","pale":"#d7c1a9","eyes":"#211510"}},
 {"id":"shiba","zh":"柴犬","en":"Shiba","film":"kit/films/animals/shiba.mp4","colours":{"coat":"#c57f39","pale":"#deb583","eyes":"#442916"}},
-{"id":"husky","zh":"哈士奇","en":"Husky","film":"kit/films/animals/husky.mp4","colours":{"coat":"#302b27","pale":"#c6bbb1","eyes":"#6690a5"}}
+{"id":"husky","zh":"哈士奇","en":"Husky","film":"kit/films/animals/husky.mp4","colours":{"coat":"#302b27","pale":"#c6bbb1","eyes":"#6690a5"}},
+{"id":"sake","zh":"唐狗","en":"Tugou","film":"kit/films/animals/sake.mp4","colours":{"coat":"#211b16","pale":"#d2c2b2","marks":"#9a7a61","eyes":"#261811"}}
 ]}

@@ -92,7 +92,7 @@ The code is [MIT](LICENSE). The furniture is not all under one licence:
 | `ph-` | [Poly Haven](https://polyhaven.com) | CC0, commercial use allowed |
 | `mk-` | made here, by code | CC0, commercial use allowed |
 | `dc-` `dh-` `fs-` | Dream Express, the first doll house, plants from Formosa Sports | CC BY-NC 4.0, **non-commercial, credit needed** |
-| `web/public/people/` | the eight dogs and cats and their motions | CC BY-NC 4.0, **non-commercial, credit needed** |
+| `web/public/people/` | the nine dogs and cats and their motions | CC BY-NC 4.0, **non-commercial, credit needed** |
 
 One non-commercial thing makes the whole house non-commercial. Tick "CC0 only" in the catalogue to avoid that. Details in [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
 
