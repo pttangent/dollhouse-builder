@@ -40,6 +40,8 @@ python3 serve.py --open
 
 ![十間樣板屋](docs/houses.jpg)
 
+[看十間一起旋轉的影片](kit/films/all-ten.mp4)
+
 | 你的 AI | 怎麼接 |
 |---|---|
 | 能用終端機（Claude Code、Codex……） | 讀 [AGENTS.md](AGENTS.md)，或 `python3 dh.py --help` |

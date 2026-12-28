@@ -37,11 +37,12 @@ const items=catalogue.items.map(a=>({id:a.id,zh:a.zh,en:a.en,category:a.category
 
 const surfaces=plan=>[...new Set([plan.trim,plan.outside?.ground,plan.outside?.wall,plan.roof?.finish,...plan.stairs.map(s=>s.finish),
   ...plan.rooms.flatMap(r=>[r.floor,r.wall,r.ceiling,...Object.values(r.walls??{})]),...plan.openings.flatMap(o=>[o.trim,o.panel?.finish]),...(plan.columns??[]).map(c=>c.finish)])].filter(id=>finishes.some(f=>f.id===id)).sort()
-const houses=json('web/plans/houses.json').houses.map(h=>{
+const houses=json('web/plans/houses.json').houses.map((h,i)=>{
   const plan=plans.get(h.id),used=[...new Set(plan.items.map(i=>i.asset))].sort(),dim=plan.rooms.flatMap(r=>r.poly),span=i=>Math.max(...dim.map(q=>q[i]))-Math.min(...dim.map(q=>q[i]))
   const pictures=readdirSync(path('kit/')).includes('pictures')?readdirSync(path('kit/pictures/')).filter(f=>f.startsWith(h.id+'-')).sort().map(f=>'kit/pictures/'+f):[]
   const film=['mp4','webm'].map(e=>'kit/films/'+h.id+'.'+e).find(p=>existsSync(path(p)))
-  return {id:h.id,zh:h.zh,en:h.en,words:h.words,for:{zh:FOR[h.id][0],en:FOR[h.id][1]},style:FOR_STYLE[h.id],area_m2:h.area,ping:Math.round(h.area/3.3058),floors:h.floors,ground:[span(0),span(1)].map(n=>Math.round(n*10)/10),
+  // n: the number in films/all-ten.mp4
+  return {n:i+1,id:h.id,zh:h.zh,en:h.en,words:h.words,for:{zh:FOR[h.id][0],en:FOR[h.id][1]},style:FOR_STYLE[h.id],area_m2:h.area,ping:Math.round(h.area/3.3058),floors:h.floors,ground:[span(0),span(1)].map(n=>Math.round(n*10)/10),
     rooms:plan.rooms.filter(r=>!r.void).map(r=>({id:r.id,name:r.name,use:r.use,level:r.level,...(r.open?{open:true}:{})})),
     offers:offers.get(h.id),things:h.things,courtyard:h.courtyard,commercial:h.commercial,
     plan:'web/'+h.plan,draft:h.draft,picture:'web/'+h.picture,pictures,...(film?{film}:{}),

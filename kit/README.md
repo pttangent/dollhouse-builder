@@ -10,7 +10,7 @@
 
 ## 1. 問人要什麼
 
-先問誰住、幾層、一定要什麼、不要什麼。然後傳圖給他看，三選一：
+先問誰住、幾層、一定要什麼、不要什麼，並傳 [all-ten.mp4](films/all-ten.mp4) 給他看：十間一起旋轉，各有號碼。然後三選一：
 
 | 選擇 | 你做什麼 |
 |---|---|
@@ -131,19 +131,20 @@ python3 home.py tools                                 # 全部工具和參數
 
 | 影片 | | 檔案 |
 |---|---|---|
+| **十間一起旋轉，有號碼，給人快速選** | 14 秒，直式 | [all-ten.mp4](films/all-ten.mp4) |
 | 八隻動物的動作和表情 | 45 秒 | [eight-animals.mp4](films/eight-animals.mp4) |
-| 双层 Loft | 30 坪 | [loft.mp4](films/loft.mp4) |
-| 石庭之家 | 44 坪 | [stone-court.mp4](films/stone-court.mp4) |
-| 巴掌中庭 | 32 坪 | [pocket-court.mp4](films/pocket-court.mp4) |
-| 白色长中庭 | 20 坪 | [white-court.mp4](films/white-court.mp4) |
-| 三合院 | 36 坪 | [three-wings.mp4](films/three-wings.mp4) |
-| 京町家 | 27 坪 | [machiya.mp4](films/machiya.mp4) |
-| 透天厝 | 43 坪 | [townhouse.mp4](films/townhouse.mp4) |
-| 草地上的玻璃屋 | 31 坪 | [glass-pavilion.mp4](films/glass-pavilion.mp4) |
-| 草原谷仓 | 39 坪 | [barn.mp4](films/barn.mp4) |
-| 高脚屋 | 18 坪 | [stilt-house.mp4](films/stilt-house.mp4) |
+| 1 双层 Loft | 30 坪 | [loft.mp4](films/loft.mp4) |
+| 2 石庭之家 | 44 坪 | [stone-court.mp4](films/stone-court.mp4) |
+| 3 巴掌中庭 | 32 坪 | [pocket-court.mp4](films/pocket-court.mp4) |
+| 4 白色长中庭 | 20 坪 | [white-court.mp4](films/white-court.mp4) |
+| 5 三合院 | 36 坪 | [three-wings.mp4](films/three-wings.mp4) |
+| 6 京町家 | 27 坪 | [machiya.mp4](films/machiya.mp4) |
+| 7 透天厝 | 43 坪 | [townhouse.mp4](films/townhouse.mp4) |
+| 8 草地上的玻璃屋 | 31 坪 | [glass-pavilion.mp4](films/glass-pavilion.mp4) |
+| 9 草原谷仓 | 39 坪 | [barn.mp4](films/barn.mp4) |
+| 10 高脚屋 | 18 坪 | [stilt-house.mp4](films/stilt-house.mp4) |
 
-樣板屋的每支 14 秒，繞房子一圈，頭尾接得起來，可以循環播放。給人選房子時先傳這個，比照片清楚。
+樣板屋的每支 14 秒，繞房子一圈，頭尾接得起來，可以循環播放。給人選房子時先傳 `all-ten.mp4`，他回一個號碼就好；號碼就是 `houses.json` 的 `n`。想看清楚再傳那一間的。
 
 ## 格式
 
@@ -151,4 +152,4 @@ python3 home.py tools                                 # 全部工具和參數
 - 住戶：[schema/resident.json](schema/resident.json)
 - 發生的事：[schema/event.json](schema/event.json)
 
-改了家具或樣板屋之後，用 `node kit/make.mjs` 重新產生清單，`node kit/pictures.mjs` 重拍照片，`node kit/film.mjs <房子>` 重錄影片。
+改了家具或樣板屋之後，用 `node kit/make.mjs` 重新產生清單，`node kit/pictures.mjs` 重拍照片，`node kit/film.mjs <房子>` 重錄影片，`node kit/all.mjs` 把十支合成一支。

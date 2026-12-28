@@ -99,7 +99,7 @@ def main():
     s=c.add_parser('space');s.add_argument('house');s.add_argument('folder',type=Path);s.add_argument('--add',default='');s.add_argument('--catalogue',choices=['near','only'],default='near');s.add_argument('--people',action='store_true')
     i=c.add_parser('item');i.add_argument('id');i.add_argument('folder',type=Path)
     a=p.parse_args();source=Source(a.source)
-    if a.cmd=='houses':out=[{k:h[k] for k in ('id','zh','for','style','ping','floors','offers','picture')} for h in source.json('kit/houses.json')['houses']]
+    if a.cmd=='houses':out=[{k:h[k] for k in ('n','id','zh','for','style','ping','floors','offers','picture')} for h in source.json('kit/houses.json')['houses']]
     elif a.cmd=='find':
         words=[w.lower() for w in a.words]
         def fits(t):
