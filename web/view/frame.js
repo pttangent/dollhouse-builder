@@ -158,6 +158,13 @@ export function frame(renderer) {
     ink.value=0
     if (!quality && !lines || !renderer.extensions.has('EXT_color_buffer_float')) {
       renderer.render(scene,camera)
+      // Alpha carries a note for the contact shade. Drawn straight to the page it would let the page through.
+      const gl=renderer.getContext?.()
+      if (gl?.clearBufferfv && !renderer.getRenderTarget?.()) {
+        gl.colorMask(false,false,false,true)
+        gl.clearBufferfv(gl.COLOR,0,[0,0,0,1])
+        gl.colorMask(true,true,true,true)
+      }
       return
     }
     const {x,y}=renderer.getDrawingBufferSize(new T.Vector2())
