@@ -275,6 +275,16 @@ checker 擋路自動挪，看 moved 報告確認還符合要求。
 **授權？**
 dc-、dh-、fs- 家具和動物 CC BY-NC，不能商用，分享帶 CREDITS.txt。
 
+**更新 Space 最終檢查（照順序做，缺一不可）**
+1. 下載最新版 kit，重新打包：`python3 kit/pull.py space <現在的 house.json> <新資料夾> --backend`。
+2. 更新前先記下住戶和布局（`getResidents` 的名單、動物、note 和 `plan_rev`）。
+3. `page/` 整個資料夾刪掉換成新的，一個檔都不要合併，也不要手改。`page/` 裡的檔案全部送出，包括 `pack.bin`、`pack.js` 和 `public/people/*.js`；檔名後面的 `?v=…` 不要刪。電腦版的「Load failed」就是靠這幾個檔解決的，少送一個就會再出現 `public/catalogue.json · Load failed`。
+4. `server/src/` 換新的，但 `identity.ts`、`schema.ts` 和資料庫不要動。
+5. 照新資料夾的 `README.md`，把 `bridge.ts` 重新打包接上，不然住戶不會出現。
+6. 更新後核對：住戶都在（名單、動物、note 相同）、布局沒變（`plan_rev` 和房子檔相同）。
+7. 確認畫面：時鐘是大的圓鐘，下面只有一條黑色半透明膠囊，再下面是沒有底的「more 數字」；家具不是灰色方塊、地板有花紋。
+8. 沒辦法自己打開看就直說未驗證，不要寫成已驗證。電腦版如果還是打不開，請人把畫面上那行字原樣貼給你，不要先猜快取。
+
 ## 記住
 
 - 中文家具名稱用簡體搜尋
