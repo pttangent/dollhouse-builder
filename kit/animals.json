@@ -3,6 +3,7 @@
 {"id":"blackcat","zh":"黑貓","en":"Black cat","film":"kit/films/animals/blackcat.mp4","colours":{"coat":"#201e1f","eyes":"#b87d12"}},
 {"id":"greycat","zh":"灰白貓","en":"Grey cat","film":"kit/films/animals/greycat.mp4","colours":{"coat":"#6c6f78","pale":"#dfd7ce","eyes":"#48301d"}},
 {"id":"peachcat","zh":"奶桃貓","en":"Peach cat","film":"kit/films/animals/peachcat.mp4","colours":{"coat":"#d3a279","pale":"#e1cebb","eyes":"#846d2f"}},
+{"id":"mainecoon","zh":"緬因貓","en":"Maine coon","film":"kit/films/animals/mainecoon.mp4","colours":{"coat":"#291f1d","pale":"#3c2f2c","eyes":"#797a6b"}},
 {"id":"golden","zh":"黃金獵犬","en":"Golden retriever","film":"kit/films/animals/golden.mp4","colours":{"coat":"#cd8134","pale":"#e3b780","eyes":"#442715"}},
 {"id":"collie","zh":"邊境牧羊犬","en":"Border collie","film":"kit/films/animals/collie.mp4","colours":{"coat":"#3d3229","pale":"#d7c1a9","eyes":"#211510"}},
 {"id":"shiba","zh":"柴犬","en":"Shiba","film":"kit/films/animals/shiba.mp4","colours":{"coat":"#c57f39","pale":"#deb583","eyes":"#442916"}},

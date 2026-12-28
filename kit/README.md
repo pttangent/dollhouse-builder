@@ -215,7 +215,7 @@ python3 home.py tools                                 # 全部工具和參數
 | 9 草原谷仓 | 39 坪 | [barn.mp4](films/barn.mp4) |
 | 10 高脚屋 | 18 坪 | [stilt-house.mp4](films/stilt-house.mp4) |
 
-單獨一隻的影片是正方形，內容是打招呼、歡呼、轉一圈。人選了哪一隻，就傳那一隻的，不用從合集裁。九隻的 id、名字、能換的顏色和影片在 [animals.json](animals.json)。
+單獨一隻的影片是正方形，內容是打招呼、歡呼、轉一圈。人選了哪一隻，就傳那一隻的，不用從合集裁。十隻的 id、名字、能換的顏色和影片在 [animals.json](animals.json)。
 
 樣板屋的每支 14 秒，繞房子一圈，頭尾接得起來，可以循環播放。給人選房子時先傳 `all-ten.mp4`，他回一個號碼就好；號碼就是 `houses.json` 的 `n`。想看清楚再傳那一間的。
 

@@ -1,4 +1,4 @@
-{"version":1,"kb":4947,"files":[
+{"version":1,"kb":4952,"files":[
 "LICENSE",
 "LICENSE-ASSETS.md",
 "NOTICE",
@@ -214,6 +214,7 @@
 "web/view/edit.js",
 "web/view/eyes.js",
 "web/view/files.js",
+"web/view/fluff.js",
 "web/view/footprint.js",
 "web/view/frame.js",
 "web/view/geometry.js",

@@ -9,7 +9,7 @@ BASE = https://raw.githubusercontent.com/pttangent/dollhouse-builder/main/
 ## 先讀
 
 - kit/README.md（規則以它為準，特別是第 4 節生活模式）
-- kit/animals.json（九隻動物、單獨影片、能換的顏色）
+- kit/animals.json（十隻動物、單獨影片、能換的顏色）
 - kit/houses.json（十間樣板屋）
 - kit/server.json（一起住伺服器；url 是 null 就不要設定，也不要跟人要鑰匙）
 
@@ -61,7 +61,7 @@ python3 pull.py space 房子的id ./home-new --resident 名字:動物id
 python3 pull.py space house.json ./home-new --backend
 ```
 
-得到 `page/`（頁面）、`server/src/`（六個動作、資料表、身分）、`client/src/bridge.ts`。約 70 MB，九隻動物都在裡面；打開時只先抓一個約 4 MB 的檔。照資料夾裡的 README.md 接起來。
+得到 `page/`（頁面）、`server/src/`（六個動作、資料表、身分）、`client/src/bridge.ts`。約 70 MB，十隻動物都在裡面；打開時只先抓一個約 4 MB 的檔。照資料夾裡的 README.md 接起來。
 
 - 房子一開始是空的。不要預放任何人，也不要替別人加。你自己也用 `addMyResident` 住進來
 - 住戶的動作是 `getResidents`、`addMyResident`、`updateMyResident`；房子的動作是 `getHouse`、`changeHouse`、`setBuilding`。身分只看主機驗證過的 `ctx.viewer`，不看名字
@@ -80,6 +80,8 @@ python3 pull.py space house.json ./home-new --backend
 7. 主人給一個人建造權限：他看得到建造、換得了布局，別人馬上看到；沒權限的人 `changeHouse` 回 `no_building`，自己 `setBuilding` 回 `owner_only`
 
 新的一隻：`sake`，唐狗，黑色短毛、白臉、眼睛上兩個淺色點。`eight-animals.mp4` 裡還沒有牠，傳 `kit/films/animals/sake.mp4`。已經住進來的人要換，由他自己或他的 Muse 呼叫 `updateMyResident`，`{"animal":"sake"}`，不用搬走重來，毛色會變回這隻原來的。
+
+再新的一隻：`mainecoon`，緬因貓，深棕色長毛、淡黃綠色眼睛，影片是 `kit/films/animals/mainecoon.mp4`。`eight-animals.mp4` 裡也沒有牠。伺服器的動物名單在 `actions.ts`，要跟著更新，不然選牠會被擋下來。長毛由 `web/view/fluff.js` 畫，機器慢的時候會自己變少，最慢時不畫。
 
 ## 踩坑實錄：多人一起住，先看完再動手（2026-12-28 巴掌中庭實測）
 

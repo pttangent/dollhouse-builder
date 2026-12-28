@@ -386,5 +386,103 @@
   "map": "sake.full.webp",
   "mask": "sake.full.mask.webp",
   "irises": "sake.full.eyes.webp"
+ },
+ "mainecoon": {
+  "file": "mainecoon.full.glb",
+  "name": "緬因貓",
+  "height": 1.17,
+  "colours": {
+   "coat": "#291f1d",
+   "pale": "#3c2f2c",
+   "marks": null,
+   "eyes": "#797a6b"
+  },
+  "luminance": {
+   "coat": 33.0,
+   "pale": 49.9,
+   "eyes": 120.1
+  },
+  "eyes": {
+   "how": "painted",
+   "where": "texture, patch 0,0 to 76,76 px of 512; mesh: two round eyeballs at the end of the index list",
+   "iris": "mainecoon.eyes.png alpha"
+  },
+  "pace": 0.37,
+  "fluff": {
+   "length": 0.015,
+   "layers": {
+    "full": 10,
+    "small": 5
+   },
+   "dots": 620,
+   "eyes": [
+    0.093,
+    0.829,
+    0.05,
+    1.03
+   ],
+   "whiskers": [
+    [
+     [
+      0.072,
+      0.759,
+      0.286
+     ],
+     [
+      0.226,
+      0.75,
+      0.198
+     ],
+     0.01
+    ],
+    [
+     [
+      0.08,
+      0.745,
+      0.279
+     ],
+     [
+      0.218,
+      0.708,
+      0.191
+     ],
+     0.012
+    ],
+    [
+     [
+      0.077,
+      0.735,
+      0.278
+     ],
+     [
+      0.168,
+      0.667,
+      0.219
+     ],
+     0.012
+    ]
+   ]
+  },
+  "levels": [
+   {
+    "file": "mainecoon.full.glb",
+    "triangles": 23176
+   },
+   {
+    "file": "mainecoon.10k.glb",
+    "triangles": 9956
+   },
+   {
+    "file": "mainecoon.10k.glb",
+    "triangles": 9956
+   },
+   {
+    "file": "mainecoon.10k.glb",
+    "triangles": 9956
+   }
+  ],
+  "map": "mainecoon.full.webp",
+  "mask": "mainecoon.full.mask.webp",
+  "irises": "mainecoon.full.eyes.webp"
  }
 }

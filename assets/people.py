@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Bring finished animals into the page:
-  python3 assets/people.py <folder with kinds.json> <15000 folder> <8000 folder>
+  python3 assets/people.py <folder with kinds.json> [<15000 folder> <8000 folder>]
 
 Every animal comes with all its triangles, and with 15, 10 and 8 thousand for slower machines. One picture serves them all,
-since they share one uv layout. The page loads pictures by itself, so the copy inside each .glb goes. Needs Pillow."""
+since they share one uv layout. The page loads pictures by itself, so the copy inside each .glb goes. Needs Pillow.
+Without the two folders the small body serves every slower machine. Animals that are not in this kinds.json stay as they are."""
 import json,struct,sys
 from pathlib import Path
 from PIL import Image
-source,fifteen,eight=map(Path,sys.argv[1:4]);to=Path(__file__).resolve().parent.parent/'web/public/people'
+source,fifteen,eight=[*map(Path,sys.argv[1:4]),None,None][:3];to=Path(__file__).resolve().parent.parent/'web/public/people'
 kinds=json.loads((source/'kinds.json').read_text())
 def bare(file,name,still=True):
     data=file.read_bytes();size=struct.unpack('<I',data[12:16])[0];j=json.loads(data[20:20+size]);blob=data[28+size:]
@@ -47,9 +48,12 @@ def triangles(name):
     data=(to/name).read_bytes();j=json.loads(data[20:20+struct.unpack('<I',data[12:16])[0]]);return j['accessors'][j['meshes'][0]['primitives'][0]['indices']]['count']//3
 for name,k in kinds.items():
     k.pop('repaint',None);f=k.pop('full');k['file']=f['file'];k['luminance']=f['luminance']
-    bare(source/f['file'],f['file'],False);bare(fifteen/(name+'.glb'),name+'.15k.glb');bare(source/(name+'.glb'),name+'.10k.glb');bare(eight/(name+'.glb'),name+'.8k.glb')
-    k['levels']=[{'file':n,'triangles':triangles(n)} for n in (f['file'],name+'.15k.glb',name+'.10k.glb',name+'.8k.glb')]
+    small=name+'.10k.glb';sizes=[small]*3
+    bare(source/f['file'],f['file'],False);bare(source/(name+'.glb'),small)
+    if fifteen:sizes=[name+'.15k.glb',small,name+'.8k.glb'];bare(fifteen/(name+'.glb'),sizes[0]);bare(eight/(name+'.glb'),sizes[2])
+    k['levels']=[{'file':n,'triangles':triangles(n)} for n in (f['file'],*sizes)]
     k['map']=picture(f['map'],2048,quality=88,alpha_quality=90);k['mask']=picture(f['mask'],1024,quality=90);k['irises']=picture(f['eyes'],1024,lossless=True)
+kinds={**json.loads((to/'kinds.json').read_text()),**kinds}
 (to/'kinds.json').write_text(json.dumps(kinds,ensure_ascii=False,indent=1)+'\n')
 used={'kinds.json','moves.bin',*(v for k in kinds.values() for v in (k['map'],k['mask'],k['irises'],*(l['file'] for l in k['levels'])))}
 print('not used any more:',*sorted(p.name for p in to.iterdir() if p.name not in used))

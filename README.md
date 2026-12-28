@@ -94,7 +94,7 @@ node together/local.mjs
 | `ph-` | [Poly Haven](https://polyhaven.com) | CC0，可商用 |
 | `mk-` | 這裡用程式做的 | CC0，可商用 |
 | `dc-` `dh-` `fs-` | 夢遊列車、第一棟娃娃屋、Formosa Sports 的植物 | CC BY-NC 4.0，**不可商用，要標作者** |
-| `web/public/people/` | 九隻狗和貓，和牠們的動作 | CC BY-NC 4.0，**不可商用，要標作者** |
+| `web/public/people/` | 十隻狗和貓，和牠們的動作 | CC BY-NC 4.0，**不可商用，要標作者** |
 
 房子裡只要有一件非商用的東西，整棟就不可商用。目錄勾「只看 CC0」就能避開。完整說明在 [LICENSE-ASSETS.md](LICENSE-ASSETS.md)。
 

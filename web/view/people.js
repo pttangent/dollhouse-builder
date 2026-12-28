@@ -6,6 +6,7 @@ import {model as glb,picture_} from './materials.js'
 import {COMBOS,fitted,perform,screen} from './acts.js'
 import {Body,smooth,unpack} from './motion.js'
 import * as eyes from './eyes.js'
+import {fluff} from './fluff.js'
 import * as things from './props.js'
 
 // A house taken along leaves big files where they are and names the place
@@ -204,6 +205,7 @@ void main() {
     o.parent.add(line)
   }
   material.addEventListener('dispose',()=>ink.dispose())
+  if (material.userData.fluff) fluff(skins,material,patch)
 }
 // How the house shows its light: set by the scene
 export const shown={exposure:{value:1},neutral:{value:1}}
@@ -218,6 +220,7 @@ export function coat({k,map,mask,mean,iris,side,look:open},view=shown) {
   if (open) u.faceSeen.value.set(...open)
   if (iris) material.userData.gaze=new eyes.Gaze(u)
   material.userData.u=u
+  material.userData.fluff=k.fluff
   material.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{coatMask:u.mask,coatMean:u.mean,coatOn:u.on,coatTint:u.tints,irisMask:u.iris,irisTint:u.eye,irisOn:u.eyeOn,irisMean:u.eyeMean},look)
     s.uniforms.deep=u.deep
@@ -428,7 +431,8 @@ export function crowd(group,request,home={}) {
     const skin=await thinner(kind,level)
     if (e.gone || e.kind!==kind || speed.level!==level) return
     e.level=level
-    e.body.traverse(o=>{if (o.isSkinnedMesh) o.geometry=skin})
+    e.body.traverse(o=>{if (o.isSkinnedMesh && !o.userData.hair) o.geometry=skin})
+    e.material.userData.hair?.(skin,level)
     request()
   }
   async function dress(e) {
@@ -444,6 +448,7 @@ export function crowd(group,request,home={}) {
       e.k=new Body(e.body,clips)
       e.k.fit=m.fit
       outline(e.body,e.material)
+      e.material.userData.hair?.(null,0)
       e.root.add(e.body)
       e.level=0
       if (speed.level) refine(e).catch(error=>console.error(error))

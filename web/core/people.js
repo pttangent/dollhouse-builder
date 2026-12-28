@@ -5,7 +5,7 @@ import {add,inside,right} from './math.js'
 
 // Short legs. Faster than this and the feet would slide or whirr.
 export const SPEED=.8
-export const KINDS=['golden','collie','shiba','husky','sake','blackcat','orangecat','greycat','peachcat']
+export const KINDS=['golden','collie','shiba','husky','sake','blackcat','orangecat','greycat','peachcat','mainecoon']
 // What a person can choose. With auto the animal finds something by itself, and may also do the small things.
 export const CHOICES=['auto','read','work','play','bath','exercise','sleep','out']
 export const SMALL=['rest','eat','cook','water','dance','stars','window','fridge','mirror','stretch']

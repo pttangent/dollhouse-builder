@@ -21,7 +21,7 @@ const LIKE=[['read','rest'],['cook','eat','water'],['exercise','dance','work'],[
 const people=[]
 for (let i=0;i<4;i++) {
   // Two dogs and two cats, others in every house
-  const cats=kinds.filter(k=>k.endsWith('cat')),dogs=kinds.filter(k=>!k.endsWith('cat')),from=i%2?dogs:cats,person={name:NAMES[i],kind:from[(Math.max(0,turn)+(i>>1)*2)%from.length]}
+  const cat=k=>/cat$|coon$/.test(k),cats=kinds.filter(cat),dogs=kinds.filter(k=>!cat(k)),from=i%2?dogs:cats,person={name:NAMES[i],kind:from[(Math.max(0,turn)+(i>>1)*2)%from.length]}
   if (!i) {
     const made=await post('/api/rooms',null,{plan:raw,person})
     people.push({key:made.key,room:made.room})

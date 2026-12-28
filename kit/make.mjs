@@ -57,7 +57,7 @@ const walk=dir=>{for (const e of readdirSync(path(dir),{withFileTypes:true})) {
 }}
 walk('web/')
 engine.push('LICENSE','LICENSE-ASSETS.md','NOTICE')
-const NAMES={orangecat:['橘貓','Orange cat'],blackcat:['黑貓','Black cat'],greycat:['灰白貓','Grey cat'],peachcat:['奶桃貓','Peach cat'],golden:['黃金獵犬','Golden retriever'],collie:['邊境牧羊犬','Border collie'],shiba:['柴犬','Shiba'],husky:['哈士奇','Husky'],sake:['唐狗','Tugou']}
+const NAMES={orangecat:['橘貓','Orange cat'],blackcat:['黑貓','Black cat'],greycat:['灰白貓','Grey cat'],peachcat:['奶桃貓','Peach cat'],mainecoon:['緬因貓','Maine coon'],golden:['黃金獵犬','Golden retriever'],collie:['邊境牧羊犬','Border collie'],shiba:['柴犬','Shiba'],husky:['哈士奇','Husky'],sake:['唐狗','Tugou']}
 const looks=json('web/public/people/kinds.json')
 // colours: the parts one can dye, with the colour they have by nature
 const animals=Object.entries(NAMES).map(([id,[zh,en]])=>({id,zh,en,film:'kit/films/animals/'+id+'.mp4',colours:Object.fromEntries(Object.entries(looks[id].colours).filter(([,c])=>c))}))

@@ -20,7 +20,7 @@ const after=async(ctx: any,answer: any)=>{
   return answer
 }
 
-const animal=z.enum(['golden','collie','shiba','husky','sake','blackcat','orangecat','greycat','peachcat'])
+const animal=z.enum(['golden','collie','shiba','husky','sake','blackcat','orangecat','greycat','peachcat','mainecoon'])
 const colour=z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable()
 const coat=z.object({coat:colour.optional(),pale:colour.optional(),marks:colour.optional(),eyes:colour.optional()}).strict()
 const status=z.enum(Object.keys(STATUS) as [string,...string[]])
