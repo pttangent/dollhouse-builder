@@ -76,10 +76,10 @@ export function stylise(s,look,clear=false) {
 }
 // Leaves and lawns are painted already: their colour and light come as one, so only their tones are set again.
 export function restyle(m,look) {
-  if (real(look)) return m
+  // The cosy look is the painters' own: nothing to set again
+  if (real(look) || look==='toon') return m
   const paint=m.onBeforeCompile,key=m.customProgramCacheKey()
   const tone={
-    toon:'outgoingLight=mix(vec3(l),hue*l,1.04)*mix(bands(l,1.4,.3)/l,1.,.75);',
     paint:'outgoingLight=mix(hue*l,vec3(.9,.87,.8),.12+.2*grain(place*5.))*(.9+.17*grain(place*70.));',
     pencil:`float a=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/6.5)-.5)*2.;
       outgoingLight=mix(vec3(.86,.83,.77),hue*.7,.2)*(1.-.5*smoothstep(.55,.12,l)*smoothstep(.45,.9,a)-.35*smoothstep(.22,.03,l));`,

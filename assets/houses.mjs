@@ -13,6 +13,8 @@ await Promise.all([0,1].map(async()=>{
     const plan=JSON.parse(readFileSync(new URL(h.plan,web)))
     const data=await p.evaluate(async plan=>{
       await house.set(plan);await house.look({view:'dollhouse'});await new Promise(r=>setTimeout(r,2500))
+      // At rest the page finds its best quality first
+      await new Promise(r=>setTimeout(r,2500))
       const {url}=await house.screenshot({width:1200,height:800}),im=new Image();im.src=url;await im.decode()
       const c=Object.assign(document.createElement('canvas'),{width:480,height:320});c.getContext('2d').drawImage(im,0,0,480,320)
       return c.toDataURL('image/webp',.82)

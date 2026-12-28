@@ -21959,6 +21959,255 @@
    ]
   },
   {
+   "id": "fs-court-tree",
+   "zh": "中庭小树",
+   "en": "Courtyard tree",
+   "category": "plant",
+   "tags": [
+    "courtyard",
+    "tree"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    2.512,
+    2.673,
+    2.245
+   ],
+   "mount": "floor",
+   "foot": [
+    0.35,
+    0.35
+   ],
+   "glb": "items/fs-court-tree.glb",
+   "thumb": "thumbs/fs-court-tree.webp",
+   "tris": 1788,
+   "kb": 143,
+   "glb_small": "items/small/fs-court-tree.glb",
+   "tris_small": 1788,
+   "kb_small": 106,
+   "mean": "#849956",
+   "solid": [
+    [
+     0.377,
+     0.623,
+     0,
+     0.083,
+     0.358,
+     0.642
+    ],
+    [
+     0.458,
+     0.629,
+     0.083,
+     0.5,
+     0.437,
+     0.645
+    ],
+    [
+     0.249,
+     0.855,
+     0.5,
+     0.583,
+     0.382,
+     0.988
+    ],
+    [
+     0.194,
+     1,
+     0.583,
+     0.667,
+     0.327,
+     1
+    ],
+    [
+     0.201,
+     0.992,
+     0.667,
+     0.75,
+     0.167,
+     0.973
+    ]
+   ],
+   "source": "Formosa Sports",
+   "licence": "CC BY-NC 4.0",
+   "credit": "pttangent",
+   "function": [
+    "plants",
+    "tree"
+   ],
+   "styles": [
+    "hand-painted"
+   ]
+  },
+  {
+   "id": "fs-young-camphor",
+   "zh": "小樟树",
+   "en": "Young camphor",
+   "category": "plant",
+   "tags": [
+    "camphor",
+    "young"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    2.966,
+    2.646,
+    2.286
+   ],
+   "mount": "floor",
+   "foot": [
+    0.5,
+    0.5
+   ],
+   "glb": "items/fs-young-camphor.glb",
+   "thumb": "thumbs/fs-young-camphor.webp",
+   "tris": 2842,
+   "kb": 159,
+   "glb_small": "items/small/fs-young-camphor.glb",
+   "tris_small": 2842,
+   "kb_small": 122,
+   "mean": "#7e8f4d",
+   "solid": [
+    [
+     0.308,
+     0.692,
+     0,
+     0.083,
+     0.269,
+     0.73
+    ],
+    [
+     0.423,
+     0.592,
+     0.083,
+     0.167,
+     0.394,
+     0.603
+    ],
+    [
+     0.446,
+     0.874,
+     0.167,
+     0.25,
+     0.412,
+     0.589
+    ],
+    [
+     0.439,
+     0.941,
+     0.25,
+     0.333,
+     0.29,
+     0.69
+    ],
+    [
+     0.053,
+     1,
+     0.333,
+     0.5,
+     0.187,
+     0.704
+    ]
+   ],
+   "source": "Formosa Sports",
+   "licence": "CC BY-NC 4.0",
+   "credit": "pttangent",
+   "function": [
+    "plants",
+    "tree"
+   ],
+   "styles": [
+    "hand-painted"
+   ]
+  },
+  {
+   "id": "fs-young-longan",
+   "zh": "小龙眼树",
+   "en": "Young longan",
+   "category": "plant",
+   "tags": [
+    "longan",
+    "young"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    2.722,
+    3.116,
+    2.884
+   ],
+   "mount": "floor",
+   "foot": [
+    0.5,
+    0.5
+   ],
+   "glb": "items/fs-young-longan.glb",
+   "thumb": "thumbs/fs-young-longan.webp",
+   "tris": 2744,
+   "kb": 159,
+   "glb_small": "items/small/fs-young-longan.glb",
+   "tris_small": 2744,
+   "kb_small": 123,
+   "mean": "#869654",
+   "solid": [
+    [
+     0.3,
+     0.7,
+     0,
+     0.083,
+     0.313,
+     0.687
+    ],
+    [
+     0.452,
+     0.624,
+     0.083,
+     0.25,
+     0.437,
+     0.61
+    ],
+    [
+     0.229,
+     0.625,
+     0.25,
+     0.333,
+     0.448,
+     0.616
+    ],
+    [
+     0.044,
+     0.75,
+     0.333,
+     0.417,
+     0.257,
+     0.693
+    ],
+    [
+     0.004,
+     0.85,
+     0.417,
+     0.5,
+     0.138,
+     0.776
+    ]
+   ],
+   "source": "Formosa Sports",
+   "licence": "CC BY-NC 4.0",
+   "credit": "pttangent",
+   "function": [
+    "plants",
+    "tree"
+   ],
+   "styles": [
+    "hand-painted"
+   ]
+  },
+  {
    "id": "mk-double-bed",
    "zh": "软包双人床 160",
    "en": "Upholstered double bed 160",

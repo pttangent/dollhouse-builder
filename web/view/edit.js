@@ -630,7 +630,7 @@ export function editing(ui) {
     form()
     const list=$('#placed')
     list.replaceChildren(el('h2',t('物品清单','Objects')))
-    for (const r of ui.plan.rooms) {
+    for (const r of [...ui.plan.rooms,...ui.plan.items.some(i=>i.room==='outside')?[{id:'outside',name:t('屋外','Outside')}]:[]]) {
       const items=ui.plan.items.filter(i=>i.room===r.id)
       list.append(el('h3',r.name+' · '+items.length))
       for (const i of items) {

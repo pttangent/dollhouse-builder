@@ -322,5 +322,47 @@
    0.35
   ],
   "root": 1
+ },
+ {
+  "make": "court_tree",
+  "id": "fs-court-tree",
+  "zh": "中庭小树",
+  "en": "Courtyard tree",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.35,
+   0.35
+  ]
+ },
+ {
+  "make": "young_camphor",
+  "id": "fs-young-camphor",
+  "zh": "小樟树",
+  "en": "Young camphor",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.5,
+   0.5
+  ]
+ },
+ {
+  "make": "young_longan",
+  "id": "fs-young-longan",
+  "zh": "小龙眼树",
+  "en": "Young longan",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.5,
+   0.5
+  ]
  }
 ]

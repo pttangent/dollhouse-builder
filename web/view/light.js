@@ -82,7 +82,8 @@ export function studio(scene,renderer,small,...groups) {
     sun.position.copy(center).addScaledVector(dir,span)
     sun.target.updateMatrixWorld()
     sun.updateMatrixWorld()
-    sun.intensity=beam.strength
+    // The neutral curve keeps no shoulder for a white terrace at noon
+    sun.intensity=beam.strength*(lookOf(plan)==='toon'?.8:1)
     sun.color.fromArray(beam.color??beam.colour)
     const camera=sun.shadow.camera
     camera.position.copy(sun.position)
@@ -99,7 +100,7 @@ export function studio(scene,renderer,small,...groups) {
     const lit=Math.min(1,direct.reduce((n,l)=>n+l.lumens,0)/900)
     renderer.toneMappingExposure=(1.26-.22*day-.4*(1-day)*lit)*(lookOf(plan)==='toon'?1.22:1)
     for (const [id,u] of lights) {
-      const outside=plan.rooms.find(r=>r.id===id)?.open
+      const outside=id==='outside'||plan.rooms.find(r=>r.id===id)?.open
       u.spill.value.set(0xffefdd).multiplyScalar(day*(outside?1.45:.43+.105*u.portal.value.w))
       u.daylight.value.set(0xfff5e5).multiplyScalar(day*3.1)
       u.pool.value.setScalar(0)

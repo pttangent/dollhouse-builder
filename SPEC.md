@@ -169,6 +169,7 @@ The rules underneath are those of interior fitting; the surface speaks plainly. 
 
 ## Sorting the things
 Every thing has one place by **function** and one or more **styles**.
+- `room:"outside"`: a thing that stands on the ground beside the house, `at:[x,z]` in drafts and commands (`y` = lowest floor − 0.16 in a plan). Floor things only; no part of the house, a crown stays out of the walls.
 - Function, two steps: sit (sofa, armchair, chair, stool, bench) · sleep · eat · work · store · cook · wash · light · watch and listen · machines · soft goods · on the wall · on tables · plants · outdoors · children · animals.
 - Style groups: Nordic, Japanese, mid-century, modern, classic, industrial, cottage, playful, hand-painted. A thing that fits anywhere is `basic`.
 - **Sets**: things chosen to go together (a bedroom in mid-century: bed, two nightstands, lamp, rug, picture), placed in one move and replaceable as a whole: "the same room in Japanese style" swaps each thing for one of the same function and size.

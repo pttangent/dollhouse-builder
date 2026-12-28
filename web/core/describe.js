@@ -61,6 +61,9 @@ export function describe(input,catalogue){
       }
     }
   }
+  const garden=p.items.filter(t=>t.room==='outside')
+  if(garden.length) out.push('[outside] on the ground around the house')
+  for(const it of garden) out.push('    '+it.id+' · '+(assets.get(it.asset)?.en??it.asset)+' ('+it.at.map(x=>+x.toFixed(2)).join(',')+') '+it.yaw+'°')
   for(const t of p.stairs) out.push(t.id+' · '+t.from+' to '+t.to+' at '+t.at.join(','))
   return out.join('\n')
 }

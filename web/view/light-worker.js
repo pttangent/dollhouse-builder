@@ -49,8 +49,18 @@ function indoors(t,e) {
   // Room by room it looks again: a lit hall does not leave the bedroom beside it black. Part of the way, so they still differ.
   tint.rooms=new Map([...own].map(([id,[y,a]])=>[id,mean>.001?Math.max(.6,Math.min(2.2,(Math.max(1e-4,y/a)/mean)**-.45)):1]))
   t.faces.forEach((f,k)=>{if(t.indoors[k]) for(let i=f.start*3,g=tint.rooms.get(t.indoors[k])??1;i<f.end*3;i++) e[i]*=tint[i%3]*g})
+  // Out of doors the sky fills the shade. An eye that has just looked inside sees that shade light, not black.
+  const ground=[0,0,0]
+  let wide=0
+  t.faces.forEach((f,k)=>{
+    if(t.indoors[k]) return
+    const lawn=f.kind==='ground' && f.n[1]>.9
+    for(let i=f.start;i<f.end;i++) for(let h=0;h<3;h++) {e[i*3+h]*=SHADE;if(lawn) ground[h]+=e[i*3+h];if(lawn && !h) wide++}
+  })
+  tint.ground=ground.map(v=>wide?v/wide:0)
   return tint
 }
+const SHADE=1.45
 let transfer
 self.onmessage=({data:{version,job,light}})=>{
   try {
@@ -63,7 +73,13 @@ self.onmessage=({data:{version,job,light}})=>{
     const {width,height,uv}=transfer.charts
     const texels=typeof Float16Array==='undefined'?atlas(transfer.charts,patches,DataUtils.toHalfFloat,transfer.open):half(atlas(transfer.charts,patches,null,transfer.open))
     const sh=new Uint16Array(transfer.items.length*16)
-    transfer.items.forEach(({id,box},i)=>sh.set(half(coefficients(probes,box,transfer.planItems.get(id).room).map((v,j)=>v*(gain[j&3]??1)*(gain.rooms?.get(transfer.planItems.get(id).room)??1))),16*i))
+    // What stands beside the house is lit by the open sky, a little less from below
+    const open=[...gain.ground,0, 0,0,0,0, ...gain.ground.map(v=>v*.35),0, 0,0,0,0]
+    const yards=new Set(transfer.plan.rooms.filter(r=>r.open).map(r=>r.id))
+    transfer.items.forEach(({id,box},i)=>{
+      const room=transfer.planItems.get(id).room
+      sh.set(half(room==='outside'?open:coefficients(probes,box,room).map((v,j)=>v*(yards.has(room)?2*SHADE:(gain[j&3]??1)*(gain.rooms?.get(room)??1)))),16*i)
+    })
     self.postMessage({version,width,height,uv:job?.parts?uv:null,texels,sh},[texels.buffer,sh.buffer])
   } catch (error) {
     self.postMessage({version,error:error.message})

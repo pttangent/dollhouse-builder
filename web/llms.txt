@@ -74,7 +74,7 @@ A room polygon uses [x,z] corners on wall centre lines. List corners in order, e
 Edge 0 joins the first two corners. For openings, at is metres along that edge to the opening centre, including on reversed edges.
 Walls are centred on edges, normally 20 cm outside and 12 cm shared. Draw shared lines exactly together. Cut a shared wall once.
 A level's y is its finished floor. Allow 16 cm for the next slab in addition to the clear height. The ground level defaults to g.
-open:true gives a railed terrace. void:true leaves a double-height space over the lower room. A stair cuts its own hole.
+open:true gives a railed terrace. An item with room:"outside" and at:[x,z] stands on the ground beside the house (trees fs-longan, fs-camphor; fs-court-tree fits a court). void:true leaves a double-height space over the lower room. A stair cuts its own hole.
 Set trim on the plan for frames, skirting and stairs. An opening's trim overrides it. Pick from h.finishes({for:"trim"}).
 outside.wall finishes exterior walls. The cut edge is neutral. A roof covers the highest enclosed level.
 A stair starts at the centre of its foot and goes forward. Allow about 4.1 m run for 2.86 m rise and 80–100 cm at each landing.

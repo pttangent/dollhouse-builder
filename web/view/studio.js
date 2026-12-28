@@ -81,6 +81,7 @@ export function backdrop(scene,lib) {
         vec2 offsetXZ=((vec4(-vViewPosition,1.)-viewMatrix[3])*viewMatrix).xz-origin;
         float shadow=texture2D(contact,offsetXZ/extent+.5).r;
         float edge=smoothstep(edgeRadius*.72,extent*.495,length(offsetXZ));
+        if(edge>.999) discard;
         outgoingLight=mix(mix(paper,outgoingLight,mix(.42+.25*sunUp,1.,lawn))*(1.-.47*shadow),paper,edge);
         #include <opaque_fragment>`)
     }

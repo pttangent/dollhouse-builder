@@ -340,7 +340,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     }).map(i=>i.foot)
     function sow(finish,box,y,room,level,allowed,opts) {
       const f=lib.info(finish)
-      const mesh=grow({map:lib.finish({finish,kind:'floor'}).map,size:f.size,high:f.blades*(quality.rank?1:.62)},box,y,(x,z)=>allowed(x,z) && !within(feet,x,z),opts)
+      const mesh=grow({map:lib.finish({finish,kind:'floor'}).map,size:f.size,high:f.blades*(room?quality.rank?1:.62:1.1)},box,y,(x,z)=>allowed(x,z) && !within(feet,x,z),opts)
       if (mesh) restyle(mesh.material,lookOf(plan))
       if (!mesh) return
       insert(garden,mesh,{name:'lawn-'+(room??'ground'),kind:'lawn',room,level},true)
@@ -360,8 +360,14 @@ export function createView(canvas,core,catalogue,finishes,ui) {
       sow(outside,[c.x-R,c.z-R,c.x+R,c.z+R],bounds.min.y+.004,null,null,(x,z)=>{
         const d=Math.hypot(x-c.x,z-c.z)/R
         return d<.70+.30*thin(x+z*3.7) && !within(base,x,z) && !(x>x0-.16 && x<x1+.16 && z>z0-.16 && z<z1+.16 && base.length===1)
-      },{density:46*count,limit:9000*count,close:false})
+      },{density:small?70*count:120*count,limit:small?17000*count:26000*count,close:false})
     }
+  }
+  // The house and what grows around it
+  function grove() {
+    const box=terrain.clone()
+    for (const i of resolved.items) if (i.box && items.get(i.id)?.room==='outside') box.union(new T.Box3(new V(...i.box.min),new V(...i.box.max)).expandByVector(new V(1,0,1).multiplyScalar((assets.get(i.asset)?.size[0]??0)/2)))
+    return box
   }
   function metaFor(item,asset) {
     const meta={name:item.id,rug:asset?.mount==='rug',kind:'item',ids:[item.id],level:rooms.get(item.room)?.level,room:item.room}
@@ -512,7 +518,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     shadowKey=key
   }
   function relight(p=plan,dirty=true) {
-    day=light(p,terrain,lights,resolved,bake)
+    day=light(p,grove(),lights,resolved,bake)
     if (dirty) renderer.shadowMap.needsUpdate=true
   }
   function unbake(stale=false) {
@@ -542,6 +548,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
       lights=new Map(plan.rooms.map(r=>[r.id,roomLight(r,plan)]))
       // A double height is one space, lit as one
       for (const [id,below] of spaces(plan)) lights.set(id,lights.get(below))
+      lights.set('outside',roomLight({open:true},plan))
       parts=core.shell(plan,finishes,{square:cosy(lookOf(plan))})
       nodes.clear()
       terrain=bounds.clone()
@@ -632,7 +639,7 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
     renderer.info?.reset()
     shadowCalls=shadowTriangles=0
     const cam=camera.camera
-    depthRange(cam,terrain)
+    depthRange(cam,grove())
     ground.camera(cam,day)
     const curve=cosy(lookOf(plan))?T.NeutralToneMapping:T.ACESFilmicToneMapping
     renderer.toneMapping=curve
@@ -644,10 +651,10 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
     for (const group of [walls,furnishings]) for (const o of group.children) o.sync(draft?.moved,restore)
     const compare=bake && !draft && !photo && split>0
     if (compare) {
-      light(plan,terrain,lights,resolved,null)
+      light(plan,grove(),lights,resolved,null)
       mode(false)
       draw(scene,cam,0)
-      light(plan,terrain,lights,resolved,bake)
+      light(plan,grove(),lights,resolved,bake)
       const x=Math.round(canvas.clientWidth*split)
       renderer.setScissor(x,0,canvas.clientWidth-x,canvas.clientHeight)
       renderer.setScissorTest(true)

@@ -103,3 +103,7 @@ export function ceilingY(p,l){
   const above=p.levels.filter(t=>t.y>l.y).sort((a,b)=>a.y-b.y)[0]
   return Math.min(l.y+l.height,above?above.y-.16:Infinity)
 }
+
+// The ground around the house. Things with room "outside" stand on it.
+export const OUTSIDE='outside'
+export const yard=p=>Math.round((Math.min(...p.levels.map(l=>l.y))-.16)*1000)/1000

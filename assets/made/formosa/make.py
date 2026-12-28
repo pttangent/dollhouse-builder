@@ -12,10 +12,14 @@ def cards(d):
     a=me.attributes.new('_TINT','FLOAT_VECTOR','POINT');a.data.foreach_set('vector',np.repeat(C/GREEN,4,0).astype('f').ravel())
     im=bpy.data.images.load(str(H/'bark/leaf.webp'));w=np.empty(im.size[0]*im.size[1]*4,'f');im.pixels.foreach_get(w);w=w.reshape(-1,4);w[:,:3]=np.clip(w[:,:3]*2*GREEN,0,1);w[:,3]=np.clip((w[:,3]-.5)*4+.5,0,1);j=bpy.data.images.new('painted leaves',*im.size,alpha=True);j.alpha_mode='CHANNEL_PACKED';j.pixels.foreach_set(w.ravel());j.pack()
     m=bpy.data.materials.new('painted leaves');m.use_nodes=True;b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED');b.inputs['Roughness'].default_value=.9;t=m.node_tree.nodes.new('ShaderNodeTexImage');t.image=j;m.node_tree.links.new(t.outputs['Color'],b.inputs['Base Color']);m.node_tree.links.new(t.outputs['Alpha'],b.inputs['Alpha']);me.materials.append(m);o=bpy.data.objects.new('sprays',me);bpy.context.scene.collection.objects.link(o)
+# The same painted trees, young: for a courtyard or a small garden
+YOUNG=dict(court_tree=('chinaberry',.62),young_camphor=('camphor',.5),young_longan=('longan',.68))
 def build(name):
-    d=np.load(H/f'plants/{name}.npz');Q=lambda v:v[:,[0,2,1]]*[1,-1,1]
-    if 'card_M' in d.files:cards(d)
-    for t in sorted({k[:-2] for k in d.files}-{'card'}):
+    of,k=YOUNG.get(name,(name,1));z=np.load(H/f'plants/{of}.npz');d={x:z[x] for x in z.files};Q=lambda v:v[:,[0,2,1]]*[1,-1,1]
+    for x in d:
+        if x in('card_M','card_S') or x.endswith('_P'):d[x]=d[x]*k
+    if 'card_M' in d:cards(d)
+    for t in sorted({k[:-2] for k in d}-{'card'}):
         P,N,U,F,T=(d[f'{t}_{x}'] for x in'PNUFT');me=bpy.data.meshes.new(t);me.from_pydata(Q(P.astype(float)).tolist(),[],F.tolist());me.update()
         i=np.empty(len(me.loops),int);me.loops.foreach_get('vertex_index',i);uv=me.uv_layers.new(name='UVMap');uv.data.foreach_set('uv',np.stack([U[i,0],1-U[i,1]],1).astype('f').ravel())
         n=Q(N/127.);n/=np.linalg.norm(n,axis=1,keepdims=True).clip(1e-6);me.shade_smooth();me.normals_split_custom_set_from_vertices(n.tolist())

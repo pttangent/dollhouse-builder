@@ -6,6 +6,7 @@ import {inside} from './geometry.js'
 
 // 1 while the picture ends in the neutral curve, 0 for the film curve
 export const clean={value:0}
+// The lawn writes .2 as their alpha: no contact shade, no lines on them (frame.js). Each tuft would get a dark rim.
 export const wind={time:{value:0},force:{value:1}}
 // Broad fronts run over lawn and trees at the same moment. The trunk stands still, only the leaves tremble.
 const WIND=`uniform float windTime,windForce;
@@ -35,7 +36,7 @@ const PAINT=`
     vec3 a=1.-.983729*y,b=.0245786-.432951*y,d=-(.000090537+.238081*y);
     return max(inverse(enter)*((-b+sqrt(b*b-4.*a*d))/(2.*a)),0.)*.577;
   }
-  vec3 lamp(vec3 e){float g=max(dot(e,vec3(.3,.6,.1)),1e-4); vec3 night=mix(vec3(.62,.88,1.7),vec3(1.),max(1.-cleanCurve,smoothstep(.02,.3,g))); return night*mix(vec3(1.),e/g,.45)*min(1.22,pow(g*LEVEL));}`
+  vec3 lamp(vec3 e){float g=max(dot(e,vec3(.3,.6,.1)),1e-4); g=mix(g,.42*pow(g/.42,.62),cleanCurve*step(.02,g)); vec3 night=mix(vec3(.62,.88,1.7),vec3(1.),max(1.-cleanCurve,smoothstep(.02,.3,g))); return night*mix(vec3(1.),e/g,mix(.45,.18,cleanCurve))*min(1.22,pow(g*LEVEL));}`
 
 const shared=(s,level)=>{
   s.uniforms.windTime=wind.time
@@ -142,7 +143,7 @@ function tuft(blades,width,cut) {
   }
   return new Float32Array(v)
 }
-const near=tuft(6,.125,true), far=tuft(4,.21,false)
+const near=tuft(6,.125,true), far=tuft(4,.30,false)
 
 function blades(map,size,high) {
   const m=new T.MeshLambertMaterial({side:T.DoubleSide})
@@ -158,9 +159,11 @@ function blades(map,size,high) {
         vec3 transformed=place.xyz+q*s+vec3(0.,t*s,0.);
         transformed.xz+=vec2(.83,.56)*(t*sqrt(t)*s*(.10*windForce+.52*gu))+t*t*s*windForce*vec2(.10*sin(windTime*2.3+place.x*2.+z*6.),.07*sin(windTime*1.9+place.z*2.3+z*9.));
         transformed.y-=t*t*s*.30*gu;
-        vec3 g=pow(mix(textureLod(ground,vec2(place.x,-place.z)/tile,2.).rgb,textureLod(ground,vec2(.5),12.).rgb,.55),vec3(1./2.2));
-        g*=(z>.90?.84:z>.78?.93:z<.10?1.10:1.)*(blade.w>.5?1.055:.965);
-        sheet=g*lift(gu); glow=blade.w*t;`)
+        vec3 g=pow(textureLod(ground,vec2(place.x,-place.z)/tile,3.).rgb,vec3(1./2.2));
+        // One wash with the ground it grows from: no blade has a colour of its own, only its tip catches a little light,
+        // and from further off not even that
+        float off=smoothstep(7.,26.,length((modelViewMatrix*vec4(place.xyz,1.)).xyz));
+        sheet=g*(1.+(lift(gu)-1.)*.6)*mix(vec3(1.),mix(vec3(1.11,1.08,.98),vec3(1.045,1.035,1.),off),smoothstep(.15,1.,t)); glow=blade.w*t*(1.-off);`)
       .replace('#include <shadowmap_vertex>','worldPosition=modelMatrix*vec4(place.xyz+vec3(0.,.02,0.),1.);\n#include <shadowmap_vertex>')
     s.fragmentShader='varying vec3 sheet; varying float glow;\n'+s.fragmentShader
       .replace('#include <normal_fragment_maps>','normal=normalize(vNormal);')
@@ -172,7 +175,8 @@ function blades(map,size,high) {
         #endif
         vec3 e=outgoingLight*(1.+.35*glow*back*back);
         outgoingLight=screen(sheet*lamp(e));
-        #include <opaque_fragment>`)
+        #include <opaque_fragment>
+        gl_FragColor.a=.2;`)
   }
   m.customProgramCacheKey=()=>'lawn'
   return m
@@ -185,8 +189,8 @@ export function meadow(source,size) {
   m.onBeforeCompile=s=>{
     shared(s,'.55,.40')
     s.fragmentShader=s.fragmentShader
-      .replace('#include <map_fragment>','vec3 sheet=pow(mix(texture2D(map,vMapUv).rgb,textureLod(map,vec2(.5),12.).rgb,.55),vec3(1./2.2)); diffuseColor=vec4(1.);')
-      .replace('#include <opaque_fragment>','outgoingLight=screen(sheet*.90*lamp(outgoingLight));\n#include <opaque_fragment>')
+      .replace('#include <map_fragment>','vec3 sheet=pow(texture2D(map,vMapUv).rgb,vec3(1./2.2)); diffuseColor=vec4(1.);')
+      .replace('#include <opaque_fragment>','outgoingLight=screen(sheet*lamp(outgoingLight));\n#include <opaque_fragment>\ngl_FragColor.a=.2;')
   }
   m.customProgramCacheKey=()=>'meadow'
   return m

@@ -115,7 +115,7 @@ export function frame(renderer) {
       vec2 delta=1./vec2(textureSize(mask,0));
       float v=0.,w=0.,z=texture2D(depth,coord).r;
       // Against the open sky there is nothing to touch
-      vec2 px=1.5/vec2(textureSize(photo,0));
+      vec2 px=4./vec2(textureSize(photo,0));
       float open=max(max(texture2D(depth,coord+vec2(px.x,0.)).r,texture2D(depth,coord-vec2(px.x,0.)).r),max(texture2D(depth,coord+vec2(0.,px.y)).r,texture2D(depth,coord-vec2(0.,px.y)).r));
       if(amount>0. && open<1.){
         for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
@@ -123,7 +123,7 @@ export function frame(renderer) {
           float k=1./(1.+900.*abs(texture2D(depth,p).r-z));
           v+=k*texture2D(mask,p).r; w+=k;
         }
-        col*=mix(1.,max(.29,v/max(.001,w)),amount);
+        col*=mix(1.,max(.29,v/max(.001,w)),amount*smoothstep(.3,.8,texture2D(photo,coord).a));
       }
       // Raw depth is straight along every flat face, so its bend is an outline or a crease and nothing else.
       if(inkPass>.5){

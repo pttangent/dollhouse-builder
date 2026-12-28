@@ -1,6 +1,7 @@
 import {dragIssue,itemMove,roomMove,wallMove,openingMove,turnRoom,takeRoom,dropRoom,removeRoom} from '../core/build/index.js'
 import {clearance,rowSnap,swap,swapTarget} from './build/furniture.js'
 import {clamp,edgeAt,inside,nearest,locate,onTop,snap} from './geometry.js'
+import {yard} from '../core/layout.js'
 
 export function roomSnap(room,rooms,by){
   const box=bounds(room)
@@ -16,6 +17,14 @@ export function roomSnap(room,rooms,by){
   })
 }
 export function placement(plan,l,a,q,yaw,height,auto,free){
+  const pos=within(plan,l,a,q,yaw,height,auto,free)
+  if(pos||(a.mount??'floor')!=='floor'||!plan.rooms.length) return pos
+  // Beside the house it stands on the ground
+  const low=Math.min(...plan.levels.map(t=>t.y))
+  if(l.y!==low||plan.rooms.some(r=>r.level===l.id&&inside(q,r.poly))) return
+  return {room:'outside',asset:a.id,on:'floor',at:[q[0],yard(plan),q[1]],yaw}
+}
+function within(plan,l,a,q,yaw,height,auto,free){
   if(!free||a.mount==='wall') return locate(plan,l,a,q,yaw,height,auto)
   const room=plan.rooms.find(r=>r.level===l.id&&!r.void&&inside(q,r.poly))
   if(!room) return
@@ -165,8 +174,8 @@ export function dragging(ui,{select,suggest,clear}){
   function begin(e,what,handle=false,hit){
     const base=ui.plan,i=base.items.find(i=>i.id===what.item),o=opening(base,what.opening)
     const r=room(base,what.room??i?.room??o?.room)
-    if(!r) return
-    const l=level(r),y=i?hit.at.y:o?hit?.at.y??l.y+o.sill+o.height/2:l.y
+    if(!r&&i?.room!=='outside') return
+    const l=r?level(r):base.levels.reduce((a,b)=>b.y<a.y?b:a),y=i?hit.at.y:o?hit?.at.y??l.y+o.sill+o.height/2:l.y
     const start=view.point(e,y)
     if(!start) return
     state={...what,id:e.pointerId,base,start,y,r,l,i,o,handle,x:e.clientX,z:e.clientY,yaw:i?.yaw,auto:true,

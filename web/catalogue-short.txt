@@ -314,6 +314,9 @@ fs-daisies|Daisies in grass|plants/flowers|0.448,0.349,0.445|floor
 fs-rice|Ripe rice|plants/grass|0.883,0.59,0.765|floor
 fs-fallen-leaves|Fallen leaves|plants/leaves|1.264,0.015,1.321|rug
 fs-low-shrub|Low leafy shrub|plants/shrub|0.913,0.608,0.934|floor
+fs-court-tree|Courtyard tree|plants/tree|2.512,2.673,2.245|floor
+fs-young-camphor|Young camphor|plants/tree|2.966,2.646,2.286|floor
+fs-young-longan|Young longan|plants/tree|2.722,3.116,2.884|floor
 mk-double-bed|Upholstered double bed 160|sleep/bed|1.82,1.105,2.2|floor
 mk-platform-bed|Oak platform bed 180|sleep/bed|2.022,0.862,2.175|floor
 mk-single-bed|Single bed 90|sleep/single|1.124,0.855,2.149|floor

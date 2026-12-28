@@ -1,50 +1,78 @@
-{"name":"白色长中庭",
-"about":{"zh": "白色长中庭", "en": "White court", "words": {"zh": "白墙夹着长庭院，露天楼梯走到屋顶露台", "en": "White walls, a strip of water and open stairs to the roof"}},
-"trim":"trim-white",
-"levels":[
- {"id":"g","y":0,"height":2.7},
- {"id":"u","y":2.86,"height":2.6}],
-"rooms":[
- {"id":"living","use":"living","name":"客餐厅","level":"g","box":[0,0,7.2,5],"floor":"pavers-white","wall":"paint-white"},
- {"id":"court","use":"outdoor","name":"中庭","level":"g","box":[0,5,5.8,11.4],"floor":"pavers-white","wall":"paint-white","open":true,"enclosed":true},
- {"id":"pool","use":"outdoor","name":"水池","level":"g","box":[5.8,5,7.2,11.4],"floor":"water","wall":"paint-white","open":true,"enclosed":true},
- {"id":"bed","use":"bedroom","name":"卧室","level":"g","box":[0,11.4,4.6,15.4],"floor":"laminate-light","wall":"paint-white"},
- {"id":"bath","use":"bathroom","name":"浴室","level":"g","box":[4.6,11.4,7.2,15.4],"floor":"marble","wall":"white-tiles"},
- {"id":"terrace","use":"outdoor","name":"露台","level":"u","box":[0,0,7.2,5],"floor":"pavers-white","wall":"paint-white","open":true},
- {"id":"sky","void":true,"name":"挑空","level":"u","box":[0,5,7.2,11.4],"wall":"paint-white","enclosed":true}],
-"stairs":[
- {"id":"steps","from":"g","to":"u","end":[5.2,5],"yaw":180,"width":0.9,"finish":"trim-white"}],
-"openings":[
- {"between":["living","court"],"kind":"sliding","along":2.4,"width":4.2,"height":2.5,"trim":"trim-black","open":0.9},
- {"between":["bed","court"],"kind":"sliding","along":2.4,"width":3.6,"height":2.5,"trim":"trim-black","open":0.8},
- {"between":["bed","bath"],"kind":"door","along":13},
- {"room":"bath","wall":"south","kind":"window","along":5.9,"width":1.2,"sill":1},
- {"room":"living","wall":"north","kind":"window","along":5.6,"width":2.4,"sill":1.2,"height":1},
- {"room":"living","wall":"west","kind":"door","along":4.2,"width":1},
- {"room":"bed","wall":"west","kind":"window","along":14,"width":1.6}],
-"items":[
- {"set":"kitchen-nordic","room":"living","against":"north","along":2.1},
- {"asset":"mk-oak-table","id":"table","room":"living","at":[5.5,1.3]},
- {"asset":"mk-shell-chair","room":"living","at":[5.1,2.05],"yaw":180},
- {"asset":"mk-shell-chair","room":"living","at":[5.9,2.05],"yaw":180},
- {"asset":"mk-shell-chair","room":"living","at":[5.5,0.55]},
- {"asset":"mk-branch-vase","on":"table"},
- {"asset":"mk-loveseat","room":"living","against":"east","along":3.8},
- {"asset":"mk-marble-table","room":"living","at":[5.1,3.8],"yaw":90},
- {"asset":"mk-tripod-lamp","room":"living","at":[6.8,2.7]},
- {"asset":"dc-cane-chair","room":"terrace","at":[3.0,2.7],"yaw":-20},
- {"asset":"dc-cane-chair","room":"terrace","at":[4.0,2.7],"yaw":20},
- {"asset":"mk-parasol","room":"terrace","at":[1.9,1.4]},
- {"asset":"mk-paradise","room":"terrace","at":[6.3,0.9]},
- {"asset":"mk-stone-bench","room":"court","at":[0.55,9.4],"yaw":90},
- {"asset":"mk-maple","room":"court","at":[1.1,6.4]},
- {"asset":"mk-garden-spot","room":"court","at":[2,6.9],"yaw":-135},
- {"set":"bedroom-modern","room":"bed","against":"south","along":2.3},
- {"asset":"mk-dressing-table","room":"bed","at":[4.1,14.6],"yaw":-90},
- {"asset":"mk-freestanding-bath","room":"bath","against":"east","along":13.6,"yaw":0},
- {"asset":"mk-basin-vanity","room":"bath","against":"north","along":5.9},
- {"asset":"mk-wall-mirror","room":"bath","against":"north","along":5.9,"height":1.3},
- {"asset":"mk-modern-toilet","room":"bath","against":"south","along":5.2}],
-"outside":{"ground": "fs-lawn", "wall": "plaster-white"},
-"roof":{"kind": "none"},
-"light":{"hour": 13, "turn": -35, "lamps": "auto"}}
+{
+ "name": "白色长中庭",
+ "about": {
+  "zh": "白色长中庭",
+  "en": "White court",
+  "words": { "zh": "白墙夹着长庭院，露天楼梯走到屋顶露台", "en": "White walls, a strip of water and open stairs to the roof" }
+ },
+ "trim": "trim-white",
+ "levels": [
+  { "id": "g", "y": 0, "height": 2.7 },
+  { "id": "u", "y": 2.86, "height": 2.6 }
+ ],
+ "rooms": [
+  { "id": "living", "use": "living", "name": "客餐厅", "level": "g", "box": [ 0, 0, 7.2, 5 ], "floor": "pavers-white", "wall": "paint-white" },
+  { "id": "court", "use": "outdoor", "name": "中庭", "level": "g", "box": [ 0, 5, 5.8, 11.4 ], "floor": "pavers-white", "wall": "paint-white", "open": true, "enclosed": true },
+  { "id": "pool", "use": "outdoor", "name": "水池", "level": "g", "box": [ 5.8, 5, 7.2, 11.4 ], "floor": "water", "wall": "paint-white", "open": true, "enclosed": true },
+  { "id": "bed", "use": "bedroom", "name": "卧室", "level": "g", "box": [ 0, 11.4, 4.6, 15.4 ], "floor": "laminate-light", "wall": "paint-white" },
+  { "id": "bath", "use": "bathroom", "name": "浴室", "level": "g", "box": [ 4.6, 11.4, 7.2, 15.4 ], "floor": "marble", "wall": "white-tiles" },
+  { "id": "terrace", "use": "outdoor", "name": "露台", "level": "u", "box": [ 0, 0, 7.2, 5 ], "floor": "pavers-white", "wall": "paint-white", "open": true },
+  { "id": "sky", "void": true, "name": "挑空", "level": "u", "box": [ 0, 5, 7.2, 11.4 ], "wall": "paint-white", "enclosed": true }
+ ],
+ "stairs": [
+  { "id": "steps", "from": "g", "to": "u", "end": [ 5.2, 5 ], "yaw": 180, "width": 0.9, "finish": "trim-white" }
+ ],
+ "openings": [
+  { "between": [ "living", "court" ], "kind": "sliding", "along": 2.4, "width": 4.2, "height": 2.5, "trim": "trim-black", "open": 0.9 },
+  { "between": [ "bed", "court" ], "kind": "sliding", "along": 2.4, "width": 3.6, "height": 2.5, "trim": "trim-black", "open": 0.8 },
+  { "between": [ "bed", "bath" ], "kind": "door", "along": 13 },
+  { "room": "bath", "wall": "south", "kind": "window", "along": 5.9, "width": 1.2, "sill": 1 },
+  { "room": "living", "wall": "north", "kind": "window", "along": 5.6, "width": 2.4, "sill": 1.2, "height": 1 },
+  { "room": "living", "wall": "west", "kind": "door", "along": 4.2, "width": 1 },
+  { "room": "bed", "wall": "west", "kind": "window", "along": 14, "width": 1.6 }
+ ],
+ "items": [
+  { "set": "kitchen-nordic", "room": "living", "against": "north", "along": 2.1 },
+  { "asset": "mk-oak-table", "id": "table", "room": "living", "at": [ 5.5, 1.3 ] },
+  { "asset": "mk-shell-chair", "room": "living", "at": [ 5.1, 2.05 ], "yaw": 180 },
+  { "asset": "mk-shell-chair", "room": "living", "at": [ 5.9, 2.05 ], "yaw": 180 },
+  { "asset": "mk-shell-chair", "room": "living", "at": [ 5.5, 0.55 ] },
+  { "asset": "mk-branch-vase", "on": "table" },
+  { "asset": "mk-loveseat", "room": "living", "against": "east", "along": 3.8 },
+  { "asset": "mk-marble-table", "room": "living", "at": [ 5.1, 3.8 ], "yaw": 90 },
+  { "asset": "mk-tripod-lamp", "room": "living", "at": [ 6.8, 2.7 ] },
+  { "asset": "dc-cane-chair", "room": "terrace", "at": [ 3.0, 2.7 ], "yaw": -20 },
+  { "asset": "dc-cane-chair", "room": "terrace", "at": [ 4.0, 2.7 ], "yaw": 20 },
+  { "asset": "mk-parasol", "room": "terrace", "at": [ 1.9, 1.4 ] },
+  { "asset": "mk-paradise", "room": "terrace", "at": [ 6.3, 0.9 ] },
+  { "asset": "mk-stone-bench", "room": "court", "at": [ 0.55, 9.4 ], "yaw": 90 },
+  { "asset": "fs-court-tree", "room": "court", "at": [ 1.1, 6.4 ] },
+  { "asset": "mk-garden-spot", "room": "court", "at": [ 2, 6.9 ], "yaw": -135 },
+  { "set": "bedroom-modern", "room": "bed", "against": "south", "along": 2.3 },
+  { "asset": "mk-dressing-table", "room": "bed", "at": [ 4.1, 14.6 ], "yaw": -90 },
+  { "asset": "mk-freestanding-bath", "room": "bath", "against": "east", "along": 13.6, "yaw": 0 },
+  { "asset": "mk-basin-vanity", "room": "bath", "against": "north", "along": 5.9 },
+  { "asset": "mk-wall-mirror", "room": "bath", "against": "north", "along": 5.9, "height": 1.3 },
+  { "asset": "mk-modern-toilet", "room": "bath", "against": "south", "along": 5.2 },
+  { "asset": "fs-chinaberry", "room": "outside", "at": [ -2.6, 2.2 ], "yaw": 88 },
+  { "asset": "fs-cedar", "room": "outside", "at": [ 1.8, -2.2 ], "yaw": 210 },
+  { "asset": "fs-cedar", "room": "outside", "at": [ 5.4, -2.4 ], "yaw": 101 },
+  { "asset": "fs-hedge-low", "room": "outside", "at": [ -0.8, 6.6 ], "yaw": 90 },
+  { "asset": "fs-hedge-low", "room": "outside", "at": [ -0.8, 7.7 ], "yaw": 90 },
+  { "asset": "fs-hedge-low", "room": "outside", "at": [ -0.8, 8.8 ], "yaw": 90 },
+  { "asset": "fs-hydrangea", "room": "outside", "at": [ -1.2, 11.4 ], "yaw": 321 },
+  { "asset": "fs-young-camphor", "room": "outside", "at": [ 9.6, 4.4 ], "yaw": 236 }
+ ],
+ "outside": {
+  "ground": "fs-lawn",
+  "wall": "plaster-white"
+ },
+ "roof": {
+  "kind": "none"
+ },
+ "light": {
+  "hour": 13,
+  "turn": -35,
+  "lamps": "auto"
+ }
+}

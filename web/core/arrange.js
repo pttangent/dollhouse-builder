@@ -1,6 +1,6 @@
 // An agent says where things belong; this works out the metres. arrange() turns a draft into a plan, mend() repairs one.
 import {normalize} from './plan.js'
-import {layout,ceilingY} from './layout.js'
+import {layout,ceilingY,OUTSIDE,yard} from './layout.js'
 import {context,inspect,check,fitOpening} from './check.js'
 import {body} from './resolve.js'
 import {place} from './place.js'
@@ -166,6 +166,15 @@ function placer(p,lib,notes=[],unplaced=[]){
   function put({e,i,group}){
     const path='items['+i+']'
     try{
+      if(e.room===OUTSIDE&&!group){
+        const asset=assets.get(e.asset)
+        if(!asset) fail(path,'Unknown asset '+e.asset+'. Search the catalogue.')
+        if(!Array.isArray(e.at)) fail(path,'Outside needs at:[x,z]')
+        const item={...e,on:'floor',yaw:e.yaw??0,at:[round(e.at[0]),yard(p),round(e.at.at(-1))]},r=errors(item,asset)
+        if(r.count) fail(path,r.why??'Does not fit there')
+        commit(item)
+        return
+      }
       const room=p.rooms.find(r=>r.id===(e.room??p.items.find(t=>t.id===(e.on??e.beside??e.facing))?.room))
       if(!room||room.void) fail(path,'Unknown room '+e.room)
       const level=p.levels.find(l=>l.id===room.level)

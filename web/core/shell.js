@@ -1,5 +1,5 @@
 import {normalize} from './plan.js'
-import {layout,ceilingY,air,spaces} from './layout.js'
+import {layout,ceilingY,air,spaces,yard} from './layout.js'
 import {roof,roofed} from './roof.js'
 import {builder} from './mesh.js'
 import {opening,railing,staircase,beams,underStair} from './joinery.js'
@@ -223,7 +223,7 @@ export function shell(input,finishes,{square=false}={}){
   const points=p.rooms.flatMap(r=>r.poly)
   if(points.length){
     const min=k=>Math.min(...points.map(q=>q[k]))-3,max=k=>Math.max(...points.map(q=>q[k]))+3
-    const lo=Math.min(...p.levels.map(l=>l.y))-.16
+    const lo=yard(p)
     mesh.prism({kind:'ground',room:null,level:p.levels[0].id,finish:p.outside.ground},
       [[min(0),min(1)],[max(0),min(1)],[max(0),max(1)],[min(0),max(1)]],lo-.06,lo)
   }

@@ -49,6 +49,8 @@ A draft says where things belong. `build` finds wall thickness, corners, table h
   `set` places a group from `web/public/sets.json`; `without` and `swap` change it.
 - Height: `void` is a room without a floor over a lower one, `tall` carries a window up through it, a stair `end`s at the edge of the upper floor.
 - Outdoors: `open` rooms are gardens, decks and pools. `rail:false` leaves the edge free, `enclosed:true` (or a height such as 1.8) puts walls around a court.
+  Round the house: `"room":"outside"` with `at`. Trees `fs-longan`, `fs-camphor`, `fs-cedar`, `fs-coconut`, bushes `fs-round-bush`, `fs-hydrangea`; `fs-court-tree` is small enough
+  for a court. Plant behind and to the west: the page looks in from the south-east.
 - Buildings: `columns`, `beams`, `grid` panes, `panel:{height,finish}` for a half-solid glass partition, `under:"books"` or `"cupboards"` below a stair,
   `roof.parts:[{box,along,kind,pitch,level}]` for one ridge per wing.
 

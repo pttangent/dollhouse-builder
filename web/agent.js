@@ -319,8 +319,10 @@ export async function start(view,{catalogue,finishes,plan:initial}){
       if(typeof req.along==='string') req.along=fold(req.along)
       for(const k of ['beside','facing','on']) if(req[k]&&!['wall','floor','ceiling'].includes(req[k])) req[k]=item(req[k]).id
       const ref=p.items.find(t=>t.id===(req.beside??req.facing??req.on))
-      req.room=room(req.room??ref?.room??old?.room??p.rooms[0]?.id).id
-      const auto=!req.at&&(!old||['against','centre','center','beside','facing','hang','u','v','on'].some(k=>req[k]!=null))
+      const outside=(req.room??ref?.room??old?.room)==='outside'
+      req.room=outside?'outside':room(req.room??ref?.room??old?.room??p.rooms[0]?.id).id
+      if(outside&&!req.at&&!old) fail('Outside needs at:[x,z].','The ground reaches a few metres around the house. Look at describe() for its size.')
+      const auto=!outside&&!req.at&&(!old||['against','centre','center','beside','facing','hang','u','v','on'].some(k=>req[k]!=null))
       let pose
       if(auto){
         const omit=new Set(old?[old.id]:[])
@@ -330,8 +332,8 @@ export async function start(view,{catalogue,finishes,plan:initial}){
       }else{
         const at=req.at??old?.at
         if(!Array.isArray(at)) fail('Expected at:[x,y,z].')
-        const l=p.levels.find(l=>l.id===room(req.room).level)
-        pose={at:at.length===2?[at[0],l.y+(a.mount==='ceiling'?l.height:0),at[1]]:at,
+        const l=outside?null:p.levels.find(l=>l.id===room(req.room).level)
+        pose={at:outside?[at[0],core.yard(p),at.at(-1)]:at.length===2?[at[0],l.y+(a.mount==='ceiling'?l.height:0),at[1]]:at,
           yaw:req.yaw??old?.yaw??0,on:req.on??old?.on??(['wall','ceiling'].includes(a.mount)?a.mount:'floor')}
       }
       const next={...old,...pose,asset:a.id,room:req.room}

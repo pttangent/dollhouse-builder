@@ -1,6 +1,6 @@
 import {normalize} from './plan.js'
 import {flights,stairFit,stairContact} from './build/stairs.js'
-import {layout,ceilingY} from './layout.js'
+import {layout,ceilingY,OUTSIDE,yard} from './layout.js'
 import {assetsOf,body,chair,table,seat,bed,appliance,labels} from './resolve.js'
 import {add,sub,dot,range,overlap,rect,inside,right,xz,grid,area,EPS} from './math.js'
 import {walk,passage,doorKind,clearWidth} from './walk.js'
@@ -97,6 +97,27 @@ export function fitOpening(p,c){
 export function inspect(ctx,b,issue){
   const {p,walls,bodies,stairs}=ctx
   const {id,item,asset,f,foot,bottom,top,center}=b
+  if(item.room===OUTSIDE){
+    const y=yard(p),low=Math.min(...p.levels.map(t=>t.y))
+    if((asset.mount??'floor')!=='floor'||item.on!=='floor'){
+      issue('mount',[id,item.on],'Only things that stand on the ground go outside. Give it a room.','房子外面只能放站在地上的东西，请给它一个房间。',remove(id))
+      return
+    }
+    if(Math.abs(item.at[1]-y)>.003) issue('height',[id],`Stands ${cm(item.at[1]-y)} cm off the ground (y ${y}).`,`离地面 ${cm(item.at[1]-y)} 厘米（地面 y ${y}）。`,move(id,{at:[item.at[0],y,item.at[2]]}))
+    const levels=new Set(p.levels.filter(t=>t.y===low).map(t=>t.id)),half=p.wall.outer/2
+    const into=Math.max(0,...p.rooms.filter(r=>levels.has(r.level)&&!r.void).map(r=>overlap(foot,r.poly)))
+    if(into>.003) issue('outside',[id],`Reaches ${cm(into)} cm into the house. Move it out, or give it that room.`,`伸进房子 ${cm(into)} 厘米，请往外移，或指定房间。`,remove(id))
+    // A crown needs air: a wall may touch leaves, not the trunk's side of them
+    if(asset.foot&&asset.size[1]>1.8) for(const w of walls){
+      if(w.hidden||w.rail) continue
+      const t=Math.min(w.length,Math.max(0,dot(sub(center,w.a),w.v))),d=Math.min(asset.size[0],asset.size[2])*.42+half-Math.hypot(...sub(center,add(w.a,w.v,t)))
+      if(d>.02){
+        issue('crown',[id],`The crown reaches ${cm(d)} cm into a wall. Plant it further away.`,`树冠伸进墙里 ${cm(d)} 厘米，请离墙远一点。`,remove(id))
+        break
+      }
+    }
+    return
+  }
   const room=p.rooms.find(r=>r.id===item.room)
   const l=p.levels.find(t=>t.id===room?.level)
   if(!room||!l||room.void){
