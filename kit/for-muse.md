@@ -291,7 +291,7 @@ dc-、dh-、fs- 家具和動物 CC BY-NC，不能商用，分享帶 CREDITS.txt�
 
 | 畫面／症狀 | 真正原因 | 修法 |
 |---|---|---|
-| `房子打不開：public/catalogue.json · Load failed`（電腦版） | Space 網頁版一次太多檔案請求會丟檔，或瀏覽器只准載程式不准抓資料；少送 `pack.js`／`public/people/*.js`，或把 `?v=…` 刪掉配到舊檔 | 下載最新版重打包，`page/` 整包換新不合併，`pack.bin`+`pack.js`+`public/people/*.js` 全部送出，`?v=…` 保留。不要自己內嵌 JSON、不要改 `data.js` |
+| `房子打不開：public/catalogue.json · Load failed`（電腦版） | Space 網頁版一次太多檔案請求會丟檔，或瀏覽器只准載程式不准抓資料；少送 `pack.js`／`public/people/*.js`，或把 `?v=…` 刪掉配到舊檔。2026-12-28 23:22 沙拉實測：檔案存在、部署正確、最新版 bundle 已執行，仍在 fetch 資料一步失敗，錯誤尾碼是版本戳記。檢視外殼可能拒絕抓 bundle 旁靜態資產，`pack.js` 改 `.txt` 當 script 的 fallback 未驗證、救不回來 | 先下載最新版重打包，`page/` 整包換新不合併，`pack.bin`+`pack.js`+`public/people/*.js` 全部送出，`?v=…` 保留。若仍 Load failed，不要叫人反覆 Try again：小 JSON（catalogue 等）改內嵌 bundle 或經 server action 交付，pack fallback 改 fetch 純文字解析，不要靠 `.txt` script。修完用非擁有者真手機／電腦驗證能開再通知人；沒驗證就直說未驗證 |
 | 手機能開、電腦不能；一直載入中 | 舊版電腦瀏覽器不夠新或 `.json` 類型送錯，程式不跑也沒錯誤 | 重新下載 kit 重抓，用新版自帶載入畫面，不要換自己的、不要藏那行字 |
 | 家具灰色方塊、地板沒花紋 | 家具／材質檔被丟掉，只剩空殼 | 同上，`pack.bin` 原樣跟 `index.html` 一起送，不改名不壓縮不拆；改房子重跑 `pull.py` |
 | 膠囊後面白卡、時間線歪掉 | 新樣式和舊 `together.css` 合併混在一起 | `page/` 整個刪掉換新，一個檔不要合併、不要手改 |
