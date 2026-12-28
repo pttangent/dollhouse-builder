@@ -1,0 +1,12 @@
+[
+  {"make":"fireplace","id":"mk-fireplace","zh":"大理石电壁炉","en":"Classic marble electric fireplace","category":"appliance","rooms":"living study dining bedroom","mount":"floor","front":0.5,"tops":1,"lamp":{"k":[0.5,0.24,0.73],"lm":240,"color":"#ff9952"}},
+  {"make":"upright_piano","id":"mk-upright-piano","zh":"立式钢琴","en":"Classic upright piano","category":"decor","rooms":"living study dining play","mount":"floor","front":0.72,"tops":1},
+  {"make":"piano_bench","id":"mk-piano-bench","zh":"升降琴凳","en":"Adjustable piano bench","category":"seating","rooms":"living study bedroom play","mount":"floor","seats":1,"front":0.25},
+  {"make":"bay_bench","id":"mk-bay-bench","zh":"斜角飘窗长凳","en":"Angled bay window bench","category":"seating","rooms":"living bedroom study dining","mount":"floor","seats":3,"front":0.45},
+  {"make":"rolltop_desk","id":"mk-rolltop-desk","zh":"卷帘书桌","en":"Classic roll-top writing desk","category":"table","rooms":"study bedroom living","mount":"floor","tops":1,"front":0.81},
+  {"make":"panel_bed","id":"mk-panel-bed","zh":"胡桃木嵌板双人床","en":"Classic panel bed · 160 cm","category":"bed","rooms":"bedroom","mount":"floor"},
+  {"make":"medallion_rug","id":"mk-medallion-rug","zh":"花心羊毛地毯","en":"Classic medallion wool rug · 1.8 × 2.7 m","category":"rug","rooms":"living study bedroom dining hall","mount":"rug"},
+  {"make":"velvet_drapes","id":"mk-velvet-drapes","zh":"流苏绒布窗帘","en":"Classic velvet curtains with tiebacks","category":"rug","rooms":"living dining study bedroom","mount":"wall","y":0.025},
+  {"make":"clawfoot_bath","id":"mk-clawfoot-bath","zh":"铜脚浴缸","en":"Classic clawfoot bathtub","category":"bath","rooms":"bathroom","mount":"floor","front":0.6},
+  {"make":"glass_reading_lamp","id":"mk-glass-reading-lamp","zh":"彩绘玻璃落地灯","en":"Stained glass floor lamp","category":"lighting","rooms":"living study bedroom","mount":"floor","lamp":{"k":[0.5,0.862,0.5],"lm":720,"color":"#ffdb9a"}}
+]

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Build and furnish a dollhouse in metres. Agents can call window.house.help() or read llms.txt.">
+  <title>玩偶屋 · Dollhouse</title>
+  <link rel="help" href="llms.txt">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a74e30' d='M2 10L12 2l10 8v12H2z'/%3E%3Cpath fill='white' d='M9 13h6v9H9z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+  <noscript>Build a dollhouse in a JavaScript-enabled browser. Agents can call window.house.help() or read <a href="llms.txt">llms.txt</a>.</noscript>
+  <div class="agent"><label for="agent-in">Agent commands (JSON lines)</label><textarea id="agent-in" spellcheck="false"></textarea><label for="agent-out">Agent response</label><output id="agent-out" for="agent-in"></output></div>
+  <header>
+    <div id="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 13 12 3l10 10v15H2zM12 3l9 2 9 9v12l-8 2m0-15 8 1M2 18h20M11 18v10m4-15H9V9"/></svg><strong data-t="玩偶屋|Dollhouse"></strong></div>
+    <input id="name" data-label="方案名称|Plan name" maxlength="80">
+    <div class="spacer"></div>
+    <button data-icon="undo" id="undo" data-label="撤销|Undo"></button>
+    <button data-icon="redo" id="redo" data-label="重做|Redo"></button>
+    <span class="rule"></span>
+    <button data-icon="check" id="review" data-label="检查方案|Problems"><span id="count"></span></button>
+    <button data-icon="sun" id="bake" data-label="烘焙光照|Bake lighting"><span data-t="烘焙|Bake"></span></button>
+    <button data-icon="link" id="save" data-label="保存链接|Save link"><span data-t="保存链接|Save link"></span></button>
+    <button data-icon="export" class="primary" id="export" data-label="导出|Export"><span data-t="导出|Export"></span></button>
+    <button id="language" data-label="语言|Language"></button>
+  </header>
+  <main>
+    <aside id="drawer">
+      <nav id="tabs" data-label="编辑工具|Editing tools">
+        <button data-icon="chair" data-tab="catalogue"><span data-t="物品|Catalogue"></span></button>
+        <button data-icon="build" data-tab="build"><span data-t="建造|Build"></span></button>
+        <button data-icon="paint" data-tab="finish"><span data-t="材质|Finishes"></span></button>
+        <button data-icon="list" data-tab="placed"><span data-t="清单|Objects"></span></button>
+      </nav>
+      <div id="paper">
+        <section id="catalogue">
+          <div class="row" id="browse">
+            <button id="things-tab" aria-pressed="true" data-t="单件|Items"></button>
+            <button id="sets-tab" aria-pressed="false" data-t="套组|Sets"></button>
+            <label class="search" data-icon="search"><input type="search" id="search" data-label="搜索物品|Search objects" data-placeholder="搜索…|Search…"></label>
+            <button id="more-filters" data-label="筛选|Filters" aria-expanded="false" aria-controls="filters">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+            </button>
+          </div>
+          <div class="rail"><div id="styles" role="group" data-label="风格|Style"></div></div>
+          <div class="rail"><div id="functions" role="group" data-label="用途|Function"></div></div>
+          <div id="filters">
+            <div class="row">
+              <select id="size-limit" data-label="宽和深都不超过|Maximum width and depth"></select>
+              <label class="license"><input id="fits" type="checkbox"><span data-t="放得下|Fits here"></span></label>
+              <label class="license"><input id="cc" type="checkbox"><span data-t="仅 CC0|CC0 only"></span></label>
+            </div>
+            <div class="row">
+              <button id="favorites" data-icon="heart"><span data-t="收藏|Saved"></span></button>
+              <button id="recent" data-icon="recent"><span data-t="最近|Recent"></span></button>
+              <button id="reset-filters" data-t="重置|Reset"></button>
+            </div>
+          </div>
+          <div id="cards" class="tiles" tabindex="0" data-label="挑选物品|Choose objects"></div>
+        </section>
+        <section id="build" hidden>
+          <div class="row between"><h2 data-t="空间|Rooms"></h2><button id="new-plot" data-t="从空地开始|Empty plot"></button></div>
+          <div class="tools">
+            <button data-tool="room" data-icon="room"><span data-t="画房间与墙|Draw & divide"></span></button>
+            <button data-tool="wall" data-icon="wall"><span data-t="移动墙体|Move wall"></span></button>
+            <button data-tool="door" data-icon="door"><span data-t="门|Door"></span></button>
+            <button data-tool="window" data-icon="window"><span data-t="窗|Window"></span></button>
+            <button data-tool="sample" data-t="吸取材质或物品|Eyedropper"></button>
+            <button data-tool="copy" data-t="复制物品|Copy object"></button>
+            <button data-tool="hammer" data-icon="bin"><span data-t="拆除|Demolish"></span></button>
+            <button id="free-place" aria-pressed="false" data-t="自由摆放|Free placement"></button>
+          </div>
+          <div id="dimensions" role="status"></div>
+          <div class="row wall-modes" role="group" data-label="画房间的网格|Drawing grid">
+            <button data-grid=".1" aria-pressed="true" data-t="小格 · 10 厘米|Fine · 10 cm"></button>
+            <button data-grid=".5" data-t="大格 · 50 厘米|Coarse · 50 cm"></button>
+          </div>
+          <div class="row wall-modes" role="group" data-label="墙面显示|Wall view">
+            <button data-walls="up" data-t="完整墙|Walls up"></button>
+            <button data-walls="cut" aria-pressed="true" data-t="剖开|Cut away"></button>
+            <button data-walls="down" data-t="放下墙|Walls down"></button>
+          </div>
+          <label class="field"><span data-t="楼梯|Stair shape"></span><select id="stair-shape">
+            <option value="straight" data-t="直梯|Straight"></option>
+            <option value="L" data-t="转角梯|L-shaped"></option>
+            <option value="U" data-t="折返梯|U-shaped"></option>
+            <option value="spiral" data-t="旋梯|Spiral"></option>
+            <option value="ladder" data-t="交错踏步梯|Ship’s ladder"></option>
+          </select></label>
+          <button class="wide" data-tool="loft" data-t="加夹层|Add a loft"></button>
+          <h3 data-t="试住一下|Try living there"></h3>
+          <div class="tools">
+            <button data-round="person" data-t="人走一圈|Person"></button>
+            <button data-round="dog" data-t="小狗走一圈|Dog"></button>
+          </div>
+          <label class="field"><span data-t="门型|Door style"></span><select id="door-kind">
+            <option value="door" data-t="单开门|Single"></option><option value="double-door" data-t="双开门|Double"></option>
+            <option value="sliding" data-t="推拉门|Sliding"></option><option value="french" data-t="法式门|French"></option>
+          </select></label>
+          <div id="room-form"></div>
+        </section>
+        <section id="finish" hidden>
+          <h2 data-t="表面材质|Surface finishes"></h2>
+          <select id="finish-room" data-label="房间|Room"></select>
+          <div id="surfaces" class="row">
+            <button data-surface="floor" data-t="地板|Floor"></button>
+            <button data-surface="wall" data-t="墙面|Walls"></button>
+            <button data-surface="ceiling" data-t="天花板|Ceiling"></button>
+            <button data-surface="outside" data-t="外墙|Exterior"></button>
+            <button data-surface="trim" data-t="饰条|Trim"></button>
+            <button data-surface="roof" data-t="屋顶|Roof"></button>
+          </div>
+          <label class="field" id="roof-options" hidden><span data-t="屋顶样式|Roof style"></span><select id="roof-kind">
+            <option value="none" data-t="无|None"></option><option value="flat" data-t="平顶|Flat"></option>
+            <option value="gable" data-t="双坡顶|Gable"></option><option value="shed" data-t="单坡顶|Shed"></option>
+          </select></label>
+          <div id="swatches" class="tiles"></div>
+        </section>
+        <section id="placed" hidden></section>
+        <section id="issues" hidden><h2 data-t="方案检查|Problems"></h2><div id="problems"></div></section>
+        <section id="lighting" hidden>
+          <h2 data-t="光照|Lighting"></h2>
+          <label class="field"><span data-t="阳光方向|Sun rotation"></span><input id="turn" type="range" min="-180" max="180" step="1"><output id="degrees"></output></label>
+          <h3 data-t="烘焙光照|Bake lighting"></h3>
+          <label class="field"><span data-t="质量|Quality"></span><select id="quality"><option value="draft" data-t="草稿|Draft"></option><option value="good" selected data-t="精细|Good"></option><option value="final" data-t="最终|Final"></option></select></label>
+          <label class="field"><span data-t="设备|Target"></span><select id="target"><option value="auto" data-t="自动|Auto"></option><option value="local" data-t="本机|Local"></option><option value="5090">5090</option></select></label>
+          <button id="start" class="primary wide" data-icon="sun"><span data-t="开始烘焙|Start bake"></span></button>
+          <progress id="progress" max="1" hidden></progress>
+          <p id="state" role="status"></p>
+          <h3 data-t="已烘焙|Finished bakes"></h3>
+          <button id="live" class="wide" data-t="实时光照|Live light"></button>
+          <label id="comparison" class="field" hidden><span data-t="实时|Live"></span><input id="compare" type="range" min="0" max="100" value="0" data-label="对比实时与烘焙光照|Compare live and baked lighting"><span data-t="烘焙|Baked"></span></label>
+          <div id="bakes"></div>
+        </section>
+      </div>
+    </aside>
+    <div id="stage">
+      <canvas id="view" tabindex="0" data-label="房屋视图|House view"></canvas>
+      <div id="plot" hidden>
+        <h2 data-t="想怎么开始？|How would you like to start?"></h2>
+        <button id="start-draw" class="primary" data-icon="room"><span data-t="自己画|Draw a room"></span></button>
+        <button id="start-ready" data-icon="chair"><span data-t="用配好家具的房间|Use a furnished room"></span></button>
+        <button id="start-ask" data-t="请助手帮忙|Ask an agent"></button>
+      </div>
+      <div id="tool-hint" class="bar" hidden><span></span><button data-icon="close" data-label="收起工具|Put tool away"></button></div>
+      <div id="round" class="bar" hidden>
+        <span id="round-status" role="status"></span>
+        <button id="round-next" data-t="下一站|Next stop"></button>
+        <button id="round-end" data-icon="close" data-label="结束试住|End walk"></button>
+      </div>
+      <svg id="drag-lines" aria-hidden="true"><polyline id="outline"/></svg>
+      <div id="handles"></div>
+      <div id="drag-readout" role="status" hidden></div>
+      <div id="room-actions" class="bar" hidden>
+        <button data-action="turn" data-icon="rotate" data-label="旋转房间 90 度|Turn room 90 degrees"></button>
+        <button data-action="copy" data-t="复制|Copy"></button>
+        <button data-action="delete" data-icon="bin" data-label="删除房间|Delete room"></button>
+        <button data-action="suggest" data-t="推荐家具|Suggest furniture"></button>
+      </div>
+      <div id="load-line" hidden></div><div id="split-line" hidden></div>
+      <div id="topbar">
+        <div class="bar">
+          <button id="collapse" data-icon="panel" data-label="物品栏|Toggle drawer"></button>
+          <button id="floor-down" data-label="下一层|Floor down" hidden>↓</button>
+          <select id="level" data-label="楼层|Level"></select>
+          <button id="floor-up" data-label="上一层|Floor up" hidden>↑</button>
+          <select id="room" data-label="房间视图|Room view"></select>
+        </div>
+        <label class="bar time" data-icon="sun"><input id="hour" type="range" min="0" max="24" step=".08333333333333333" data-label="时间|Time of day"><output id="clock" for="hour"></output></label>
+      </div>
+      <div id="dock" class="bar" role="group" data-label="视角|Camera views">
+        <button data-view="dollhouse" data-label="全景|Dollhouse" data-icon="box"><span data-t="全景|Dollhouse"></span></button>
+        <button data-view="top" data-label="俯视|Top" data-icon="top"><span data-t="俯视|Top"></span></button>
+        <button data-view="front" data-label="正面|Front" data-icon="front"><span data-t="正面|Front"></span></button>
+        <button data-view="exterior" data-icon="exterior" data-label="外观|Exterior"><span data-t="外观|Exterior"></span></button>
+        <button data-view="walk" data-icon="walk" data-label="走进去|Walk in"><span data-t="走进去|Walk in"></span></button>
+      </div>
+      <div id="walking" class="bar" hidden>
+        <button data-height="1.55" data-t="人 · 155 cm|Person · 155 cm"></button>
+        <button data-height="0.5" data-t="小狗 · 50 cm|Dog · 50 cm"></button>
+        <button id="leave" data-icon="close"><span data-t="退出|Exit"></span></button>
+      </div>
+      <div id="proposal" class="bar" hidden>
+        <span id="proposal-size"></span>
+        <button id="accept" class="primary" data-t="采用|Accept"></button>
+        <button id="refuse" data-t="放弃|Discard"></button>
+      </div>
+      <div id="selection" class="bar" hidden>
+        <span id="item-name"></span>
+        <button id="measure" data-icon="ruler" data-label="尺寸与位置|Size and position"></button>
+        <div id="distances"></div>
+        <button id="power" data-icon="power" data-label="开关|Switch"></button>
+        <button id="repeat" aria-pressed="false" data-t="连续|Repeat" hidden></button>
+        <button id="rotate" data-icon="rotate" data-label="旋转 (R)|Rotate (R)"></button>
+        <button id="remove" data-icon="bin" data-label="删除|Delete"></button>
+        <button id="cancel" data-icon="close" data-label="取消|Cancel"></button>
+      </div>
+      <div id="note" role="status" hidden></div>
+    </div>
+  </main>
+  <dialog id="new-dialog" aria-labelledby="new-title"><form method="dialog">
+    <h2 id="new-title" data-t="换成空地？|Start on an empty plot?"></h2>
+    <p data-t="可以撤销，回到现在的房子。|Undo brings back this house."></p>
+    <div class="row"><button data-t="取消|Cancel"></button><button id="new-confirm" class="primary" data-t="换成空地|Start fresh"></button></div>
+  </form></dialog>
+  <dialog id="start-dialog" aria-labelledby="ready-title">
+    <div id="start-rooms">
+      <h2 id="ready-title" data-t="选一个房间|Choose a room"></h2>
+      <button data-ready-room="living" data-t="客厅|Living room"></button>
+      <button data-ready-room="bedroom" data-t="卧室|Bedroom"></button>
+      <button data-ready-room="study" data-t="书房|Study"></button>
+    </div>
+    <form id="start-ask-form">
+      <label id="ask-label" for="ask-text" data-t="你想住在什么样的家？|What would you like your home to be like?"></label>
+      <textarea id="ask-text" rows="4" required></textarea>
+      <button class="primary" data-t="交给已连接的助手|Send to connected agent"></button>
+      <p id="ask-reply" role="status"></p>
+    </form>
+    <form method="dialog"><button data-t="返回|Back"></button></form>
+  </dialog>
+  <dialog id="files" aria-labelledby="file-title">
+    <div class="row between"><h2 id="file-title"></h2><button data-icon="close" data-label="关闭|Close" id="close"></button></div>
+    <div id="file-menu"></div>
+  </dialog>
+  <script type="module" src="./view/main.js"></script>
+</body>
+</html>

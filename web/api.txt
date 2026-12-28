@@ -1,0 +1,105 @@
+Dollhouse local API and command line
+====================================
+
+Run python3 dh.py serve --port 5190. Open http://127.0.0.1:5190/api/ or
+/api.txt for this reference. The editor and the Python service share a queue.
+Use Python 3.10+, Node, Pillow and NumPy. Blender 5 runs on the chosen device.
+
+Build a house in a shell
+------------------------
+
+python3 dh.py new home.json --name Home --room living --width 5 --depth 4
+python3 dh.py add home.json '{"cmd":"opening","kind":"window","room":"living","edge":3,"at":2,"width":1.6,"height":1.4,"sill":0.85}'
+python3 dh.py catalogue --q sofa --room living --licence CC0 --limit 5
+python3 dh.py add home.json ph-sofa-02 --room living --against north --id sofa
+python3 dh.py suggest home.json --room living --style warm --people 2 --budget 5 --apply
+python3 dh.py check home.json
+python3 dh.py describe home.json
+python3 dh.py resolve home.json --json
+python3 dh.py photo home.json --room living --out inside.webp --hour 15.5
+python3 dh.py bake home.json --quality draft --target auto --wait --json
+python3 dh.py status
+python3 dh.py export BAKE_ID out/
+
+Use --json with any command. Exit 0 means success, 1 means a failed job,
+a check with errors or no suggestion, and 2 means invalid input or usage.
+new creates one rectangular room. --use sets its purpose (default living).
+add accepts a catalogue id or a JSON command (room, level, opening, stairs,
+add). Placement options include --against north --along middle, --centre,
+--beside ID --side right, --on ID --u 0.5 --v 0.5, --hang --height 1.6
+or world coordinates --at X Y Z --yaw DEGREES. See dh.py add --help.
+suggest returns commands and only edits the file with --apply. Check the
+result before baking. See /llms.txt for the plan format and browser API.
+
+photo waits for a WebP. The default view is the open dollhouse. Use --room ID
+for a corner view at eye level, or --eye X Y Z --at X Y Z --fov 58 for a
+camera. Optional --width 1600 --height 1000 --quality draft --target auto.
+bake also accepts a browser bake.zip. Omit --wait to get the job id and
+return. Poll with dh.py status BAKE_ID. export writes a standalone viewer
+and a sibling out.zip. Serve out/ or its extracted contents over HTTP at
+any directory depth. No Python process is needed on the static host.
+
+Local HTTP
+----------
+
+Use the server's own Host and Origin. Send JSON with Content-Type
+application/json and Content-Length. A non-browser client may omit Origin.
+All paths below are relative to the site root. Responses are JSON except
+this reference and the static files. Errors have an "error" message.
+
+GET api/health
+  Lists available targets. auto prefers 5090 and falls back to local.
+GET api/catalogue?q=sofa&category=seating&room=living&licence=CC0&limit=10
+  All filters are optional. Also accepts mount. Returns {items,total}.
+  room here is a use such as living, bedroom or study.
+POST api/check      {"plan":PLAN} -> {problems}
+POST api/describe   {"plan":PLAN} -> {description}
+POST api/resolve    {"plan":PLAN} -> {items,lamps}
+  The three endpoints also accept a bare plan. Limit 4 MiB.
+POST api/suggest    {"plan":PLAN,"room":"living","style":"warm","people":2,"budget":5}
+  Returns proposed commands or a reason. No edits are made. room is an id.
+  Optional style is any, modern, warm or vintage. people is 1 to 32 and
+  budget is 1 to 120 items. Limit 4 MiB.
+
+Example using curl and the home.json created above
+  curl -H 'Content-Type: application/json' --data-binary @home.json http://127.0.0.1:5190/api/check
+
+POST api/bake       {"plan":PLAN,"shell":SHELL,"quality":"draft","target":"auto"}
+POST api/render     {"plan":PLAN,"shell":SHELL,"view":"living","width":1600,"height":1000,"quality":"good","hour":15.5}
+  Both return HTTP 202 with {id}. Limit 80 MiB. Use a normalized plan and
+  CORE's shell for that plan. To get each value as JSON, run
+    node web/core/cli.mjs normalize home.json
+    node web/core/cli.mjs shell home.json
+  SHELL is an array of parts. Encode positions, normals and uvs as base64
+  little-endian float32 and indices as base64 little-endian uint32.
+  Both accept quality draft (default), good or final, and target auto
+  (default), local or 5090. Render view is "dollhouse", a room id or
+  {"eye":[0.5,1.5,3.5],"at":[2.5,1,1],"fov":58}. Metres, y up, +z front,
+  vertical field of view 10 to 130 degrees. Each side 64 to 4096 pixels,
+  at most 12 megapixels. hour is 0 to 24 and defaults to the plan hour.
+
+GET api/gallery
+  HTML gallery of completed bakes and photographs. Click a thumbnail to
+  open the saved result without changing the current editor plan.
+GET api/bakes
+  Bakes, newest first. Use ?kind=render for photos or ?kind=all for both.
+  Each record includes id, state, note, progress (0 to 1),
+  quality, target and seconds. New records have kind "bake" or "render".
+  A completed job has thumbnail and view URLs. A new completed bake also has a
+  plan URL. Fetch it to reopen the exact version used by the bake.
+GET api/bake/ID
+  Poll until done or failed. Intermediate states are queued, sending,
+  baking and packing. For a render fetch result.image relative to the
+  site root. For a bake read public/bakes/ID/bake.json or result. Resolve
+  mesh, day, lamps[].file and previews.day or previews.night relative to
+  that bake folder. Night stills are present for houses with lamps.
+  phases gives seconds per phase. rooms gives daylight measurements for
+  indoor floor and wall samples, excluding direct sun and lamps.
+  Failed GPU runs have a short note. The server keeps the redacted runner
+  tail locally in .work/jobs/ID/log.txt when available.
+DELETE api/bake/ID
+  Removes a job and its files. An active render may finish first.
+
+IDs are 20 lowercase hexadecimal digits. There is one local worker and
+one 5090 worker. Restarting the service recovers the queue. Use the fake
+target only for integration tests with DOLLHOUSE_FAKE_BAKE=1.

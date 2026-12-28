@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Light study · 光線練習</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">
+    {"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}
+  </script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+      background:#efece4;color:#243b36;font:16px/1.4 system-ui,sans-serif;padding:0 18px}
+    header,footer{width:min(100%,540px);margin:auto}
+    header{padding-top:max(18px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+    h1{font:normal clamp(27px,6vw,42px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}
+    output{font-variant-numeric:tabular-nums;font-size:17px}
+    canvas{display:block;width:100%;height:100%;min-height:0}
+    footer{padding:10px 0 max(22px,env(safe-area-inset-bottom))}
+    nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    button{touch-action:manipulation;min-height:48px;font:inherit;font-size:15px;
+      color:inherit;background:#fffaf0;border:1px solid #d5d0c3;border-radius:12px;cursor:pointer}
+    button[aria-pressed=true]{background:#204c44;color:#fff;border-color:#204c44}
+    button:focus-visible{outline:3px solid #cd5a34;outline-offset:2px}
+    #lamp{margin-top:10px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 17px}
+    #lamp[aria-pressed=true]{background:#ffcd73;color:#402810;border-color:#e0ac53}
+    #lamp b{font-weight:600}
+    @media(max-height:490px) and (orientation:landscape){
+      body{grid-template: auto 1fr / minmax(0,1fr) 220px;gap:12px}
+      canvas{grid-area:1/1/3/2}
+      nav{grid-template-columns:repeat(2,1fr)}
+      header{grid-area:1/2;font-size:13px}
+      footer{grid-area:2/2}
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Light study</h1><output aria-live="polite"></output></header>
+  <canvas></canvas>
+  <footer>
+    <nav></nav>
+    <button id="lamp" type="button" disabled><span></span><b></b></button>
+  </footer>
+  <script type="module">
+    import {OrthographicCamera,PCFShadowMap,WebGLRenderer} from 'three'
+    import {RelightableLightMap} from './RelightableLightMap.js'
+    import {study,hours,bounds,resolution} from './study.js'
+
+    const zh=navigator.language.startsWith('zh')
+    const text=(tw,en)=>zh?tw:en
+    document.documentElement.lang=text('zh-Hant','en')
+    const title=document.querySelector('h1'),status=document.querySelector('output')
+    const canvas=document.querySelector('canvas'),lamp=document.querySelector('#lamp')
+    title.textContent=text('光線練習','Light study')
+    canvas.setAttribute('aria-label',text('光照下的彩色積木','Coloured blocks in changing light'))
+    lamp.querySelector('span').textContent=text('燈','Lamp')
+    const buttons=hours.map((h,i)=>{
+      const button=document.createElement('button')
+      button.textContent=text(['早晨','中午','傍晚','夜晚'][i],['Morning','Noon','Dusk','Night'][i])
+      button.disabled=true
+      button.onclick=()=>{hour=h;lit=h===22;change()}
+      document.querySelector('nav').append(button)
+      return button
+    })
+    let hour=7,lit=false,draws=0,ready=false,revision=0
+    lamp.onclick=()=>{lit=!lit;change()}
+    const {group,scene,point,setHour}=study()
+    const camera=new OrthographicCamera(-4,4,4,-4,.1,40)
+    camera.position.set(5,6,9)
+    camera.lookAt(0,1.48,0)
+    const map=new RelightableLightMap(64,{resolution})
+    let renderer
+    function draw() {
+      if(!ready) return
+      renderer.render(scene,camera)
+      draws++
+    }
+    function resize() {
+      const w=canvas.clientWidth,h=canvas.clientHeight
+      if(!w||!h) return
+      const half=Math.max(3,3.65*h/w)
+      Object.assign(camera,{left:-half*w/h,right:half*w/h,top:half,bottom:-half})
+      camera.updateProjectionMatrix()
+      renderer.setSize(w,h,false)
+      draw()
+    }
+    async function change() {
+      const id=++revision
+      const start=performance.now()
+      await map.update(setHour(hour,lit))
+      if(id!==revision) return
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',hours[i]===hour))
+      lamp.setAttribute('aria-pressed',lit)
+      lamp.querySelector('b').textContent=lit?text('開','On'):text('關','Off')
+      status.textContent=String(hour).padStart(2,'0')+':00'
+      ready=true
+      draw()
+      window.studyResult={hour,lit,draws,stats:map.stats,elapsed:performance.now()-start}
+    }
+    async function start() {
+      status.textContent=text('準備中','Preparing')
+      renderer=new WebGLRenderer({canvas,antialias:true,alpha:true})
+      renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+      renderer.shadowMap.enabled=true
+      renderer.shadowMap.type=PCFShadowMap
+      resize()
+      new ResizeObserver(resize).observe(canvas)
+      await map.prepare(group,[point],bounds)
+      for(const mesh of group.children) mesh.material.lightMap=map.texture
+      await change()
+      for(const button of [...buttons,lamp]) button.disabled=false
+      window.drawCount=()=>draws
+    }
+    start().catch(error=>{
+      status.textContent=text('無法顯示','Unavailable')
+      console.error(error)
+    })
+  </script>
+</body>
+</html>

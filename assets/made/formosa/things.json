@@ -1,0 +1,326 @@
+[
+ {
+  "make": "longan",
+  "id": "fs-longan",
+  "zh": "龙眼树",
+  "en": "Longan tree",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.8,
+   0.8
+  ]
+ },
+ {
+  "make": "camphor",
+  "id": "fs-camphor",
+  "zh": "樟树",
+  "en": "Camphor tree",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   1.1,
+   1.1
+  ]
+ },
+ {
+  "make": "chinaberry",
+  "id": "fs-chinaberry",
+  "zh": "苦楝树",
+  "en": "Chinaberry tree",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.55,
+   0.55
+  ]
+ },
+ {
+  "make": "cedar",
+  "id": "fs-cedar",
+  "zh": "柳杉",
+  "en": "Cedar",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.7,
+   0.7
+  ]
+ },
+ {
+  "make": "coconut",
+  "id": "fs-coconut",
+  "zh": "椰子树",
+  "en": "Coconut palm",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.5,
+   0.5
+  ]
+ },
+ {
+  "make": "areca",
+  "id": "fs-areca-palm",
+  "zh": "散尾葵丛",
+  "en": "Areca palm clump",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.7,
+   0.7
+  ]
+ },
+ {
+  "make": "bamboo",
+  "id": "fs-bamboo",
+  "zh": "竹丛",
+  "en": "Bamboo clump",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   0.7,
+   0.7
+  ]
+ },
+ {
+  "make": "bamboo_screen",
+  "id": "fs-bamboo-screen",
+  "zh": "竹篱丛",
+  "en": "Bamboo screen",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "root": 1,
+  "foot": [
+   1.7,
+   0.3
+  ]
+ },
+ {
+  "make": "boxwood",
+  "id": "fs-boxwood",
+  "zh": "黄杨球",
+  "en": "Boxwood ball",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.65,
+   0.65
+  ],
+  "root": 1
+ },
+ {
+  "make": "round_bush",
+  "id": "fs-round-bush",
+  "zh": "圆灌木",
+  "en": "Round garden bush",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.9,
+   0.9
+  ],
+  "root": 1
+ },
+ {
+  "make": "azalea",
+  "id": "fs-azalea",
+  "zh": "杜鹃花丛",
+  "en": "Pink azalea",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.9,
+   0.9
+  ],
+  "root": 1
+ },
+ {
+  "make": "hydrangea",
+  "id": "fs-hydrangea",
+  "zh": "绣球花",
+  "en": "Hydrangea",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.95,
+   0.95
+  ],
+  "root": 1
+ },
+ {
+  "make": "hedge_low",
+  "id": "fs-hedge-low",
+  "zh": "矮绿篱",
+  "en": "Low clipped hedge",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   1.0,
+   0.38
+  ]
+ },
+ {
+  "make": "hedge_tall",
+  "id": "fs-hedge-tall",
+  "zh": "高绿篱",
+  "en": "Tall clipped hedge",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   1.0,
+   0.44
+  ]
+ },
+ {
+  "make": "grass_tuft",
+  "id": "fs-grass-tuft",
+  "zh": "草丛",
+  "en": "Grass tuft",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.3,
+   0.3
+  ]
+ },
+ {
+  "make": "silver_grass",
+  "id": "fs-silver-grass",
+  "zh": "芒草",
+  "en": "Silver grass",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.6,
+   0.6
+  ]
+ },
+ {
+  "make": "fern",
+  "id": "fs-garden-fern",
+  "zh": "蕨丛",
+  "en": "Garden fern",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.35,
+   0.35
+  ],
+  "root": 1
+ },
+ {
+  "make": "hosta",
+  "id": "fs-hosta",
+  "zh": "玉簪",
+  "en": "Hosta",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.35,
+   0.35
+  ],
+  "root": 1
+ },
+ {
+  "make": "taro",
+  "id": "fs-taro",
+  "zh": "姑婆芋",
+  "en": "Giant taro",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.4,
+   0.4
+  ],
+  "root": 1
+ },
+ {
+  "make": "morning_glory",
+  "id": "fs-morning-glory",
+  "zh": "牵牛花地被",
+  "en": "Morning glory ground cover",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.9,
+   0.9
+  ]
+ },
+ {
+  "make": "daisies",
+  "id": "fs-daisies",
+  "zh": "雏菊草丛",
+  "en": "Daisies in grass",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.28,
+   0.28
+  ]
+ },
+ {
+  "make": "rice",
+  "id": "fs-rice",
+  "zh": "稻丛",
+  "en": "Ripe rice",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.4,
+   0.4
+  ]
+ },
+ {
+  "make": "fallen_leaves",
+  "id": "fs-fallen-leaves",
+  "zh": "落叶",
+  "en": "Fallen leaves",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "rug"
+ },
+ {
+  "make": "low_shrub",
+  "id": "fs-low-shrub",
+  "zh": "小叶灌木",
+  "en": "Low leafy shrub",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.35,
+   0.35
+  ],
+  "root": 1
+ }
+]

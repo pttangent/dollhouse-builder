@@ -1,0 +1,17 @@
+[
+  {"make":"grab_rail","id":"mk-grab-rail","zh":"防滑扶手","en":"Non-slip grab rail","category":"bath","rooms":"bathroom hall bedroom","mount":"wall","y":0.81},
+  {"make":"shower_seat","id":"mk-shower-seat","zh":"壁挂折叠淋浴座椅","en":"Folding shower seat","category":"bath","rooms":"bathroom","mount":"wall","y":0.27,"seats":1,"front":0.76},
+  {"make":"toilet_frame","id":"mk-toilet-frame","zh":"加高坐便扶手架","en":"Raised toilet seat with support frame","category":"bath","rooms":"bathroom","mount":"floor","front":0.8,"seats":1},
+  {"make":"walker","id":"mk-walker","zh":"双轮助行器","en":"Two-wheel walker","category":"decor","rooms":"hall bedroom living bathroom","mount":"floor","front":0.55},
+  {"make":"threshold_ramp","id":"mk-threshold-ramp","zh":"门槛坡道","en":"Portable threshold ramp","category":"decor","rooms":"hall outdoor bathroom","mount":"floor","front":0.75},
+  {"make":"high_chair","id":"mk-high-chair","zh":"儿童餐椅","en":"Baby high chair with tray","category":"seating","rooms":"dining kitchen","mount":"floor","seats":1,"front":0.5},
+  {"make":"changing_table","id":"mk-changing-table","zh":"婴儿尿布台","en":"Baby changing table with drawers","category":"table","rooms":"bedroom bathroom play","mount":"floor","front":0.83},
+  {"make":"climbing_arch","id":"mk-climbing-arch","zh":"木制攀爬拱架","en":"Wooden climbing arch","category":"toy","rooms":"play bedroom living","mount":"floor","front":0.6},
+  {"make":"laundry_tower","id":"mk-laundry-tower","zh":"洗烘一体塔","en":"Laundry tower with washer and dryer","category":"appliance","rooms":"bathroom kitchen hall","mount":"floor","front":0.88,"power":1},
+  {"make":"coat_wall","id":"mk-coat-wall","zh":"带坐凳的玄关衣帽柜","en":"Entry coat wall with bench","category":"storage","rooms":"hall bedroom","mount":"floor","seats":2,"front":0.74},
+  {"make":"wheelchair","id":"mk-wheelchair","zh":"手动轮椅","en":"Manual wheelchair","category":"seating","rooms":"living bedroom hall dining study","mount":"floor","front":0.85,"seats":1},
+  {"make":"roll_in_shower","id":"mk-roll-in-shower","zh":"带扶手和座椅的无门槛淋浴","en":"Step-free shower with grab rail and seat","category":"bath","rooms":"bathroom","mount":"wall","y":0,"front":1.2,"seats":1},
+  {"make":"wall_toilet","id":"mk-wall-toilet","zh":"壁挂式马桶","en":"Wall-hung toilet with dual flush","category":"bath","rooms":"bathroom","mount":"wall","y":0.095,"front":0.76,"seats":1},
+  {"make":"double_basin","id":"mk-double-basin","zh":"双盆浴室柜","en":"Wall-mounted double basin vanity","category":"bath","rooms":"bathroom","mount":"wall","y":0.312,"front":0.83},
+  {"make":"toy_organizer","id":"mk-toy-organizer","zh":"斜口收纳筐玩具架","en":"Toy shelf with tilted bins","category":"storage","rooms":"play bedroom living","mount":"floor","front":0.52}
+]

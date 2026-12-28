@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "My house",
+  "levels": [
+    {
+      "id": "g",
+      "y": 0,
+      "height": 2.7
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "use": "living",
+      "poly": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "level": "g",
+      "name": "living",
+      "floor": "floor",
+      "wall": "wall",
+      "ceiling": "ceiling",
+      "walls": {}
+    }
+  ],
+  "wall": {
+    "outer": 0.2,
+    "inner": 0.12
+  },
+  "openings": [],
+  "stairs": [],
+  "items": [
+    {
+      "asset": "ph-sofa-02",
+      "id": "sofa",
+      "room": "living",
+      "at": [
+        2.5,
+        0,
+        0.527
+      ],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    }
+  ],
+  "trim": "trim-white",
+  "outside": {
+    "ground": "ground",
+    "wall": "plaster-white"
+  },
+  "roof": {
+    "kind": "none",
+    "pitch": 30,
+    "overhang": 0.3,
+    "finish": "paint-ink"
+  },
+  "light": {
+    "hour": 15.5,
+    "turn": 0
+  }
+}

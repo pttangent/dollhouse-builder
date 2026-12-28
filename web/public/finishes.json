@@ -1,0 +1,829 @@
+{
+ "finishes": [
+  {
+   "id": "oak-herringbone",
+   "zh": "人字拼橡木地板",
+   "en": "Herringbone parquet",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/oak-herringbone-map.webp",
+   "color": "#93704d",
+   "normal": "finishes/oak-herringbone-normal.webp",
+   "rough": "finishes/oak-herringbone-rough.webp",
+   "size": [
+    3.4,
+    3.4
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/herringbone_parquet",
+   "map_small": "finishes/small/oak-herringbone-map.webp"
+  },
+  {
+   "id": "wood-planks",
+   "zh": "木地板",
+   "en": "Wood floor",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/wood-planks-map.webp",
+   "color": "#806042",
+   "normal": "finishes/wood-planks-normal.webp",
+   "rough": "finishes/wood-planks-rough.webp",
+   "size": [
+    1.7,
+    1.7
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Dimitrios Savva",
+   "url": "https://polyhaven.com/a/wood_floor",
+   "map_small": "finishes/small/wood-planks-map.webp"
+  },
+  {
+   "id": "laminate-light",
+   "zh": "浅色木地板",
+   "en": "Light laminate",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/laminate-light-map.webp",
+   "color": "#c8b08e",
+   "normal": "finishes/laminate-light-normal.webp",
+   "rough": "finishes/laminate-light-rough.webp",
+   "size": [
+    1.7,
+    1.7
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Dario Barresi, Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/laminate_floor_02",
+   "map_small": "finishes/small/laminate-light-map.webp"
+  },
+  {
+   "id": "laminate-warm",
+   "zh": "暖色木地板",
+   "en": "Warm laminate",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/laminate-warm-map.webp",
+   "color": "#9a7248",
+   "normal": "finishes/laminate-warm-normal.webp",
+   "rough": "finishes/laminate-warm-rough.webp",
+   "size": [
+    2.08,
+    2.08
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Dario Barresi, Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/laminate_floor_03",
+   "map_small": "finishes/small/laminate-warm-map.webp"
+  },
+  {
+   "id": "dark-planks",
+   "zh": "深色木板",
+   "en": "Dark planks",
+   "for": [
+    "floor",
+    "wall"
+   ],
+   "map": "finishes/dark-planks-map.webp",
+   "color": "#534a3f",
+   "normal": "finishes/dark-planks-normal.webp",
+   "rough": "finishes/dark-planks-rough.webp",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Amal Kumar",
+   "url": "https://polyhaven.com/a/dark_wooden_planks",
+   "map_small": "finishes/small/dark-planks-map.webp"
+  },
+  {
+   "id": "terrazzo",
+   "zh": "水磨石",
+   "en": "Terrazzo",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/terrazzo-map.webp",
+   "color": "#d6cec2",
+   "normal": "finishes/terrazzo-normal.webp",
+   "rough": "finishes/terrazzo-rough.webp",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Amal Kumar",
+   "url": "https://polyhaven.com/a/terrazzo_tiles",
+   "map_small": "finishes/small/terrazzo-map.webp"
+  },
+  {
+   "id": "checker",
+   "zh": "棋盘地砖",
+   "en": "Checkered tiles",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/checker-map.webp",
+   "color": "#574b3f",
+   "normal": "finishes/checker-normal.webp",
+   "rough": "finishes/checker-rough.webp",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Amal Kumar",
+   "url": "https://polyhaven.com/a/checkered_pavement_tiles",
+   "map_small": "finishes/small/checker-map.webp"
+  },
+  {
+   "id": "floor-tiles",
+   "zh": "方地砖",
+   "en": "Floor tiles",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/floor-tiles-map.webp",
+   "color": "#796f6b",
+   "normal": "finishes/floor-tiles-normal.webp",
+   "rough": "finishes/floor-tiles-rough.webp",
+   "size": [
+    3.0,
+    3.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/floor_tiles_06",
+   "map_small": "finishes/small/floor-tiles-map.webp"
+  },
+  {
+   "id": "marble",
+   "zh": "大理石",
+   "en": "Marble",
+   "for": [
+    "floor",
+    "wall"
+   ],
+   "map": "finishes/marble-map.webp",
+   "color": "#ded8ce",
+   "normal": "finishes/marble-normal.webp",
+   "rough": "finishes/marble-rough.webp",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/marble_01",
+   "map_small": "finishes/small/marble-map.webp"
+  },
+  {
+   "id": "white-tiles",
+   "zh": "白色长砖",
+   "en": "White metro tiles",
+   "for": [
+    "wall",
+    "floor"
+   ],
+   "map": "finishes/white-tiles-map.webp",
+   "color": "#eceae4",
+   "normal": "finishes/white-tiles-normal.webp",
+   "rough": "finishes/white-tiles-rough.webp",
+   "size": [
+    1.27,
+    1.27
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Jenelle van Heerden, Sergej Majboroda",
+   "url": "https://polyhaven.com/a/long_white_tiles",
+   "map_small": "finishes/small/white-tiles-map.webp"
+  },
+  {
+   "id": "square-tiles",
+   "zh": "方墙砖",
+   "en": "Square wall tiles",
+   "for": [
+    "wall",
+    "floor"
+   ],
+   "map": "finishes/square-tiles-map.webp",
+   "color": "#bcc8c0",
+   "normal": "finishes/square-tiles-normal.webp",
+   "rough": "finishes/square-tiles-rough.webp",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/square_tiles_03",
+   "map_small": "finishes/small/square-tiles-map.webp"
+  },
+  {
+   "id": "concrete",
+   "zh": "水泥地",
+   "en": "Worn concrete",
+   "for": [
+    "floor",
+    "wall",
+    "ground"
+   ],
+   "map": "finishes/concrete-map.webp",
+   "color": "#a8a6a0",
+   "normal": "finishes/concrete-normal.webp",
+   "rough": "finishes/concrete-rough.webp",
+   "size": [
+    3.0,
+    3.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Dimitrios Savva, Rico Cilliers",
+   "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "map_small": "finishes/small/concrete-map.webp"
+  },
+  {
+   "id": "plaster-white",
+   "zh": "白灰泥",
+   "en": "White plaster",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "map": "finishes/plaster-white-map.webp",
+   "color": "#e8e3d8",
+   "normal": "finishes/plaster-white-normal.webp",
+   "rough": "finishes/plaster-white-rough.webp",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/white_plaster_02",
+   "map_small": "finishes/small/plaster-white-map.webp"
+  },
+  {
+   "id": "plaster-warm",
+   "zh": "米色墙",
+   "en": "Beige wall",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "map": "finishes/plaster-warm-map.webp",
+   "color": "#decdb4",
+   "normal": "finishes/plaster-warm-normal.webp",
+   "rough": "finishes/plaster-warm-rough.webp",
+   "size": [
+    3.0,
+    3.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Dimitrios Savva, Rico Cilliers",
+   "url": "https://polyhaven.com/a/beige_wall_001",
+   "map_small": "finishes/small/plaster-warm-map.webp"
+  },
+  {
+   "id": "plaster-grey",
+   "zh": "灰泥墙",
+   "en": "Grey plaster",
+   "for": [
+    "wall"
+   ],
+   "map": "finishes/plaster-grey-map.webp",
+   "color": "#bebcb4",
+   "normal": "finishes/plaster-grey-normal.webp",
+   "rough": "finishes/plaster-grey-rough.webp",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/grey_plaster",
+   "map_small": "finishes/small/plaster-grey-map.webp"
+  },
+  {
+   "id": "plaster-blue",
+   "zh": "蓝灰泥",
+   "en": "Weathered blue plaster",
+   "for": [
+    "wall"
+   ],
+   "map": "finishes/plaster-blue-map.webp",
+   "color": "#87a5a0",
+   "normal": "finishes/plaster-blue-normal.webp",
+   "rough": "finishes/plaster-blue-rough.webp",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Amal Kumar",
+   "url": "https://polyhaven.com/a/blue_plaster_weathered",
+   "map_small": "finishes/small/plaster-blue-map.webp"
+  },
+  {
+   "id": "brick-red",
+   "zh": "红砖墙",
+   "en": "Red brick",
+   "for": [
+    "wall"
+   ],
+   "map": "finishes/brick-red-map.webp",
+   "color": "#6a534b",
+   "normal": "finishes/brick-red-normal.webp",
+   "rough": "finishes/brick-red-rough.webp",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/red_brick_03",
+   "map_small": "finishes/small/brick-red-map.webp"
+  },
+  {
+   "id": "brick-white",
+   "zh": "白砖墙",
+   "en": "White bricks",
+   "for": [
+    "wall"
+   ],
+   "map": "finishes/brick-white-map.webp",
+   "color": "#ded8cc",
+   "normal": "finishes/brick-white-normal.webp",
+   "rough": "finishes/brick-white-rough.webp",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/white_bricks",
+   "map_small": "finishes/small/brick-white-map.webp"
+  },
+  {
+   "id": "wood-panel",
+   "zh": "灰木板墙",
+   "en": "Grey boards",
+   "for": [
+    "wall",
+    "floor"
+   ],
+   "map": "finishes/wood-panel-map.webp",
+   "color": "#46443f",
+   "normal": "finishes/wood-panel-normal.webp",
+   "rough": "finishes/wood-panel-rough.webp",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rob Tuytel",
+   "url": "https://polyhaven.com/a/wood_planks_grey",
+   "map_small": "finishes/small/wood-panel-map.webp"
+  },
+  {
+   "id": "wallpaper-floral",
+   "zh": "提花壁布",
+   "en": "Floral jacquard",
+   "for": [
+    "wall"
+   ],
+   "map": "finishes/wallpaper-floral-map.webp",
+   "color": "#788a7a",
+   "normal": "finishes/wallpaper-floral-normal.webp",
+   "rough": "finishes/wallpaper-floral-rough.webp",
+   "size": [
+    0.253,
+    0.384
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "colormass, Rico Cilliers",
+   "url": "https://polyhaven.com/a/floral_jacquard",
+   "map_small": "finishes/small/wallpaper-floral-map.webp"
+  },
+  {
+   "id": "carpet",
+   "zh": "地毯",
+   "en": "Carpet",
+   "for": [
+    "floor"
+   ],
+   "map": "finishes/carpet-map.webp",
+   "color": "#bcb09e",
+   "normal": "finishes/carpet-normal.webp",
+   "rough": "finishes/carpet-rough.webp",
+   "size": [
+    0.6,
+    0.6
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Rohit Seervi",
+   "url": "https://polyhaven.com/a/dirty_carpet",
+   "map_small": "finishes/small/carpet-map.webp"
+  },
+  {
+   "id": "grass",
+   "zh": "草地",
+   "en": "Grass",
+   "for": [
+    "ground",
+    "floor"
+   ],
+   "map": "finishes/grass-map.webp",
+   "color": "#708046",
+   "normal": "finishes/grass-normal.webp",
+   "rough": "finishes/grass-rough.webp",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Charlotte Baglioni",
+   "url": "https://polyhaven.com/a/leafy_grass",
+   "map_small": "finishes/small/grass-map.webp"
+  },
+  {
+   "id": "deck",
+   "zh": "户外木板",
+   "en": "Deck boards",
+   "for": [
+    "floor",
+    "ground"
+   ],
+   "map": "finishes/deck-map.webp",
+   "color": "#795839",
+   "normal": "finishes/deck-normal.webp",
+   "rough": "finishes/deck-rough.webp",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Amal Kumar",
+   "url": "https://polyhaven.com/a/wood_planks",
+   "map_small": "finishes/small/deck-map.webp"
+  },
+  {
+   "id": "gravel",
+   "zh": "碎石地",
+   "en": "Gravel",
+   "for": [
+    "ground"
+   ],
+   "map": "finishes/gravel-map.webp",
+   "color": "#a28665",
+   "normal": "finishes/gravel-normal.webp",
+   "rough": "finishes/gravel-rough.webp",
+   "size": [
+    2.25,
+    2.25
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Jenelle van Heerden, Matterfield",
+   "url": "https://polyhaven.com/a/gravel_floor",
+   "map_small": "finishes/small/gravel-map.webp"
+  },
+  {
+   "id": "patio",
+   "zh": "庭院砖",
+   "en": "Patio tiles",
+   "for": [
+    "floor",
+    "ground"
+   ],
+   "map": "finishes/patio-map.webp",
+   "color": "#b18156",
+   "normal": "finishes/patio-normal.webp",
+   "rough": "finishes/patio-rough.webp",
+   "size": [
+    2.15,
+    2.15
+   ],
+   "roughness": 0.7,
+   "source": "Poly Haven",
+   "licence": "CC0",
+   "credit": "Dario Barresi",
+   "url": "https://polyhaven.com/a/patio_tiles",
+   "map_small": "finishes/small/patio-map.webp"
+  },
+  {
+   "id": "paint-white",
+   "zh": "白漆",
+   "en": "White paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#f3f0e8",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-cream",
+   "zh": "奶油漆",
+   "en": "Cream paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#eee4d2",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-sage",
+   "zh": "鼠尾草绿漆",
+   "en": "Sage paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#94a68f",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-blush",
+   "zh": "淡粉漆",
+   "en": "Blush paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#e9c9c2",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-sky",
+   "zh": "雾蓝漆",
+   "en": "Misty blue paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#a9bccb",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-ochre",
+   "zh": "赭黄漆",
+   "en": "Ochre paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#d2a556",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-terracotta",
+   "zh": "陶土漆",
+   "en": "Terracotta paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#b8694a",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "paint-ink",
+   "zh": "墨蓝漆",
+   "en": "Ink blue paint",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#2f3d4f",
+   "roughness": 0.88,
+   "size": [
+    1.0,
+    1.0
+   ],
+   "source": "made here",
+   "licence": "CC0",
+   "normal": "finishes/plaster-white-normal.webp"
+  },
+  {
+   "id": "trim-oak",
+   "zh": "浅橡木框",
+   "en": "Pale oak trim",
+   "for": [
+    "trim"
+   ],
+   "color": "#be9668",
+   "map": "finishes/trim-oak-map.webp",
+   "size": [
+    0.25,
+    1.0
+   ],
+   "roughness": 0.5,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/trim-oak-map.webp"
+  },
+  {
+   "id": "trim-walnut",
+   "zh": "胡桃木框",
+   "en": "Walnut trim",
+   "for": [
+    "trim"
+   ],
+   "color": "#68442c",
+   "map": "finishes/trim-walnut-map.webp",
+   "size": [
+    0.25,
+    1.0
+   ],
+   "roughness": 0.5,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/trim-walnut-map.webp"
+  },
+  {
+   "id": "trim-white",
+   "zh": "白漆框",
+   "en": "White painted trim",
+   "for": [
+    "trim"
+   ],
+   "color": "#ece9e1",
+   "size": [
+    1,
+    1
+   ],
+   "roughness": 0.45,
+   "source": "made here",
+   "licence": "CC0"
+  },
+  {
+   "id": "trim-black",
+   "zh": "黑铁框",
+   "en": "Black steel trim",
+   "for": [
+    "trim"
+   ],
+   "color": "#26262a",
+   "size": [
+    1,
+    1
+   ],
+   "roughness": 0.45,
+   "source": "made here",
+   "licence": "CC0"
+  },
+  {
+   "id": "trim-sage",
+   "zh": "灰绿漆框",
+   "en": "Sage painted trim",
+   "for": [
+    "trim"
+   ],
+   "color": "#7f8f7c",
+   "size": [
+    1,
+    1
+   ],
+   "roughness": 0.45,
+   "source": "made here",
+   "licence": "CC0"
+  },
+  {
+   "id": "cut",
+   "zh": "剖面",
+   "en": "Cut wall",
+   "for": [],
+   "color": "#4a4744",
+   "size": [
+    1,
+    1
+   ],
+   "roughness": 0.9,
+   "source": "made here",
+   "licence": "CC0"
+  },
+  {
+   "id": "fs-lawn",
+   "zh": "手绘剪纸草地",
+   "en": "Hand-painted lawn",
+   "for": [
+    "ground",
+    "floor"
+   ],
+   "color": "#63a83a",
+   "map": "finishes/fs-lawn-map.webp",
+   "size": [
+    16,
+    16
+   ],
+   "roughness": 1,
+   "blades": 0.17,
+   "source": "Formosa Sports",
+   "licence": "CC BY-NC 4.0",
+   "credit": "pttangent",
+   "map_small": "finishes/small/fs-lawn-map.webp"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+#ask-open,#ask-selected{color:var(--accent);padding:0 8px}
+#selection:has(#measure[hidden]) #ask-selected{display:none}
+#build .row:has(#ask-open){flex-wrap:wrap;gap:4px}
+#build .row:has(#ask-open) h2{margin-right:auto}
+#start-dialog:has(#start-ask-form:not([hidden])){
+  width:min(424px,94vw);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overflow:auto;overscroll-behavior:contain
+}
+#start-ask-form>label{font-weight:600}
+#ask-reply{margin:10px 0 0}
+#ask-reply:empty{display:none}
+#ask-guide{margin-top:6px;overflow-wrap:anywhere}
+#ask-guide summary,#ask-guide a,#ask-guide label:has(input[type=checkbox]){
+  align-content:center;min-height:44px;color:var(--accent);cursor:pointer
+}
+#ask-guide p{margin:0 0 6px}
+#ask-guide .row{flex-wrap:wrap}
+#ask-guide a{display:block}
+#ask-guide label{display:block;margin-top:6px}
+#ask-guide input:not([type=checkbox]){display:block;width:100%;margin:3px 0;font-size:16px}
+#ask-guide input[type=checkbox]{vertical-align:middle;margin-right:8px;width:18px;height:18px}
+#ask-preview{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+#ask-preview strong{width:100%}
+#start-dialog #ask-preview button,#start-dialog #ask-guide button{flex:1 1 auto;width:auto;border:1px solid var(--line)}
+#start-dialog #ask-preview button.primary{border-color:transparent}
+@media(max-width:760px),(max-height:540px){
+  #start-dialog:has(#start-ask-form:not([hidden])){
+    margin:auto auto calc(10px + env(safe-area-inset-bottom));padding:16px
+  }
+  #ask-text{max-height:16dvh}
+}

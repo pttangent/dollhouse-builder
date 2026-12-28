@@ -1,0 +1,242 @@
+Doll-house builder • agent guide
+================================
+
+Draw a home in metres, furnish it from the local catalogue, check access, inspect the model and take it away.
+The editor and window.house share one plan. It runs on a static host. Live editing, MCP, handbook answers and bakes use python3 serve.py.
+Wait for document.documentElement.dataset.ready === "true". In page JavaScript use const h = window.house.
+Await every call. Read {ok:true,...} or {ok:false,error,hint}. Edits return problems, and new objects return id.
+Use (await h.get()).plan to see the current plan before replacing anything. Save a link first if the page has work on it.
+
+One sentence or one file
+------------------------
+Read AGENTS.md and handbook/README.md in the repository. See /connect.txt for Claude, ChatGPT, Muse and MCP.
+From a shell run python3 dh.py new "A sunny home for two", then python3 dh.py check and python3 dh.py render.
+Run python3 dh.py open house.json and give the person the link. Read their edits with python3 dh.py read --json.
+For a question use await house.answer("How can I move a chair?"), answer_person or python3 dh.py answer "..." --json.
+Live pages use ?house=ID. Fetch /api/houses/ID before each batch. Keep by:"human" items unless the person agrees.
+POST {revision,commands,propose:true} for ghosts. Wait for the person. On 409 read the new revision before editing.
+
+Without a shell, read /catalogue-short.txt. Here is a whole plan to drop on the page as house.json.
+{"version":1,"rooms":[{"id":"den","use":"living","poly":[[0,0],[5,0],[5,4],[0,4]]}],"items":[{"id":"seat","asset":"ph-sofa-02","room":"den","at":[2,0,1],"yaw":0}]}
+To send a link add #p= and unpadded base64url of the UTF-8 JSON (optionally gzip first) to the page address.
+In a browser use (await house.save()).url. Above 8,000 URL characters send a file with await house.export("plan").
+Read the returned plan or #p= link and keep the person's changes. Share the asset credits alongside it.
+
+Two-minute path
+---------------
+1. Run await h.help(). Open ?plan=plans/studio.json, ?plan=plans/family.json or ?plan=plans/garden.json to study an example.
+   Two more examples are ?plan=plans/modern-apartment.json and ?plan=plans/one-person-one-dog.json.
+   Use ?empty to start blank. A link with #p= already contains a plan and takes priority over ?plan=.
+2. Search with await h.catalogue({q:"chair",mount:"floor",limit:6}). Use items[].id, size, mount and tops.
+3. Try the worked house below on a blank page. Replace one piece at a time with h.move() or h.add().
+4. Read (await h.describe()).text, then (await h.check()).problems. Fix errors. Look from above and from a doorway.
+5. Save the URL and download the editable plan. Bake when the layout is final. Export the GLB for a 3D viewer.
+
+Worked house • copy this entire JavaScript block into the page context
+----------------------------------------------------------------------
+This makes a little reading room. It picks real objects by size and mount so the example follows the local catalogue.
+The first command in the batch replaces the current plan. One undo restores it.
+
+```js
+const h = window.house
+const catalogue = (await h.catalogue({mount:"floor", max:[1.4,1.6,1.2]})).items
+const seat = catalogue.find(a => /armchair|rattan chair/i.test(a.en)) || catalogue.find(a => a.seats === 1)
+const desk = catalogue.find(a => a.tops?.length && /desk|书桌/i.test(a.en+a.zh) && a.size[1]<0.85)
+const pendant = (await h.catalogue({mount:"ceiling",max:[1,0.65,1]})).items.find(a => a.lamp)
+const cmds = [
+  {cmd:"set",plan:{name:"The reading room",trim:"trim-oak",outside:{wall:"plaster-warm"},rooms:[]}},
+  {cmd:"room",id:"den",name:"书房",use:"living",poly:[[0,0],[5,0],[5,4],[0,4]]},
+  {cmd:"opening",id:"entry",room:"den",kind:"door",edge:2,at:1,width:1},
+  {cmd:"opening",id:"daylight",room:"den",kind:"window",edge:0,at:2.5,width:2.1,sill:0.95},
+  {cmd:"add",id:"chair1",asset:seat.id,room:"den",against:"west",along:0.42},
+  {cmd:"light",hour:15.25,turn:-20}
+]
+if (desk) cmds.push({cmd:"add",id:"writing",asset:desk.id,room:"den",against:"east",along:0.28})
+if (pendant) cmds.push({cmd:"add",id:"shade",asset:pendant.id,room:"den",hang:true})
+const built = await h.do(cmds)
+if (!built.ok) throw Error(built.error+" "+built.hint)
+const review = await h.check()
+await h.look({view:"dollhouse"})
+const link = await h.save()
+```
+
+Reading a plan
+--------------
+Coordinates are [x,y,z] in world metres. In a top view x goes right/east, z down/south and y is height.
+Yaw is degrees. 0 faces south (+z), 90 east, 180 north, -90 west. The front of the asset faces this direction.
+A room polygon uses [x,z] corners on wall centre lines. List corners in order, either winding, horizontal or vertical edges.
+Edge 0 joins the first two corners. For openings, at is metres along that edge to the opening centre, including on reversed edges.
+Walls are centred on edges, normally 20 cm outside and 12 cm shared. Draw shared lines exactly together. Cut a shared wall once.
+A level's y is its finished floor. Allow 16 cm for the next slab in addition to the clear height. The ground level defaults to g.
+open:true gives a railed terrace. void:true leaves a double-height space over the lower room. A stair cuts its own hole.
+Set trim on the plan for frames, skirting and stairs. An opening's trim overrides it. Pick from h.finishes({for:"trim"}).
+outside.wall finishes exterior walls. The cut edge is neutral. A roof covers the highest enclosed level.
+A stair starts at the centre of its foot and goes forward. Allow about 4.1 m run for 2.86 m rise and 80–100 cm at each landing.
+Items use {id,asset,room,at,yaw,on,on_state,tint}. asset identifies a product. id identifies a particular instance.
+Floor and surface origins are bottom centre. A wall origin is the bottom middle of the back. Ceiling origin is top centre.
+A rug rests on the floor. Furniture can stand on it. Wall and ceiling mounts use on:"wall" and on:"ceiling".
+For a tabletop object use on:"writing" with the supporting item's id. tops are usable rectangles in that item's local axes.
+
+Command reference • examples are independent
+--------------------------------------------
+await h.help()                                         // guide URL, units and method names
+await h.catalogue({q:"chair",category:"seating",room:"living",mount:"floor",max:[1,1.4,1],source:"Poly Haven",licence:"CC0",limit:5})
+await h.finishes({for:"floor"})                        // .finishes includes colours, maps and real texture sizes
+await h.get()                                          // .plan is a detached copy
+await h.set({name:"Home",levels:[{id:"g",y:0,height:2.7},{id:"u",y:2.86,height:2.7}],rooms:[]})
+await h.describe()                                     // .text has floor footprints, a key and ^ > v < for fronts
+await h.check()                                        // .problems includes warnings as well as errors
+await h.room({id:"bed",level:"g",name:"卧室",use:"bedroom",poly:[[0,0],[4,0],[4,5],[0,5]]})
+await h.opening({room:"bed",kind:"window",edge:0,at:1.7,width:1.6,height:1.3,sill:0.95})
+await h.opening({room:"den",kind:"double-door",edge:2,at:2.5,width:1.8,open:0.3,trim:"trim-walnut"})
+await h.opening({room:"den",kind:"sliding",edge:0,at:2.5,width:2.4,open:0.7})
+await h.opening({room:"den",kind:"french",edge:3,at:2,width:1.6,open:0.5})
+await h.roof({kind:"gable",pitch:30,overhang:0.3,finish:"paint-ink"})  // none (default), flat, gable or shed
+await h.stairs({id:"steps",from:"g",to:"u",at:[0.9,0.9],yaw:0,width:0.95})
+await h.add({id:"chair2",asset:seat.id,room:"den",against:"south",along:"left",gap:0.04})
+await h.run({room:"k",against:"north",from:"left",start:0.1,gap:0,assets:["mk-sink-80","mk-drawers-60"],upper:["mk-wall-80","mk-wall-60"]})
+await h.around({asset:"mk-dining-chair",around:"table1",count:4})
+const idea = await h.suggest({room:"den",style:"warm",people:2,budget:8})
+if (idea.ok) await h.do(idea.commands)                   // inspect or edit the proposal first
+await h.move("chair1",{beside:"writing",side:"front",gap:0.08,yaw:90})
+await h.remove("chair2")                               // also removes objects supported by this item
+await h.finish("den",{floor:(await h.finishes({for:"floor"})).finishes[0].id})
+await h.light({hour:18.5,turn:30})                      // decimal local hour, solar rotation in degrees
+await h.switch("shade",false)                           // on_state for lights and powered items
+await h.do([{cmd:"move",id:"chair1",against:"west"},{cmd:"light",hour:11}])
+await h.undo()
+await h.redo()
+await h.look({view:"top",level:"g"})                    // also front, dollhouse, exterior (shows roof), walk or a room id
+await h.look({view:{eye:[4,1.5,3.5],at:[1,0.85,1.4],fov:48}})
+await h.screenshot({width:1600,height:1000})            // .url is a PNG data URL
+await h.photos({width:1280,height:800})                 // .photos is [{name,url}] for dollhouse, top and each room at eye level
+await h.save()                                         // .url is the portable plan link
+await h.export("plan")                                 // downloads editable plan.json
+await h.export("glb")                                  // downloads house.glb
+await h.bake({quality:"draft",target:"auto"})            // .id or a download and .command
+await h.bakes()                                        // available jobs
+await h.bake_status("job-id")                           // .state, .progress, .note and .result when done
+await h.show_bake("job-id")                             // display a matching bake
+await h.show_bake(false)                                // return to live light
+
+Choosing and placing things
+---------------------------
+Filters combine. Start with q alone, then narrow by mount, intended room and maximum [width,height,depth] in metres.
+Read the returned categories, tags, source, licence and credit. Use exact product ids for repeatable choices.
+Names work in Chinese or English when unambiguous. A numeric string is accepted. Prefer explicit ids for supports and moves.
+A product's rooms are suggestions. Use no room filter to find a versatile stool, lamp or small table.
+Choose finishes by their for field. Use room.walls:{"2":"finish-id"} for an accent on a single edge.
+Doors swing into the named room. Set open from 0 (closed) to 1 (fully open). Leave space for the full swing.
+A double-door is a solid pair, french a glazed pair, sliding a two-panel glass slider. Only half the slider opens.
+An arch is an open passage. A glass opening stays glazed. Curtains are separate catalogue items.
+Set a roof pitch in degrees and overhang in metres. Use await h.roof({kind:"none"}) to remove the roof.
+A wall product's height is its usual bottom above the finished floor. Omit height to use it. size[1] is the object's own height.
+These are placement alternatives for add or move. Query the corresponding product first.
+  {asset:seat.id,room:"den",against:"north",along:0.3,gap:0.02}    back against a wall, 30% along it
+  {asset:seat.id,room:"den",against:3,along:"middle"}             edge number or north/south/east/west
+  {asset:seat.id,beside:"writing",side:"front",gap:0.1}            left, right, front or behind in the support's axes
+  {asset:seat.id,facing:"tv1",distance:2.4}                       centre distance in front of the target
+  {asset:seat.id,room:"den",centre:true}                           nearest clear central spot
+  {asset:book.id,on:"writing",u:0.3,v:0.65}                        fractions across and toward the front of a top
+  {asset:picture.id,room:"den",against:"west",hang:true,height:1.35}  wall bottom above the floor
+  {asset:pendant.id,room:"den",hang:true}                          ceiling origin at the ceiling
+  {asset:seat.id,room:"den",at:[1,0,2],yaw:90}                     exact pose, inspect problems afterwards
+Moving a support moves its contents. Use move(id,{at:[x,y,z],yaw:degrees}) for fine adjustment.
+Set unique ids in batches so later commands can refer to earlier ones. A batch publishes once and undoes once.
+A failed edit rolls back the batch. Connect adjacent rooms before adding furniture. Put rooms and their doors in one do().
+A placement with any remaining error fails, including an old obstruction. To inspect an invalid draft explicitly,
+use e.g. await h.add({id:"trial",asset:seat.id,room:"den",at:[0,0,0],force:true}), then move it or undo.
+Use force:true on every placement in a deliberately invalid batch. A normal batch is checked as a whole.
+For a failed edit read error and hint. For a successful edit read problems even when ok is true.
+Problems have code, level ("error" or "warning"), ids and message.en / message.zh. Distances are in centimetres.
+If a problem has fix, inspect it before running await h.do([problem.fix]). A removal may also take its contents.
+Address disconnected rooms first, then mounting, overlaps and access. Recheck after each change.
+
+Groups and design proposals
+---------------------------
+run places a continuous row along one inside wall, using measured widths. Face the wall to read left and right.
+from:"left" starts at your left and advances right. "right" reverses the order. "centre" centres the row.
+start is the offset in metres from that starting point. gap defaults to 0. For level worktops use the matching 60 cm deep bases.
+Use {asset:"mk-drawers-60",id:"prep"} in assets to name a module. In upper, null skips the lower slot. Height can be overridden.
+For an L use mk-corner-base and omit start. It snaps to the far corner and subsequent modules follow the return wall.
+around uses the placed table's id and a catalogue chair id. It tries directions and tuck depths. Try fewer seats if space is tight.
+run and around return ids in placement order. Each is one edit. In a batch use explicit ids to refer to earlier pieces.
+suggest reads room.use and the current catalogue. It leaves the plan alone. Styles are modern, vintage, warm and any.
+people sets the household or seat count. budget caps new item count because the catalogue has no prices.
+Expect .commands with exact positions and .problems for the proposed result. Apply before moving walls or other items.
+
+Three more briefs • each block starts a fresh project
+------------------------------------------------------
+A cook wants a fitted L, a kettle on the preparation counter and morning light.
+```js
+const h=window.house
+const result=await h.do([
+  {cmd:"set",plan:{rooms:[],trim:"trim-oak",outside:{wall:"brick-white"}}},
+  {cmd:"room",id:"k",use:"kitchen",poly:[[0,0],[4.5,0],[4.5,4],[0,4]]},
+  {cmd:"opening",room:"k",kind:"door",edge:2,at:2.8,open:0.35},
+  {cmd:"opening",room:"k",kind:"window",edge:3,at:2,width:1.8},
+  {cmd:"run",room:"k",against:"north",assets:["mk-tall-fridge","mk-sink-80",
+    {asset:"mk-drawers-60",id:"prep"},"mk-corner-base","mk-hob-60"],upper:[null,"mk-wall-80","mk-wall-60",null,"mk-cooker-hood"]},
+  {cmd:"add",asset:"mk-kettle",on:"prep",u:0.55,v:0.5},
+  {cmd:"add",asset:"mk-spot-track",room:"k",hang:true},
+  {cmd:"light",hour:8.5,turn:35}
+])
+```
+
+Four friends share supper in a glazed garden room.
+```js
+const h=window.house
+const result=await h.do([
+  {cmd:"set",plan:{rooms:[],trim:"trim-sage",outside:{wall:"plaster-white"}}},
+  {cmd:"room",id:"d",use:"dining",poly:[[0,0],[5,0],[5,4.5],[0,4.5]]},
+  {cmd:"opening",room:"d",kind:"french",edge:2,at:2.5,width:1.7,open:0.4},
+  {cmd:"roof",kind:"gable",pitch:24,overhang:0.25},
+  {cmd:"add",id:"table1",asset:"mk-extension-table",room:"d",centre:true},
+  {cmd:"around",around:"table1",asset:"mk-shell-chair",count:4},
+  {cmd:"add",asset:"mk-opal-pendant",room:"d",hang:true},
+  {cmd:"add",asset:"mk-fruit-bowl",on:"table1"}
+])
+```
+
+A writer wants a small, warm study with a lamp, one computer and storage. Keep to eight additions.
+```js
+const h=window.house
+const shell=await h.set({rooms:[{id:"office",use:"study",poly:[[0,0],[4,0],[4,3.5],[0,3.5]]}],
+  openings:[{room:"office",kind:"door",edge:2,at:0.8},{room:"office",kind:"window",edge:3,at:1.6}]})
+const idea=await h.suggest({room:"office",people:1,style:"warm",budget:8})
+const result=idea.ok ? await h.do(idea.commands) : idea
+```
+For each brief check result.ok, then (await h.check()).problems. Inspect (await h.photos({width:960,height:640})).photos.
+
+If you can only type
+--------------------
+Enter one JSON object per line in #agent-in. Press Enter or leave the field. Read JSON lines from #agent-out.
+The universal form is {"cmd":"method","args":[...positional arguments...]}. Paste a JSON array for one atomic batch.
+{"cmd":"catalogue","q":"chair","limit":4}
+{"cmd":"move","id":"chair1","against":"west","along":"middle"}
+{"cmd":"switch","args":["shade",true]}
+{"cmd":"check"}
+{"cmd":"save"}
+
+Make a home someone could use
+------------------------------
+Start with windows, entrances and routes. Keep main routes 90–110 cm wide, secondary routes 75–90 cm.
+The check traces a 60 cm body at roughly 4 cm steps. Passing that minimum can still feel tight.
+Allow 75 cm beside a bed, 90 cm behind dining chairs and 100–120 cm between opposing kitchen runs.
+Measure the actual asset. Put storage backs near walls and face drawer fronts into free floor. Leave door swings clear.
+Aim seating at conversation or a TV. Place a TV on a solid wall across from the sofa. Avoid a bright window behind it.
+Try 40–50 cm between sofa and coffee table. Leave room to pull a chair out and one convenient way to reach every seat.
+Count the people first. One computer per person who needs one, one dining chair per diner and a shared fridge are plausible.
+Give each room ambient light, then a task source where somebody reads, cooks or works. Keep 2 m below lamps over paths.
+Use low pendants over tables. Switch lights off and look at daylight. Try evening with a bedside lamp on.
+Repeat two or three materials. Leave part of each surface empty. A book beside a reading chair is more useful than ten props.
+Inspect a top view and an eye-level view. Check that monitors face their chairs and tall units leave windows usable.
+
+Bake and hand over
+------------------
+Resolve errors, then try draft. Use good or final for delivery. Targets are auto, 5090 and local.
+Poll bake_status(id) every few seconds until done or failed. Read note on failure. Call show_bake(id) after done.
+Changes to layout, materials or sun invalidate the bake. Switching lights and renaming the house preserve it.
+On a static host bake() downloads bake.zip. In the builder folder run python3 dh.py bake bake.zip with the same catalogue.
+Give the recipient (await h.save()).url, plan.json for editing and house.glb for viewing. Include a screenshot and asset credits.
+The URL holds the plan. It needs the same site and catalogue. A bake lives on the server and can be selected separately.

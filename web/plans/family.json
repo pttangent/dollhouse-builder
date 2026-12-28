@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "name": "一家的星期天",
+  "levels": [
+    {
+      "id": "g",
+      "y": 0,
+      "height": 2.7
+    },
+    {
+      "id": "u",
+      "y": 2.86,
+      "height": 2.7
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "name": "客厅",
+      "use": "living",
+      "poly": [
+        [0, 0],
+        [4.8, 0],
+        [4.8, 6],
+        [0, 6]
+      ],
+      "floor": "laminate-warm",
+      "wall": "paint-cream",
+      "ceiling": "paint-white",
+      "walls": {
+        "0": "paint-sage"
+      },
+      "level": "g"
+    },
+    {
+      "id": "kitchen",
+      "name": "餐厨",
+      "use": "kitchen",
+      "poly": [
+        [4.8, 0],
+        [7.6, 0],
+        [7.6, 3.9],
+        [4.8, 3.9]
+      ],
+      "floor": "terrazzo",
+      "wall": "paint-white",
+      "ceiling": "paint-white",
+      "walls": {
+        "0": "white-tiles"
+      },
+      "level": "g"
+    },
+    {
+      "id": "bath",
+      "name": "浴室",
+      "use": "bathroom",
+      "poly": [
+        [4.8, 3.9],
+        [7.6, 3.9],
+        [7.6, 6],
+        [4.8, 6]
+      ],
+      "floor": "floor-tiles",
+      "wall": "white-tiles",
+      "ceiling": "paint-white",
+      "level": "g",
+      "walls": {}
+    },
+    {
+      "id": "landing",
+      "name": "楼梯厅",
+      "use": "hall",
+      "poly": [
+        [0, 0],
+        [2.65, 0],
+        [2.65, 6],
+        [0, 6]
+      ],
+      "floor": "laminate-warm",
+      "wall": "paint-cream",
+      "ceiling": "paint-white",
+      "level": "u",
+      "walls": {}
+    },
+    {
+      "id": "main",
+      "name": "主卧",
+      "use": "bedroom",
+      "poly": [
+        [2.65, 0],
+        [7.6, 0],
+        [7.6, 3],
+        [2.65, 3]
+      ],
+      "floor": "laminate-light",
+      "wall": "paint-cream",
+      "ceiling": "paint-white",
+      "level": "u",
+      "walls": {
+        "0": "plaster-blue"
+      }
+    },
+    {
+      "id": "child",
+      "name": "儿童房",
+      "use": "bedroom",
+      "poly": [
+        [2.65, 3],
+        [7.6, 3],
+        [7.6, 6],
+        [2.65, 6]
+      ],
+      "floor": "laminate-light",
+      "wall": "paint-cream",
+      "ceiling": "paint-white",
+      "level": "u",
+      "walls": {
+        "1": "paint-blush"
+      }
+    }
+  ],
+  "wall": {
+    "outer": 0.2,
+    "inner": 0.12
+  },
+  "openings": [
+    {
+      "room": "living",
+      "edge": 2,
+      "at": 2.6,
+      "width": 1,
+      "kind": "door",
+      "open": 0.38,
+      "id": "o1",
+      "height": 2.1,
+      "sill": 0
+    },
+    {
+      "room": "living",
+      "edge": 1,
+      "at": 2.15,
+      "to": "kitchen",
+      "width": 1.65,
+      "kind": "arch",
+      "open": 0,
+      "id": "o2",
+      "height": 2.1,
+      "sill": 0
+    },
+    {
+      "room": "bath",
+      "edge": 3,
+      "at": 0.99,
+      "to": "living",
+      "width": 0.91,
+      "kind": "door",
+      "open": 0.13,
+      "id": "o3",
+      "height": 2.1,
+      "sill": 0
+    },
+    {
+      "room": "main",
+      "edge": 3,
+      "at": 1.32,
+      "to": "landing",
+      "width": 0.91,
+      "kind": "door",
+      "open": 0.32,
+      "id": "o4",
+      "height": 2.1,
+      "sill": 0
+    },
+    {
+      "room": "child",
+      "edge": 3,
+      "at": 1.75,
+      "to": "landing",
+      "width": 0.91,
+      "kind": "door",
+      "open": 0.32,
+      "id": "o5",
+      "height": 2.1,
+      "sill": 0
+    },
+    {
+      "room": "living",
+      "edge": 2,
+      "at": 1.05,
+      "width": 1.55,
+      "kind": "window",
+      "sill": 0.94,
+      "height": 1.42,
+      "id": "o6",
+      "open": 0
+    },
+    {
+      "room": "living",
+      "edge": 3,
+      "at": 3.4,
+      "width": 2.35,
+      "kind": "window",
+      "sill": 1.2,
+      "height": 1.28,
+      "id": "o7",
+      "open": 0
+    },
+    {
+      "room": "kitchen",
+      "edge": 0,
+      "at": 1.18,
+      "width": 1.55,
+      "kind": "window",
+      "sill": 1.33,
+      "height": 1.08,
+      "id": "o8",
+      "open": 0
+    },
+    {
+      "room": "bath",
+      "edge": 1,
+      "at": 1.16,
+      "width": 1,
+      "kind": "window",
+      "sill": 1.62,
+      "height": 0.72,
+      "id": "o9",
+      "open": 0
+    },
+    {
+      "room": "landing",
+      "edge": 0,
+      "at": 1.27,
+      "width": 1.6,
+      "kind": "window",
+      "sill": 0.94,
+      "height": 1.42,
+      "id": "o10",
+      "open": 0
+    },
+    {
+      "room": "main",
+      "edge": 1,
+      "at": 1.5,
+      "width": 1.85,
+      "kind": "window",
+      "sill": 0.94,
+      "height": 1.42,
+      "id": "o11",
+      "open": 0
+    },
+    {
+      "room": "child",
+      "edge": 2,
+      "at": 1.88,
+      "width": 2.2,
+      "kind": "window",
+      "sill": 0.94,
+      "height": 1.42,
+      "id": "o12",
+      "open": 0
+    }
+  ],
+  "stairs": [
+    {
+      "id": "flight",
+      "from": "g",
+      "to": "u",
+      "at": [0.82, 5.08],
+      "yaw": 180,
+      "width": 0.96
+    }
+  ],
+  "items": [
+    {
+      "id": "sofa",
+      "asset": "mk-three-sofa",
+      "room": "living",
+      "at": [3.39, 0, 3.86],
+      "yaw": 180,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "screen",
+      "asset": "mk-wall-tv-65",
+      "room": "living",
+      "at": [3.3216, 0.86, 0.1],
+      "yaw": 0,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "media",
+      "asset": "mk-tv-unit",
+      "room": "living",
+      "at": [3.3216, 0, 0.343],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "sound",
+      "asset": "mk-soundbar",
+      "room": "living",
+      "at": [3.2856, 0.464, 0.318],
+      "yaw": 0,
+      "on": "media",
+      "on_state": true
+    },
+    {
+      "id": "records",
+      "asset": "mk-art-books",
+      "room": "living",
+      "at": [3.9966, 0.464, 0.318],
+      "yaw": 0,
+      "on": "media",
+      "on_state": true
+    },
+    {
+      "id": "linen",
+      "asset": "mk-wool-rug",
+      "room": "living",
+      "at": [3.1, 0, 2.72],
+      "yaw": 90,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "low",
+      "asset": "mk-marble-table",
+      "room": "living",
+      "at": [3.3, 0, 2.25],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "book",
+      "asset": "dc-open-book",
+      "room": "living",
+      "at": [3.1366, 0.4, 2.249],
+      "yaw": 0,
+      "on": "low",
+      "on_state": true
+    },
+    {
+      "id": "tea",
+      "asset": "dc-teacup",
+      "room": "living",
+      "at": [3.5854, 0.4, 2.249],
+      "yaw": 0,
+      "on": "low",
+      "on_state": true
+    },
+    {
+      "id": "green",
+      "asset": "dh-snake-plant",
+      "room": "living",
+      "at": [3.74, 0, 5.45],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "reading",
+      "asset": "mk-reading-floor",
+      "room": "living",
+      "at": [1.872, 0, 0.56],
+      "yaw": 55,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "clock",
+      "asset": "mk-modern-clock",
+      "room": "living",
+      "at": [1.104, 1.5, 5.9],
+      "yaw": 180,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "living-light",
+      "asset": "mk-spot-track",
+      "room": "living",
+      "at": [3.21, 2.7, 2.87],
+      "yaw": 0,
+      "on": "ceiling",
+      "on_state": true
+    },
+    {
+      "id": "drawers",
+      "asset": "mk-drawers-60",
+      "room": "kitchen",
+      "at": [5.5, 0, 0.4],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "asset": "mk-sink-80",
+      "room": "kitchen",
+      "at": [6.2, 0, 0.4],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true,
+      "id": "i1"
+    },
+    {
+      "asset": "mk-corner-base",
+      "room": "kitchen",
+      "at": [7.05, 0, 0.55],
+      "yaw": -90,
+      "on": "floor",
+      "on_state": true,
+      "id": "i2"
+    },
+    {
+      "asset": "mk-hob-60",
+      "room": "kitchen",
+      "at": [7.2, 0, 1.3],
+      "yaw": -90,
+      "on": "floor",
+      "on_state": true,
+      "id": "i3"
+    },
+    {
+      "asset": "mk-tall-fridge",
+      "room": "kitchen",
+      "at": [7.1335, 0, 1.9],
+      "yaw": -90,
+      "on": "floor",
+      "on_state": true,
+      "id": "i4"
+    },
+    {
+      "asset": "mk-cooker-hood",
+      "room": "kitchen",
+      "at": [7.5, 1.57, 1.2995],
+      "yaw": -90,
+      "on": "wall",
+      "on_state": true,
+      "id": "i5"
+    },
+    {
+      "id": "jars",
+      "asset": "mk-kitchen-jars",
+      "room": "kitchen",
+      "at": [5.5, 0.9, 0.244],
+      "yaw": 0,
+      "on": "drawers",
+      "on_state": true
+    },
+    {
+      "id": "dining",
+      "asset": "ph-round-wooden-table-02",
+      "room": "kitchen",
+      "at": [6.44, 0, 2.94],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "bowl",
+      "asset": "mk-fruit-bowl",
+      "room": "kitchen",
+      "at": [6.4252, 0.746, 2.97],
+      "yaw": 0,
+      "on": "dining",
+      "on_state": true
+    },
+    {
+      "asset": "ph-dining-chair-02",
+      "room": "kitchen",
+      "on": "floor",
+      "at": [6.44, 0, 3.496],
+      "yaw": -180,
+      "id": "i6",
+      "on_state": true
+    },
+    {
+      "asset": "ph-dining-chair-02",
+      "room": "kitchen",
+      "on": "floor",
+      "at": [6.92151, 0, 2.662],
+      "yaw": -60,
+      "id": "i7",
+      "on_state": true
+    },
+    {
+      "asset": "ph-dining-chair-02",
+      "room": "kitchen",
+      "on": "floor",
+      "at": [5.95849, 0, 2.662],
+      "yaw": 60,
+      "id": "i8",
+      "on_state": true
+    },
+    {
+      "id": "kitchen-light",
+      "asset": "mk-opal-pendant",
+      "room": "kitchen",
+      "at": [6.44, 2.7, 2.94],
+      "yaw": 0,
+      "on": "ceiling",
+      "on_state": true
+    },
+    {
+      "id": "basin",
+      "asset": "mk-wall-basin",
+      "room": "bath",
+      "at": [6.116, 0.48, 3.96],
+      "yaw": 0,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "mirror",
+      "asset": "dh-round-mirror",
+      "room": "bath",
+      "at": [6.116, 1.28, 3.96],
+      "yaw": 0,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "wc",
+      "asset": "mk-modern-toilet",
+      "room": "bath",
+      "at": [6.228, 0, 5.536],
+      "yaw": 180,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "tub",
+      "asset": "dh-bathtub",
+      "room": "bath",
+      "at": [7.165, 0, 4.96],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "roll",
+      "asset": "mk-toilet-roll",
+      "room": "bath",
+      "at": [5.808, 0.54, 5.9],
+      "yaw": 180,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "bathmat",
+      "asset": "mk-bath-mat",
+      "room": "bath",
+      "at": [6.52, 0, 4.92],
+      "yaw": 90,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "bath-light",
+      "asset": "dc-ceiling-bowl",
+      "room": "bath",
+      "at": [6.2, 2.7, 4.93],
+      "yaw": 0,
+      "on": "ceiling",
+      "on_state": true
+    },
+    {
+      "id": "print",
+      "asset": "mk-clay-print",
+      "room": "landing",
+      "at": [1.8285, 4, 5.9],
+      "yaw": 180,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "landing-light",
+      "asset": "dc-ceiling-bowl",
+      "room": "landing",
+      "at": [1.97, 5.56, 2.85],
+      "yaw": 0,
+      "on": "ceiling",
+      "on_state": true
+    },
+    {
+      "id": "double",
+      "asset": "mk-platform-bed",
+      "room": "main",
+      "at": [5.4715, 2.86, 1.2055],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "leftTable",
+      "asset": "mk-nightstand",
+      "room": "main",
+      "at": [4.125, 2.86, 0.342],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "rightTable",
+      "asset": "mk-nightstand",
+      "room": "main",
+      "at": [6.793, 2.86, 0.342],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "leftLight",
+      "asset": "mk-ceramic-lamp",
+      "room": "main",
+      "at": [4.125, 3.424, 0.321],
+      "yaw": 0,
+      "on": "leftTable",
+      "on_state": true
+    },
+    {
+      "id": "rightLight",
+      "asset": "mk-portable-lamp",
+      "room": "main",
+      "at": [6.793, 3.424, 0.321],
+      "yaw": 0,
+      "on": "rightTable",
+      "on_state": true
+    },
+    {
+      "id": "picture",
+      "asset": "mk-tide-print",
+      "room": "main",
+      "at": [5.4715, 4.23, 0.1],
+      "yaw": 0,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "closet",
+      "asset": "dh-wardrobe",
+      "room": "main",
+      "at": [3.32815, 2.86, 0.393],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "carpet",
+      "asset": "mk-berber-rug",
+      "room": "main",
+      "at": [5.48, 2.86, 1.82],
+      "yaw": 90,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "main-light",
+      "asset": "mk-flush-light",
+      "room": "main",
+      "at": [5.22, 5.56, 1.84],
+      "yaw": 0,
+      "on": "ceiling",
+      "on_state": true
+    },
+    {
+      "id": "single",
+      "asset": "mk-single-bed",
+      "room": "child",
+      "at": [6.4075, 2.86, 3.705],
+      "yaw": -90,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "writing",
+      "asset": "mk-writing-desk",
+      "room": "child",
+      "at": [4.729, 2.86, 5.555],
+      "yaw": 180,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "notebook",
+      "asset": "dc-open-book",
+      "room": "child",
+      "at": [4.9474, 3.607, 5.562],
+      "yaw": 180,
+      "on": "writing",
+      "on_state": true
+    },
+    {
+      "id": "studyLamp",
+      "asset": "dc-work-lamp-nickel",
+      "room": "child",
+      "at": [4.261, 3.607, 5.562],
+      "yaw": 180,
+      "on": "writing",
+      "on_state": true
+    },
+    {
+      "id": "deskChair",
+      "asset": "mk-shell-chair",
+      "room": "child",
+      "at": [4.703, 2.86, 5.12],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "storage",
+      "asset": "dh-wardrobe",
+      "room": "child",
+      "at": [3.501, 2.86, 5.607],
+      "yaw": 180,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "poster",
+      "asset": "mk-estuary-print",
+      "room": "child",
+      "at": [4.5805, 4.15, 3.06],
+      "yaw": 0,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "bedLight",
+      "asset": "mk-wall-reader",
+      "room": "child",
+      "at": [7.5, 3.97, 3.81],
+      "yaw": -90,
+      "on": "wall",
+      "on_state": true
+    },
+    {
+      "id": "play",
+      "asset": "mk-play-rug",
+      "room": "child",
+      "at": [4.68, 2.86, 4.085],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "basket",
+      "asset": "mk-blanket-basket",
+      "room": "child",
+      "at": [7.05, 2.86, 5.48],
+      "yaw": 0,
+      "on": "floor",
+      "on_state": true
+    },
+    {
+      "id": "child-light",
+      "asset": "dc-ceiling-bowl",
+      "room": "child",
+      "at": [4.94, 5.56, 4.55],
+      "yaw": 0,
+      "on": "ceiling",
+      "on_state": true
+    }
+  ],
+  "trim": "trim-white",
+  "outside": {
+    "ground": "grass",
+    "wall": "brick-white"
+  },
+  "roof": {
+    "kind": "gable",
+    "pitch": 26,
+    "overhang": 0.32,
+    "finish": "paint-ink"
+  },
+  "light": {
+    "hour": 15.3,
+    "turn": 28
+  }
+}

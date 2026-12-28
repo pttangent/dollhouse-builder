@@ -1,0 +1,13 @@
+Doll-house builder
+Copyright (c) 2026 pttangent
+
+Included in web/vendor:
+  three.js r187, MIT, Copyright 2010-2026 three.js authors (web/vendor/LICENSE-three)
+  meshoptimizer decoder, MIT, Copyright (C) 2016-2026 Arseny Kapoulkine (see LICENSE)
+  Draco decoder, Apache License 2.0, The Draco Authors (web/vendor/LICENSE-draco)
+
+Ideas and parts of the live sun light:
+  Spider Simulator, MIT, Copyright (c) 2026 Margin Systems
+  https://github.com/marginsystems/spider-simulator
+
+Furniture, pictures and surfaces: see LICENSE-ASSETS.md

@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "name": "A sitting room",
+ "rooms": [
+  {
+   "id": "den",
+   "name": "Room",
+   "use": "living",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "floor": "wood-planks",
+   "wall": "paint-white"
+  }
+ ],
+ "levels": [
+  {
+   "id": "g",
+   "y": 0,
+   "height": 2.7
+  }
+ ],
+ "openings": [
+  {
+   "id": "light",
+   "room": "den",
+   "kind": "window",
+   "edge": 3,
+   "at": 2,
+   "width": 3.2,
+   "sill": 0.3,
+   "height": 2.1
+  },
+  {
+   "id": "way",
+   "room": "den",
+   "kind": "door",
+   "edge": 1,
+   "at": 3.2,
+   "width": 0.9
+  }
+ ],
+ "items": [
+  {
+   "id": "sofa",
+   "asset": "mk-loveseat",
+   "room": "den",
+   "at": [
+    1.95,
+    0,
+    0.549
+   ],
+   "yaw": 0,
+   "on": "floor",
+   "on_state": false
+  },
+  {
+   "id": "rug1",
+   "asset": "mk-berber-rug",
+   "room": "den",
+   "at": [
+    1.95,
+    0,
+    1.478
+   ],
+   "yaw": 90,
+   "on": "floor",
+   "on_state": false
+  },
+  {
+   "id": "coffee-table",
+   "asset": "dh-coffee-table",
+   "room": "den",
+   "at": [
+    1.95,
+    0,
+    1.688
+   ],
+   "yaw": 0,
+   "on": "floor",
+   "on_state": false
+  },
+  {
+   "id": "lamp",
+   "asset": "mk-tripod-lamp",
+   "room": "den",
+   "at": [
+    3.125,
+    0,
+    0.382
+   ],
+   "yaw": 0,
+   "on": "floor",
+   "on_state": false
+  },
+  {
+   "id": "art",
+   "asset": "mk-estuary-print",
+   "room": "den",
+   "at": [
+    1.95,
+    1.22,
+    0.1
+   ],
+   "yaw": 0,
+   "on": "wall",
+   "on_state": false
+  }
+ ],
+ "light": {
+  "hour": 10,
+  "turn": -60,
+  "lamps": "manual"
+ }
+}

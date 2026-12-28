@@ -1,0 +1,10 @@
+.work/
+web/public/bakes/
+node_modules/
+__pycache__/
+*.log
+.DS_Store
+/house.json
+/house.png
+/.house.json.live
+tests/view/*.png

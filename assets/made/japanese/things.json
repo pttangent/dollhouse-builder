@@ -1,0 +1,17 @@
+[
+  {"make":"tatami","id":"mk-tatami","zh":"镶边榻榻米","en":"Tatami mat · 90 × 180 cm","category":"rug","rooms":"living bedroom study","mount":"rug"},
+  {"make":"zabuton","id":"mk-zabuton","zh":"靛蓝坐垫","en":"Indigo zabuton floor cushion","category":"seating","rooms":"living bedroom study dining","mount":"floor","seats":1},
+  {"make":"zaisu","id":"mk-zaisu","zh":"日式无腿靠椅","en":"Bentwood zaisu floor chair","category":"seating","rooms":"living study bedroom dining","mount":"floor","seats":1,"front":0.24},
+  {"make":"chabudai","id":"mk-chabudai","zh":"日式矮圆桌","en":"Round chabudai low table","category":"table","rooms":"living dining bedroom","mount":"floor","tops":1},
+  {"make":"kotatsu","id":"mk-kotatsu","zh":"被炉暖桌","en":"Quilted kotatsu table","category":"table","rooms":"living dining bedroom","mount":"floor","tops":1},
+  {"make":"futon","id":"mk-futon","zh":"日式地铺","en":"Japanese futon with quilt","category":"bed","rooms":"bedroom living","mount":"floor"},
+  {"make":"shoji","id":"mk-shoji","zh":"三折障子屏风","en":"Folding shoji screen","category":"decor","rooms":"living bedroom study hall","mount":"floor"},
+  {"make":"andon","id":"mk-andon","zh":"和纸方灯","en":"Andon paper floor lamp","category":"lighting","rooms":"living bedroom hall study","mount":"floor","lamp":{"k":[0.5,0.51,0.5],"lm":330,"color":"#ffdb9f"}},
+  {"make":"noren","id":"mk-noren","zh":"山月门帘","en":"Mountain moon noren curtain","category":"rug","rooms":"kitchen dining hall living bedroom","mount":"wall","y":1.13},
+  {"make":"step_tansu","id":"mk-step-tansu","zh":"日式阶梯柜","en":"Japanese step chest","category":"storage","rooms":"living bedroom study hall","mount":"floor","front":0.55,"tops":1},
+  {"make":"hinoki_bath","id":"mk-hinoki-bath","zh":"桧木深浴缸","en":"Japanese cypress soaking bath","category":"bath","rooms":"bathroom","mount":"floor","front":0.6},
+  {"make":"bath_stool","id":"mk-bath-stool","zh":"桧木洗澡凳","en":"Japanese cypress bath stool","category":"seating","rooms":"bathroom","mount":"floor","seats":1,"front":0.25},
+  {"make":"wash_bucket","id":"mk-wash-bucket","zh":"木浴桶与手巾","en":"Wooden wash bucket with towel","category":"bath","rooms":"bathroom","mount":"floor"},
+  {"make":"plum_scroll","id":"mk-plum-scroll","zh":"红梅挂轴","en":"Plum blossom hanging scroll","category":"decor","rooms":"living hall study bedroom dining","mount":"wall","y":0.69},
+  {"make":"ikebana","id":"mk-ikebana","zh":"浅盘插花","en":"Ikebana in a shallow bowl","category":"plant","rooms":"living hall study bedroom dining","mount":"surface"}
+]

@@ -1,0 +1,513 @@
+id | name | function | W,H,D (m) | mount
+ph-sofa-02|Two-seat fabric sofa|sit/sofa|1.807,0.709,0.818|floor
+ph-sofa-03|Three-seat leather sofa|sit/sofa|2.731,1.118,0.925|floor
+ph-sofa-01|Carved Victorian sofa|sit/sofa|1.571,0.797,0.658|floor
+ph-painted-wooden-sofa|Painted wooden sofa|sit/sofa|2.452,1.281,0.787|floor
+ph-vintage-day-bed|Vintage day bed|sleep/daybed|1.973,1.127,0.855|floor
+ph-armchair-01|Vintage armchair|sit/armchair|0.848,1.065,0.766|floor
+ph-modern-arm-chair-01|Modern armchair|sit/armchair|0.82,1.023,0.987|floor
+ph-mid-century-lounge-chair|Mid-century lounge chair|sit/armchair|1.009,1.169,1.19|floor
+ph-greenchair-01|Green velvet chair|sit/armchair|0.673,1.059,0.664|floor
+ph-rockingchair-01|Rocking chair|sit/rocker|0.708,0.995,0.833|floor
+ph-ottoman-01|Ottoman|sit/ottoman|0.885,0.624,0.621|floor
+ph-dining-chair-02|Dining chair|sit/chair|0.434,0.973,0.576|floor
+ph-painted-wooden-chair-01|Painted wooden chair|sit/chair|0.432,0.956,0.54|floor
+ph-painted-wooden-chair-02|Painted wooden armchair|sit/chair|0.639,1.264,0.662|floor
+ph-schoolchair-01|Old school chair|sit/chair|0.566,1.006,0.675|floor
+ph-plastic-monobloc-chair-01|Plastic garden chair|sit/chair|0.642,0.88,0.628|floor
+ph-bar-chair-round-01|Round bar stool|sit/barstool|0.483,0.751,0.486|floor
+ph-metal-stool-01|Tall metal stool|sit/barstool|0.352,0.883,0.355|floor
+ph-metal-stool-02|Metal stool|sit/stool|0.448,0.458,0.473|floor
+ph-wooden-stool-01|Wooden stool|sit/stool|0.425,0.437,0.442|floor
+ph-folding-wooden-stool|Folding stool|sit/stool|0.528,0.442,0.547|floor
+ph-painted-wooden-bench|Painted bench|sit/bench|1.165,0.889,0.497|floor
+ph-dining-table|Long dining table|eat/table|2.256,0.877,1.39|floor
+ph-round-wooden-table-01|Large round table|eat/table|1.399,1.005,1.399|floor
+ph-round-wooden-table-02|Small round table|eat/table|0.796,0.746,0.796|floor
+ph-wooden-table-02|Wooden table|eat/table|1.134,0.8,0.706|floor
+ph-woodentable-03|Wooden side table|store/sideboard|1.327,0.83,0.575|floor
+ph-woodentable-01|Low wooden table|sit/coffee-table|1.8,0.549,0.657|floor
+ph-woodentable-02|Small wooden stand|sit/side-table|0.301,0.418,0.301|floor
+ph-modern-coffee-table-01|Modern coffee table|sit/coffee-table|1.202,0.39,0.6|floor
+ph-modern-coffee-table-02|Modern round coffee table|sit/coffee-table|1.199,0.369,1.2|floor
+ph-coffee-table-round-01|Round coffee table|sit/coffee-table|1.301,0.491,1.301|floor
+ph-coffeetable-01|Classic coffee table|sit/coffee-table|1.54,0.523,0.973|floor
+ph-industrial-coffee-table|Industrial coffee table|sit/coffee-table|0.778,0.638,0.758|floor
+ph-small-wooden-table-01|Small wooden table|sit/coffee-table|0.916,0.533,0.44|floor
+ph-side-table-01|Side table|sit/side-table|0.55,0.551,0.45|floor
+ph-side-table-tall-01|Tall side table|sit/side-table|0.384,0.761,0.384|floor
+ph-chinese-tea-table|Chinese tea table|sit/coffee-table|0.841,0.499,0.836|floor
+ph-metal-office-desk|Metal office desk|work/desk|2.0,0.788,0.947|floor
+ph-schooldesk-01|Old school desk|work/desk|0.712,0.883,0.546|floor
+ph-classicconsole-01|Classic console table|store/console|1.543,0.949,0.589|floor
+ph-chinese-console-table|Chinese console table|store/console|1.72,0.661,0.339|floor
+ph-gothicbed-01|Carved four-poster bed|sleep/bed|1.494,1.534,2.04|floor
+ph-classicnightstand-01|Classic nightstand|store/nightstand|0.568,0.7,0.424|floor
+ph-painted-wooden-nightstand|Painted nightstand|store/nightstand|0.505,0.616,0.509|floor
+ph-painted-wooden-cabinet|Painted cabinet|store/cabinet|1.195,1.182,0.617|floor
+ph-painted-wooden-shelves|Painted shelves|store/bookcase|0.511,1.125,0.367|floor
+ph-modern-wooden-cabinet|Modern sideboard|store/sideboard|2.44,0.68,0.52|floor
+ph-drawer-cabinet|Tall drawer cabinet|store/dresser|1.141,1.881,0.488|floor
+ph-shelf-01|Tall open shelf|store/bookcase|1.003,2.08,0.257|floor
+ph-steel-frame-shelves-01|Steel frame shelves|store/bookcase|1.097,2.141,0.502|floor
+ph-wooden-bookshelf-worn|Worn bookshelf|store/bookcase|1.374,2.063,0.581|floor
+ph-wooden-display-shelves-01|Display shelves|store/bookcase|1.078,1.556,0.372|floor
+ph-vintage-cabinet-01|Vintage cabinet|store/hutch|2.022,2.235,0.67|floor
+ph-gothiccommode-01|Carved commode|store/dresser|1.201,1.212,0.581|floor
+ph-wicker-basket-01|Wicker basket|store/basket|0.383,0.117,0.295|surface
+ph-cardboard-box-01|Cardboard box|store/box|0.387,0.342,0.516|floor
+ph-wooden-crate-01|Wooden crate|store/chest|0.825,0.35,0.409|floor
+ph-desk-lamp-arm-01|Arm desk lamp|light/desk|0.202,0.893,0.614|surface
+ph-modern-ceiling-lamp-01|Modern pendant|light/pendant|0.432,0.952,0.432|ceiling
+ph-hanging-industrial-lamp|Industrial pendant|light/pendant|0.55,1.355,0.55|ceiling
+ph-chandelier-01|Candle chandelier|light/chandelier|0.746,0.798,0.816|ceiling
+ph-chandelier-03|Crystal chandelier|light/chandelier|0.78,1.041,0.785|ceiling
+ph-lantern-chandelier-01|Lantern chandelier|light/chandelier|0.579,0.878,0.575|ceiling
+ph-industrial-wall-lamp|Industrial wall lamp|light/sconce|0.273,0.43,0.14|wall
+ph-industrial-wall-sconce|Caged wall sconce|light/sconce|0.15,0.342,0.252|wall
+ph-vintage-oil-lamp|Oil lamp|light/table|0.22,0.802,0.22|surface
+ph-television-01|Old wooden television|av/tv|0.6,0.457,0.471|surface
+ph-television-02|Small CRT television|av/tv|0.4,0.411,0.35|surface
+ph-boombox|Boombox|av/radio|0.724,0.47,0.186|surface
+ph-cassette-player|Cassette player|av/player|0.129,0.237,0.049|surface
+ph-portable-cassette-player|Portable cassette player|av/player|0.172,0.13,0.04|surface
+ph-filmstrip-projector-8mm|8 mm film projector|av/projector|0.254,0.345,0.603|surface
+ph-camera-01|Old camera|av/camera|0.214,0.078,0.263|surface
+ph-vintage-video-camera|Vintage cine camera|av/camera|0.071,0.145,0.133|surface
+ph-classic-laptop|Classic laptop|work/laptop|0.352,0.293,0.262|surface
+ph-gaming-console|Game console|av/console|0.325,0.1,0.319|surface
+ph-alarm-clock-01|Alarm clock|tabletop/clock|0.132,0.174,0.067|surface
+ph-vintage-telephone-wall-clock|Wall telephone|wall/clock|0.343,0.501,0.193|wall
+ph-electric-stove|Electric stove|cook/range|0.503,0.859,0.648|floor
+ph-vintage-microwave|Vintage microwave|machines/microwave|0.558,0.273,0.388|surface
+ph-vintage-electric-kettle|Electric kettle|cook/kettle|0.321,0.305,0.249|surface
+ph-ceiling-fan|Ceiling fan|machines/fan|1.463,0.516,1.463|ceiling
+ph-barrel-stove|Barrel stove|machines/heater|0.593,0.856,0.593|floor
+ph-tea-set-01|Tea set|tabletop/tea|0.918,0.165,0.484|surface
+ph-brass-pan-01|Copper pan|cook/pan|0.191,0.053,0.45|surface
+ph-brass-pot-01|Brass pot|cook/pots|0.302,0.291,0.302|surface
+ph-pot-enamel-01|Enamel pot|cook/pots|0.263,0.178,0.18|surface
+ph-wooden-cutting-board|Cutting board|cook/board|0.45,0.041,0.247|surface
+ph-wooden-bowl-01|Wooden bowl|tabletop/bowl|0.313,0.094,0.309|surface
+ph-jug-01|Jug|tabletop/jug|0.275,0.211,0.168|surface
+ph-wine-bottles-01|Wine bottles|tabletop/wine|0.676,0.331,0.081|surface
+ph-plastic-thermos|Thermos jug|tabletop/bottle|0.141,0.32,0.109|surface
+ph-carrot-cake|Carrot cake|tabletop/food|0.225,0.098,0.225|surface
+ph-croissant|Croissant|tabletop/food|0.2,0.062,0.076|surface
+ph-food-apple-01|Apple|tabletop/fruit|0.098,0.085,0.096|surface
+ph-throw-pillows-01|Throw pillows|soft/pillows|0.94,0.45,0.452|surface
+ph-ceramic-vase-01|Ceramic vase|tabletop/vase|0.204,0.4,0.204|surface
+ph-ceramic-vase-03|Slim vase|tabletop/vase|0.112,0.414,0.112|surface
+ph-antique-ceramic-vase-01|Antique vase|tabletop/vase|0.255,0.44,0.255|surface
+ph-marble-bust-01|Marble bust|tabletop/sculpture|0.272,0.515,0.3|surface
+ph-ornate-mirror-01|Ornate mirror|wall/mirror|0.486,0.744,0.026|wall
+ph-fancy-picture-frame-02|Gilded picture|wall/art|0.661,0.771,0.089|wall
+ph-hanging-picture-frame-01|Tall framed picture|wall/frame|0.594,0.841,0.016|wall
+ph-hanging-picture-frame-02|Wide framed picture|wall/frame|0.752,0.5,0.033|wall
+ph-hanging-picture-frame-03|Small framed picture|wall/art|0.385,0.502,0.032|wall
+ph-standing-picture-frame-01|Photo frame|tabletop/frame|0.201,0.25,0.1|surface
+ph-mantel-clock-01|Mantel clock|tabletop/clock|0.342,0.16,0.126|surface
+ph-wall-clock|Wall clock|wall/clock|0.32,0.32,0.047|wall
+ph-vintage-grandfather-clock-01|Grandfather clock|store/clock|0.626,2.191,0.427|floor
+ph-chess-set|Chess set|tabletop/game|0.553,0.112,0.553|surface
+ph-dartboard|Dartboard|wall/dartboard|0.451,0.451,0.04|wall
+ph-concrete-cat-statue|Stone cat|tabletop/sculpture|0.153,0.283,0.25|surface
+ph-ukulele-01|Ukulele|av/instrument|0.178,0.527,0.051|wall
+ph-book-encyclopedia-set-01|Encyclopedia set|tabletop/books|0.551,0.237,0.163|surface
+ph-vintage-suitcase|Vintage suitcases|store/luggage|1.608,0.568,0.239|floor
+ph-potted-plant-01|Large potted plant|plants/potted|0.587,1.35,0.634|floor
+ph-potted-plant-02|Broad-leaf potted plant|plants/potted|0.701,0.841,0.657|floor
+ph-potted-plant-04|Small potted plant|plants/potted|0.168,0.267,0.185|surface
+ph-planter-box-01|Planter box|outdoors/planter|0.913,0.425,0.414|floor
+ph-planter-box-03|Tall planter box|outdoors/planter|0.914,0.855,0.656|floor
+ph-outdoor-table-chair-set-01|Outdoor table and chairs|outdoors/dining|0.742,0.859,1.717|floor
+ph-wooden-picnic-table|Picnic table|outdoors/dining|2.241,0.746,3.022|floor
+ph-garden-gnome|Garden gnome|outdoors/statue|0.258,0.599,0.21|floor
+ph-watering-can-metal-01|Metal watering can|outdoors/watering-can|0.191,0.197,0.452|surface
+ph-stone-fire-pit|Stone fire pit|outdoors/fire-pit|1.448,0.388,1.433|floor
+dc-stove|Cast-iron stove|machines/heater|0.495,0.92,0.534|floor
+dc-kettle|Enamel kettle|cook/kettle|0.222,0.3,0.247|surface
+dc-flask|Flask|tabletop/bottle|0.066,0.248,0.066|surface
+dc-enamel-mug|Enamel mug|tabletop/cup|0.074,0.07,0.079|surface
+dc-bento|Bento box|tabletop/food|0.153,0.064,0.133|surface
+dc-station-clock|Station clock|wall/clock|0.313,0.315,0.033|wall
+dc-enamel-lamp|Opal glass pendant|light/pendant|0.369,0.795,0.369|ceiling
+dc-watering-can|Zinc watering can|outdoors/watering-can|0.412,0.313,0.182|surface
+dc-milk-stool|Milking stool|sit/stool|0.315,0.413,0.316|floor
+dc-cane-chair|Garden chair|sit/chair|0.488,0.92,0.447|floor
+dc-side-table|Round-edged side table|sit/side-table|0.599,0.698,0.599|floor
+dc-teacup|Porcelain cup|tabletop/cup|0.152,0.073,0.152|surface
+dc-open-book|Open book|tabletop/book|0.265,0.021,0.199|surface
+dc-biscuits|Plate of biscuits|tabletop/food|0.129,0.013,0.129|surface
+dc-rattan-chair|Rattan armchair|sit/armchair|0.657,0.805,0.596|floor
+dc-rubber-duck|Rubber duck|children/bath-toy|0.1,0.114,0.136|surface
+dc-floor-fan|Floor fan|machines/fan|0.463,1.298,0.688|floor
+dc-big-tv|Large console television|av/tv|0.793,0.746,1.023|floor
+dc-red-tv|Red portable television|av/tv|0.453,0.651,0.397|surface
+dc-wood-tv|Small wood-cased television|av/tv|0.506,0.378,0.442|surface
+dc-boombox|Twin-deck boombox|av/radio|0.623,0.391,0.232|surface
+dc-home-pc|486 home computer|work/computer|0.51,0.531,0.43|surface
+dc-pc-keyboard|Keyboard|work/keyboard|0.453,0.048,0.197|surface
+dc-pc-speaker|Desk speaker|av/speaker|0.178,0.18,0.106|surface
+dc-video-recorder|Video recorder|av/player|0.439,0.117,0.379|surface
+dc-game-console|Cartridge console|av/console|0.291,0.146,0.27|surface
+dc-game-pad|Game pad|av/controller|0.141,0.026,0.068|surface
+dc-handheld-game|Handheld game|av/handheld|0.151,0.032,0.093|surface
+dc-star-quilt-bed|Wooden bed with a terracotta quilt|sleep/bed|1.549,1.208,2.298|floor
+dc-jointed-bear|Jointed bear|children/plush|0.398,0.463,0.376|surface
+dc-toy-biplane|Hanging biplane|children/mobile|0.924,1.023,1.115|ceiling
+dc-toy-train|Wooden train|children/train|0.16,0.127,0.462|surface
+dc-tin-robot|Tin robot|children/figure|0.114,0.265,0.205|surface
+dc-globe|Globe|tabletop/globe|0.242,0.303,0.242|surface
+dc-shelf-rocket|Wooden rocket|children/model|0.118,0.3,0.116|surface
+dc-puzzle-cube|Puzzle cube|children/puzzle|0.089,0.089,0.089|surface
+dc-radio-clock|Radio alarm clock|tabletop/clock|0.256,0.124,0.148|surface
+dc-book-row|Row of old books|tabletop/books|1.456,0.337,0.285|surface
+dc-oak-desk|Oak desk|work/desk|1.952,0.743,1.083|floor
+dc-school-chair-steel|Tubular steel chair|sit/chair|0.492,0.846,0.447|floor
+dc-bookcase|Wall bookcase|store/bookcase|3.611,2.77,0.946|floor
+dc-tv-cabinet|Television cabinet|store/tv-stand|1.606,0.616,0.69|floor
+dc-pleated-lamp|Pleated-shade lamp|light/table|0.523,0.854,0.525|surface
+dc-ceiling-bowl|Ceiling bowl light|light/flush|0.394,0.255,0.394|ceiling
+dc-work-lamp-nickel|Balanced-arm lamp|light/desk|0.372,0.351,0.15|surface
+dc-banker-lamp|Banker lamp|light/desk|0.458,0.386,0.315|surface
+dc-mushroom-lamp|Mushroom lamp|light/table|0.301,0.328,0.301|surface
+dc-tulip-sconce|Tulip sconce|light/sconce|0.204,0.262,0.318|wall
+dc-carriage-sconce|Carriage lamp|light/sconce|0.152,0.289,0.243|wall
+dc-oval-sconce|Green-shaded sconce|light/sconce|0.172,0.265,0.348|wall
+dc-backpack|Canvas backpack|children/backpack|0.334,0.466,0.239|surface
+dc-canvas-shoes|Canvas shoes|children/shoes|0.212,0.09,0.222|floor
+dc-tape-recorder|Cassette recorder|av/recorder|0.305,0.089,0.271|surface
+dc-saturn-v|Saturn V model|children/model|0.185,1.544,0.185|surface
+dc-space-shuttle|Space shuttle model|children/model|0.189,0.625,0.213|surface
+dc-planet-mobile|Planet mobile|children/mobile|2.735,1.151,1.414|ceiling
+dc-telescope|Refractor telescope|work/telescope|0.716,1.548,0.713|floor
+dc-school-chair|School chair|sit/chair|0.387,0.825,0.416|floor
+dc-desk-vase|White flowers in a vase|tabletop/vase|0.223,0.33,0.128|surface
+dc-reading-table|Reading table|work/desk|0.98,0.747,0.619|floor
+dc-umbrella|Umbrella stand|store/umbrella|0.216,0.9,0.202|floor
+dc-class-cupboard|Low cupboard|store/cabinet|0.8,0.811,0.375|floor
+dc-plush-bunny|Pink plush rabbit|children/plush|0.327,0.36,0.223|surface
+dc-mary-janes|Indoor shoes|children/shoes|0.219,0.085,0.092|floor
+dc-ball-basket|Wire basket of balls|children/ball|0.376,0.513,0.376|floor
+dc-console-tv|Wooden console television|av/tv|0.91,0.57,0.481|surface
+dc-small-tv|Small television|av/tv|0.446,0.419,0.411|surface
+dc-studio-monitor|Studio monitor|av/tv|0.68,0.629,0.748|surface
+dc-armchair|Wooden armchair|sit/armchair|0.674,1.126,0.675|floor
+dc-camcorder|Camcorder|av/camera|0.124,0.174,0.335|surface
+dc-pendant-lamp|Enamel pendant|light/pendant|0.392,0.984,0.388|ceiling
+dh-window-seat|Window seat with drawers|sit/bench|2.038,0.966,0.821|floor
+dh-stool|Upholstered stool|sit/stool|0.363,0.488,0.363|floor
+dh-bench|Padded bench|sit/bench|0.58,0.355,0.42|floor
+dh-coffee-table|Rounded coffee table|sit/coffee-table|1.04,0.396,0.58|floor
+dh-console|Two-tier console|store/console|1.618,0.66,0.296|floor
+dh-dining-table|Four-seat dining table|eat/table|1.25,0.721,0.8|floor
+dh-long-desk|Long desk with drawers|work/desk|2.7,0.74,0.85|floor
+dh-gaming-desk|Long gaming desk|work/desk|2.5,0.72,0.6|floor
+dh-gaming-pc|Gaming monitor|work/computer|0.485,0.449,0.496|surface
+dh-arcade|Arcade cabinet|av/arcade|0.542,1.657,0.638|floor
+dh-fridge|Retro refrigerator|machines/fridge|0.545,1.788,0.714|floor
+dh-cooker|Retro cooker|cook/range|0.52,0.837,0.668|floor
+dh-cooker-hood|Cooker hood|cook/hood|0.536,0.987,0.426|wall
+dh-bathtub|Bathtub|wash/bath|0.62,0.526,1.26|floor
+dh-round-mirror|Round mirror|wall/mirror|0.476,0.476,0.02|wall
+dh-wardrobe|Walnut wardrobe|store/wardrobe|1.05,1.8,0.55|floor
+dh-dresser|Walnut dresser|store/dresser|1.2,0.772,0.485|floor
+dh-nightstand|Walnut nightstand|store/nightstand|0.4,0.43,0.391|floor
+dh-dog-bed|Dog bed|animals/bed|0.83,0.185,0.83|floor
+dh-dog-bowls|Dog bowls on a stand|animals/bowls|0.66,0.274,0.4|floor
+dh-garden-bench|Garden bench with cushions|outdoors/bench|1.3,0.822,0.485|floor
+dh-ficus|Ficus|plants/potted|0.761,1.982,0.714|floor
+dh-monstera|Monstera|plants/potted|1.077,0.899,0.788|floor
+dh-snake-plant|Snake plant|plants/potted|0.457,0.82,0.542|floor
+dh-olive-tree|Olive tree|plants/potted|0.791,1.71,0.758|floor
+dh-rug-kilim|Striped kilim|soft/rug|1.45,0.003,0.92|rug
+mk-fireplace|Classic marble electric fireplace|machines/fireplace|1.491,1.122,0.492|floor
+mk-upright-piano|Classic upright piano|av/instrument|1.505,1.257,0.607|floor
+mk-piano-bench|Adjustable piano bench|sit/stool|0.648,0.517,0.348|floor
+mk-bay-bench|Angled bay window bench|sit/bench|2.344,0.846,0.634|floor
+mk-rolltop-desk|Classic roll-top writing desk|work/desk|1.374,1.106,0.737|floor
+mk-panel-bed|Classic panel bed · 160 cm|sleep/bed|1.802,1.25,2.212|floor
+mk-medallion-rug|Classic medallion wool rug · 1.8 × 2.7 m|soft/rug|1.808,0.015,2.812|rug
+mk-velvet-drapes|Classic velvet curtains with tiebacks|soft/curtains|2.442,2.403,0.319|wall
+mk-clawfoot-bath|Classic clawfoot bathtub|wash/bath|1.775,0.92,0.812|floor
+mk-glass-reading-lamp|Stained glass floor lamp|light/floor|0.519,1.603,0.519|floor
+mk-tv-55|55-inch TV on feet|av/tv|1.23,0.772,0.287|surface
+mk-wall-tv-65|65-inch wall TV|av/tv|1.447,0.83,0.068|wall
+mk-soundbar|Soundbar|av/soundbar|0.946,0.067,0.112|surface
+mk-floor-speaker|Floor speaker|av/speaker|0.249,0.983,0.355|floor
+mk-bookshelf-speaker|Bookshelf speaker|av/speaker|0.183,0.311,0.279|surface
+mk-smart-speaker|Smart speaker|av/smart-speaker|0.116,0.118,0.116|surface
+mk-turntable|Turntable|av/turntable|0.442,0.136,0.354|surface
+mk-hifi-amplifier|Stereo amplifier|av/amplifier|0.435,0.146,0.353|surface
+mk-projector|Home projector|av/projector|0.33,0.128,0.242|surface
+mk-projection-screen|Pull-down projection screen|av/screen|2.378,1.426,0.105|wall
+mk-game-console|Game console and controller|av/console|0.233,0.319,0.353|surface
+mk-handheld-console|Handheld console|av/handheld|0.253,0.034,0.109|surface
+mk-slim-laptop|Open slim laptop|work/laptop|0.317,0.216,0.261|surface
+mk-monitor-27|27-inch monitor|work/monitor|0.612,0.473,0.192|surface
+mk-ultrawide-monitor|Ultrawide monitor|work/monitor|0.817,0.485,0.241|surface
+mk-all-in-one|All-in-one computer|work/computer|0.548,0.455,0.192|surface
+mk-desktop-tower|Desktop tower|work/tower|0.222,0.457,0.441|floor
+mk-mechanical-keyboard|Mechanical keyboard|work/keyboard|0.313,0.037,0.111|surface
+mk-mouse-mat|Wireless mouse and mat|work/mouse|0.265,0.046,0.215|surface
+mk-tablet-stand|Tablet on a stand|work/tablet|0.251,0.183,0.118|surface
+mk-phone-charger|Phone on a charger|machines/charger|0.182,0.164,0.147|surface
+mk-wifi-router|Wi-Fi router|work/router|0.228,0.179,0.178|surface
+mk-inkjet-printer|Inkjet printer|work/printer|0.438,0.312,0.518|surface
+mk-webcam-ring|Webcam with ring light|work/webcam|0.27,0.49,0.164|surface
+mk-washing-machine|Front-loading washing machine|machines/washer|0.6,0.85,0.618|floor
+mk-tumble-dryer|Tumble dryer|machines/dryer|0.6,0.85,0.618|floor
+mk-dishwasher|Dishwasher|machines/dishwasher|0.598,0.85,0.612|floor
+mk-tall-fridge|Tall two-door refrigerator|machines/fridge|0.6,1.852,0.733|floor
+mk-french-door-fridge|French-door refrigerator|machines/fridge|0.908,1.793,0.793|floor
+mk-mini-fridge|Mini fridge|machines/mini-fridge|0.477,0.842,0.559|floor
+mk-wall-oven|Built-in oven in tall cabinet|cook/oven|0.6,2.152,0.661|floor
+mk-induction-hob|Four-zone induction hob|cook/hob|0.59,0.017,0.52|surface
+mk-microwave|Countertop microwave|machines/microwave|0.488,0.286,0.421|surface
+mk-toaster|Two-slot toaster|machines/toaster|0.332,0.184,0.182|surface
+mk-coffee-machine|Espresso machine|machines/coffee|0.257,0.347,0.467|surface
+mk-kettle|Electric kettle|cook/kettle|0.282,0.213,0.176|surface
+mk-rice-cooker|Rice cooker|machines/rice-cooker|0.304,0.292,0.315|surface
+mk-blender|Countertop blender|machines/blender|0.257,0.396,0.194|surface
+mk-air-fryer|Air fryer|machines/air-fryer|0.303,0.32,0.396|surface
+mk-stand-mixer|Stand mixer|machines/mixer|0.287,0.354,0.376|surface
+mk-split-ac|Split air conditioner|machines/ac|0.816,0.299,0.225|wall
+mk-panel-radiator|Panel radiator|machines/radiator|1.129,0.6,0.14|wall
+mk-oil-heater|Oil-filled heater|machines/heater|0.438,0.612,0.268|floor
+mk-air-purifier|Air purifier|machines/purifier|0.271,0.489,0.276|floor
+mk-dehumidifier|Dehumidifier|machines/dehumidifier|0.334,0.522,0.238|floor
+mk-robot-vacuum|Robot vacuum and dock|machines/robot|0.35,0.141,0.433|floor
+mk-cordless-vacuum|Cordless vacuum on wall dock|machines/vacuum|0.271,1.156,0.226|wall
+mk-ironing-board|Ironing board and iron|wash/ironing-board|1.291,1.172,0.416|floor
+mk-water-heater|Wall-mounted water heater|machines/water-heater|0.404,0.715,0.471|wall
+mk-hair-dryer|Hair dryer in wall holder|machines/hair-dryer|0.267,0.289,0.185|wall
+mk-pedestal-fan|Pedestal fan|machines/fan|0.388,1.149,0.335|floor
+mk-ceiling-fan|Ceiling fan with light|machines/fan|1.132,0.336,1.18|ceiling
+mk-range-hood|Wall-mounted range hood|cook/hood|0.898,0.706,0.499|wall
+mk-kitchen-scale|Digital kitchen scale|cook/scale|0.184,0.032,0.222|surface
+mk-toothbrush|Electric toothbrush and base|machines/toothbrush|0.139,0.235,0.116|surface
+mk-humidifier|Cool-mist humidifier|machines/humidifier|0.186,0.253,0.199|surface
+mk-headphones|Headphones on a stand|av/headphones|0.212,0.286,0.115|surface
+mk-bedside-clock|Bedside digital clock|tabletop/clock|0.177,0.106,0.094|surface
+fs-longan|Longan tree|plants/tree|4.003,4.582,4.241|floor
+fs-camphor|Camphor tree|plants/tree|5.931,5.292,4.573|floor
+fs-chinaberry|Chinaberry tree|plants/tree|4.051,4.311,3.621|floor
+fs-cedar|Cedar|plants/conifer|3.086,5.777,2.918|floor
+fs-coconut|Coconut palm|plants/palm|4.927,4.797,3.303|floor
+fs-areca-palm|Areca palm clump|plants/palm|2.443,2.156,2.674|floor
+fs-bamboo|Bamboo clump|plants/bamboo|1.797,3.855,1.586|floor
+fs-bamboo-screen|Bamboo screen|plants/bamboo|2.308,2.559,0.765|floor
+fs-boxwood|Boxwood ball|plants/shrub|1.181,0.615,0.941|floor
+fs-round-bush|Round garden bush|plants/shrub|1.36,0.768,1.198|floor
+fs-azalea|Pink azalea|plants/flowering|1.36,0.768,1.234|floor
+fs-hydrangea|Hydrangea|plants/flowering|1.462,0.832,1.225|floor
+fs-hedge-low|Low clipped hedge|plants/hedge|1.224,0.765,0.508|floor
+fs-hedge-tall|Tall clipped hedge|plants/hedge|1.277,1.858,0.584|floor
+fs-grass-tuft|Grass tuft|plants/grass|0.673,0.379,0.67|floor
+fs-silver-grass|Silver grass|plants/grass|1.713,1.612,1.702|floor
+fs-garden-fern|Garden fern|plants/fern|0.835,0.645,1.055|floor
+fs-hosta|Hosta|plants/foliage|0.854,0.588,0.776|floor
+fs-taro|Giant taro|plants/foliage|1.282,0.885,1.235|floor
+fs-morning-glory|Morning glory ground cover|plants/groundcover|1.255,0.135,1.229|floor
+fs-daisies|Daisies in grass|plants/flowers|0.448,0.349,0.445|floor
+fs-rice|Ripe rice|plants/grass|0.883,0.59,0.765|floor
+fs-fallen-leaves|Fallen leaves|plants/leaves|1.264,0.015,1.321|rug
+fs-low-shrub|Low leafy shrub|plants/shrub|0.913,0.608,0.934|floor
+mk-double-bed|Upholstered double bed 160|sleep/bed|1.82,1.105,2.2|floor
+mk-platform-bed|Oak platform bed 180|sleep/bed|2.022,0.862,2.175|floor
+mk-single-bed|Single bed 90|sleep/single|1.124,0.855,2.149|floor
+mk-bunk-bed|Bunk bed with ladder|sleep/bunk|1.179,1.75,2.092|floor
+mk-junior-bed|Low children's bed|children/bed|0.795,0.472,1.698|floor
+mk-baby-cot|Baby cot|children/crib|0.717,0.9,1.308|floor
+mk-drawer-daybed|Three-drawer daybed|sleep/daybed|2.07,0.871,0.898|floor
+mk-three-sofa|Three-seat linen sofa|sit/sofa|2.244,0.897,0.963|floor
+mk-chaise-sofa|Right chaise sectional|sit/sofa|2.715,0.897,1.745|floor
+mk-sofa-bed|Fold-down sofa bed|sit/sofa|1.95,0.942,0.951|floor
+mk-loveseat|Bouclé loveseat|sit/sofa|1.565,0.897,0.898|floor
+mk-wing-chair|High wing chair|sit/armchair|0.862,1.127,0.875|floor
+mk-nursing-rocker|Nursing rocker|sit/rocker|0.822,1.127,1.038|floor
+mk-boucle-pouf|Channelled bouclé pouf|sit/pouf|0.608,0.404,0.614|floor
+mk-task-chair|Ergonomic swivel chair|sit/office|0.673,1.218,0.792|floor
+mk-fork-chair|Fork-back cord chair|sit/chair|0.578,0.795,0.5|floor
+mk-shell-chair|Wood-leg shell chair|sit/chair|0.484,0.865,0.503|floor
+mk-dining-chair|Upholstered dining chair|sit/chair|0.523,0.851,0.559|floor
+mk-counter-stool|Counter stool|sit/barstool|0.437,0.698,0.437|floor
+mk-hall-bench|Hall bench with shoe rack|sit/bench|1.08,0.52,0.396|floor
+mk-oak-table|Six-place oak table|eat/table|1.84,0.75,0.9|floor
+mk-extension-table|Extending round table|eat/table|1.117,0.749,1.114|floor
+mk-writing-desk|White drawer desk|work/desk|1.348,0.752,0.654|floor
+mk-standing-desk|Height-adjustable standing desk|work/standing-desk|1.54,1.09,0.767|floor
+mk-folding-desk|Wall-mounted folding desk|work/desk|0.965,0.376,0.512|wall
+mk-nest-tables|Nest of side tables|sit/coffee-table|0.995,0.485,0.717|floor
+mk-marble-table|Marble coffee table|sit/coffee-table|1.21,0.4,0.662|floor
+mk-entry-console|Walnut hall console|store/console|1.146,0.835,0.373|floor
+mk-dressing-table|Round-mirror dressing table|work/vanity|1.063,1.447,0.494|floor
+mk-play-table|Children's activity table|children/table|0.805,0.501,0.687|floor
+mk-sliding-wardrobe|Sliding wardrobe|store/wardrobe|2.0,2.2,0.646|floor
+mk-clothes-rail|Open wardrobe rail|store/rail|1.126,1.75,0.474|floor
+mk-tall-bookcase|Tall adjustable bookcase|store/bookcase|0.902,2.099,0.316|floor
+mk-cube-shelf|Low cubby shelf|store/bookcase|1.469,0.805,0.382|floor
+mk-floating-shelves|Floating wall shelves|store/shelves|1.256,0.878,0.241|wall
+mk-tv-unit|Low media unit 180|store/tv-stand|1.8,0.464,0.45|floor
+mk-sideboard|Oak sideboard|store/sideboard|1.673,0.763,0.5|floor
+mk-drawer-chest|Five-drawer chest|store/dresser|0.891,1.112,0.501|floor
+mk-nightstand|Modern nightstand|store/nightstand|0.501,0.564,0.441|floor
+mk-shoe-cabinet|Tilt-out shoe cabinet|store/shoes|0.836,1.199,0.274|floor
+mk-coat-hooks|Wall coat rack|store/hooks|0.879,0.184,0.134|wall
+mk-desk-pegboard|Desk pegboard organizer|work/pegboard|0.867,0.514,0.167|wall
+mk-base-60|Base cabinet 60|cook/counter|0.6,0.9,0.6|floor
+mk-drawers-60|Drawer base 60|cook/drawers|0.6,0.9,0.6|floor
+mk-sink-80|Sink base and mixer 80|cook/sink|0.8,1.254,0.6|floor
+mk-corner-base|L-corner base 90|cook/corner|0.9,0.9,0.9|floor
+mk-dishwasher-60|Panel-ready dishwasher 60|machines/dishwasher|0.6,0.9,0.6|floor
+mk-hob-60|Induction hob and oven 60|cook/range|0.6,0.9,0.6|floor
+mk-tall-larder|Tall larder 60|cook/pantry|0.6,2.1,0.6|floor
+mk-wall-60|Wall cabinet 60|cook/wall-cabinet|0.6,0.65,0.373|wall
+mk-wall-80|Wall cabinet 80|cook/wall-cabinet|0.8,0.65,0.373|wall
+mk-cooker-hood|Chimney cooker hood|cook/hood|0.6,0.866,0.495|wall
+mk-kitchen-island|Kitchen island with breakfast bar|cook/island|1.6,0.9,0.9|floor
+mk-corner-shower|Corner shower with rain head|wash/shower|0.9,2.183,0.9|floor
+mk-walk-in|Walk-in screen and tray|wash/shower|1.405,2.183,0.816|floor
+mk-freestanding-bath|Freestanding oval bath|wash/bath|1.694,0.903,0.948|floor
+mk-basin-vanity|Basin vanity with mixer|wash/basin|0.96,1.045,0.535|floor
+mk-wall-basin|Small wall basin|wash/basin|0.489,0.522,0.378|wall
+mk-mirror-cabinet|Illuminated mirror cabinet|wash/mirror-cabinet|0.906,0.825,0.244|wall
+mk-modern-toilet|Close-coupled toilet|wash/toilet|0.376,0.777,0.692|floor
+mk-towel-ladder|Leaning towel ladder|wash/towel-rack|0.56,1.759,0.381|floor
+mk-linen-hamper|Lidded laundry hamper|wash/hamper|0.552,0.625,0.462|floor
+mk-washer-shelf|Over-washer shelving|store/washer-shelf|0.73,1.968,0.346|floor
+mk-linen-curtains|Pair of linen curtains 160 × 240|soft/curtains|1.6,2.47,0.168|wall
+mk-roller-blind|Roller blind|soft/blind|1.244,1.488,0.122|wall
+mk-sheer-curtain|Sheer voile curtain|soft/curtains|1.819,2.44,0.168|wall
+mk-blanket-bench|Upholstered blanket chest|sit/bench|1.195,0.457,0.505|floor
+mk-book-sling|Children’s sling book rack|children/bookshelf|0.741,0.732,0.384|floor
+mk-prep-cart|Rolling prep cart|cook/cart|0.859,0.9,0.489|floor
+mk-pullout-30|Pull-out pantry base 30|cook/pullout|0.3,0.9,0.6|floor
+mk-linen-tower|Linen tower|store/linen|0.426,1.895,0.402|floor
+mk-cheval-mirror|Pivoting floor mirror|store/mirror|0.692,1.802,0.488|floor
+mk-tatami|Tatami mat · 90 × 180 cm|soft/rug|0.9,0.026,1.8|rug
+mk-zabuton|Indigo zabuton floor cushion|sit/pouf|0.553,0.089,0.593|floor
+mk-zaisu|Bentwood zaisu floor chair|sit/armchair|0.454,0.417,0.551|floor
+mk-chabudai|Round chabudai low table|sit/coffee-table|0.901,0.33,0.901|floor
+mk-kotatsu|Quilted kotatsu table|sit/coffee-table|1.596,0.39,1.305|floor
+mk-futon|Japanese futon with quilt|sleep/single|1.218,0.254,2.09|floor
+mk-shoji|Folding shoji screen|store/screen|1.427,1.734,0.276|floor
+mk-andon|Andon paper floor lamp|light/floor|0.248,0.634,0.248|floor
+mk-noren|Mountain moon noren curtain|soft/curtains|1.046,0.957,0.065|wall
+mk-step-tansu|Japanese step chest|store/chest|1.454,1.312,0.472|floor
+mk-hinoki-bath|Japanese cypress soaking bath|wash/bath|1.38,0.674,0.875|floor
+mk-bath-stool|Japanese cypress bath stool|wash/stool|0.348,0.274,0.218|floor
+mk-wash-bucket|Wooden wash bucket with towel|wash/bucket|0.256,0.172,0.279|floor
+mk-plum-scroll|Plum blossom hanging scroll|wall/art|0.611,1.269,0.05|wall
+mk-ikebana|Ikebana in a shallow bowl|plants/flowers|0.683,0.684,0.491|surface
+mk-tripod-lamp|Tripod linen floor lamp|light/floor|0.544,1.606,0.565|floor
+mk-reading-floor|Slim reading floor lamp|light/floor|0.553,1.441,0.383|floor
+mk-paper-lantern|Paper lantern · 50 cm|light/pendant|0.503,0.93,0.503|ceiling
+mk-opal-pendant|Opal globe pendant|light/pendant|0.3,0.85,0.3|ceiling
+mk-linear-pendant|Linear dining pendant · 1.2 m|light/pendant|1.2,0.85,0.064|ceiling
+mk-cluster-pendant|Five-globe cluster pendant|light/pendant|0.524,1.116,0.541|ceiling
+mk-flush-light|Round flush ceiling light|light/flush|0.448,0.097,0.448|ceiling
+mk-led-panel|Square LED panel|light/panel|0.6,0.046,0.6|ceiling
+mk-spot-track|Four adjustable track spots|light/track|1.25,0.235,0.157|ceiling
+mk-downlight|Recessed downlight|light/spot|0.114,0.032,0.114|ceiling
+mk-ceramic-lamp|Celadon table lamp|light/table|0.366,0.477,0.366|surface
+mk-clamp-lamp|Spring clamp desk lamp|light/desk|0.433,0.511,0.247|surface
+mk-portable-lamp|Portable table lamp|light/table|0.18,0.235,0.18|surface
+mk-wall-reader|Wall reading lamp|light/sconce|0.256,0.179,0.315|wall
+mk-picture-light|Brass picture light|light/picture|0.627,0.148,0.259|wall
+mk-candle-trio|Three beeswax candles|tabletop/candles|0.176,0.181,0.159|surface
+mk-string-lights|Festoon string lights · 3 m|light/string|3.0,0.279,0.069|wall
+mk-outdoor-sconce|Outdoor cage wall lamp|light/outdoor-sconce|0.178,0.293,0.235|wall
+mk-bollard|Garden bollard light|light/bollard|0.17,0.716,0.17|floor
+mk-wool-rug|Plain wool rug · 2 × 3 m|soft/rug|2.0,0.018,3.0|rug
+mk-jute-rug|Round braided jute rug · 1.6 m|soft/rug|1.6,0.012,1.6|rug
+mk-hall-runner|Woven runner · 0.8 × 2.5 m|soft/runner|0.8,0.01,2.5|rug
+mk-berber-rug|Berber diamond rug · 1.6 × 2.3 m|soft/rug|1.6,0.02,2.3|rug
+mk-play-rug|Rainbow play rug|soft/rug|1.5,0.014,1.5|rug
+mk-bath-mat|Terry bath mat|soft/bath-mat|0.8,0.018,0.5|rug
+mk-door-mat|Coir door mat|soft/doormat|0.76,0.019,0.46|rug
+mk-folded-throw|Folded fringed throw|soft/throw|0.612,0.122,0.368|surface
+mk-towel-stack|Stack of folded towels|wash/towels|0.37,0.193,0.265|surface
+mk-cushion-pair|Pair of piped cushions|soft/pillows|0.796,0.456,0.418|surface
+mk-bean-cushion|Ochre bean cushion|sit/pouf|1.023,0.53,0.878|floor
+mk-bathrobe|Waffle bathrobe on hook|wash/robe|0.729,1.185,0.286|wall
+mk-estuary-print|Estuary · oak frame|wall/art|0.88,0.65,0.035|wall
+mk-clay-print|Clay study · walnut frame|wall/art|0.53,0.74,0.035|wall
+mk-tide-print|Tidal lines · black frame|wall/art|0.64,0.64,0.035|wall
+mk-pinboard|Cork pinboard with notes|work/pinboard|0.91,0.59,0.045|wall
+mk-wall-mirror|Brass round wall mirror|wall/mirror|0.72,0.72,0.039|wall
+mk-arch-mirror|Arched standing mirror|store/mirror|0.64,1.722,0.438|floor
+mk-art-books|Stack of art books|tabletop/books|0.316,0.112,0.252|surface
+mk-book-row|Modern books · 40 cm|tabletop/books|0.4,0.273,0.191|surface
+mk-candle-tray|Candle tray with river stones|tabletop/candles|0.342,0.171,0.342|surface
+mk-hourglass|Brass hourglass|tabletop/hourglass|0.148,0.251,0.148|surface
+mk-plant-shelf|Wall shelf with plants|plants/shelf|0.84,0.45,0.305|wall
+mk-modern-clock|Modern walnut wall clock|wall/clock|0.356,0.356,0.063|wall
+mk-blanket-basket|Willow basket of blankets|soft/blankets|0.473,0.451,0.508|floor
+mk-fruit-bowl|Stoneware fruit bowl|tabletop/fruit|0.326,0.17,0.326|surface
+mk-branch-vase|Vase with leafy branches|tabletop/vase|0.585,0.971,0.535|surface
+mk-dried-flowers|Dried flowers in terracotta|tabletop/vase|0.41,0.75,0.473|surface
+mk-waste-bin|Enamel waste bin|work/bin|0.261,0.307,0.261|floor
+mk-pedal-bin|Steel pedal bin|cook/bin|0.302,0.603,0.384|floor
+mk-broom-set|Broom and dustpan set|wash/broom|0.29,1.317,0.257|floor
+mk-dish-rack|Dish rack with plates|cook/dish-rack|0.449,0.26,0.298|surface
+mk-knife-block|Walnut knife block|cook/knives|0.177,0.367,0.167|surface
+mk-kitchen-jars|Glass pantry jars|cook/jars|0.376,0.23,0.22|surface
+mk-cooking-pots|Pair of lidded pots|cook/pots|0.612,0.207,0.379|surface
+mk-wine-glasses|Pair of wine glasses|tabletop/glasses|0.194,0.204,0.126|surface
+mk-coffee-mugs|Stoneware coffee mugs|tabletop/cup|0.247,0.091,0.119|surface
+mk-table-for-two|Table laid for two|eat/setting|0.46,0.208,0.73|surface
+mk-spice-rack|Wall spice rack|cook/spices|0.488,0.147,0.095|wall
+mk-toilet-roll|Toilet roll holder|wash/paper|0.21,0.186,0.164|wall
+mk-soap-set|Soap dispenser and toothbrush cup|wash/soap|0.206,0.192,0.088|surface
+mk-umbrella-stand|Umbrella stand with two canopies|store/umbrella|0.459,0.89,0.237|floor
+mk-coat-tree|Oak coat tree|store/coat-rack|0.403,1.821,0.399|floor
+mk-key-tray|Key tray|tabletop/tray|0.252,0.026,0.252|surface
+mk-bicycle|City bicycle|outdoors/bicycle|1.77,1.043,0.622|floor
+mk-folding-ladder|Folding stepladder|outdoors/ladder|0.498,1.387,0.771|floor
+mk-suitcase|Four-wheel suitcase|store/luggage|0.428,0.975,0.26|floor
+mk-fiddle-fig|Fiddle-leaf fig|plants/potted|0.799,2.056,0.835|floor
+mk-pothos|Hanging pothos|plants/hanging|0.562,1.522,0.553|ceiling
+mk-paradise|Bird of paradise|plants/potted|1.321,2.089,1.266|floor
+mk-cactus-group|Cactus garden|plants/potted|0.328,0.46,0.328|surface
+mk-herbs|Kitchen herb pots|plants/herbs|0.51,0.321,0.196|surface
+mk-lavender|Lavender in a planter|plants/planter|0.757,0.524,0.326|floor
+mk-toy-kitchen|Wooden play kitchen|children/kitchen|0.794,0.96,0.443|floor
+mk-block-castle|Wooden block castle|children/blocks|0.444,0.39,0.352|floor
+mk-toy-chest|Toy chest with bunting|children/chest|0.814,0.453,0.45|floor
+mk-teepee|Cotton play teepee|children/tent|1.389,1.815,1.323|floor
+mk-rocking-horse|Wooden rocking horse|children/rocker|0.958,0.817,0.374|floor
+mk-cat-tree|Sisal cat tree|animals/cat-tree|0.71,1.072,0.502|floor
+mk-litter-box|High-rim litter box|animals/litter-box|0.554,0.295,0.431|floor
+mk-dog-bed|Bolster dog bed|animals/bed|0.962,0.248,0.723|floor
+mk-pet-bowls|Food and water bowls|animals/bowls|0.478,0.081,0.253|floor
+mk-aquarium|Planted aquarium with light|animals/aquarium|0.629,0.394,0.322|surface
+mk-parasol|Striped garden parasol|outdoors/parasol|2.394,2.548,2.488|floor
+mk-sun-lounger|Teak sun lounger|outdoors/lounger|0.755,0.932,1.941|floor
+mk-kettle-bbq|Kettle barbecue|outdoors/grill|0.72,1.032,0.574|floor
+mk-raised-bed|Raised vegetable bed|outdoors/planter|1.235,0.889,0.647|floor
+mk-garden-swing|Garden swing seat|outdoors/swing|2.105,1.958,1.359|floor
+mk-hose-reel|Garden hose reel|outdoors/hose|0.503,0.584,0.564|floor
+mk-picnic-blanket|Gingham picnic blanket|soft/picnic-blanket|1.832,0.008,1.48|rug
+mk-felt-slippers|Felt house slippers|soft/slippers|0.261,0.086,0.301|floor
+mk-tissue-box|Oak-lidded tissue box|tabletop/tissues|0.241,0.2,0.136|surface
+mk-plant-mister|Amber plant mister|outdoors/mister|0.113,0.183,0.112|surface
+mk-night-carafe|Bedside carafe and tumbler|tabletop/carafe|0.211,0.234,0.122|surface
+mk-pencil-cup|Pencil cup with scissors|work/stationery|0.098,0.184,0.093|surface
+mk-pour-over|Pour-over coffee set|cook/coffee|0.178,0.241,0.134|surface
+mk-grab-rail|Non-slip grab rail|wash/grab-rail|0.676,0.076,0.087|wall
+mk-shower-seat|Folding shower seat|wash/stool|0.45,0.196,0.409|wall
+mk-toilet-frame|Raised toilet seat with support frame|wash/support|0.55,0.716,0.45|floor
+mk-walker|Two-wheel walker|store/walker|0.632,0.874,0.528|floor
+mk-threshold-ramp|Portable threshold ramp|store/ramp|0.902,0.086,0.72|floor
+mk-high-chair|Baby high chair with tray|children/high-chair|0.54,0.904,0.631|floor
+mk-changing-table|Baby changing table with drawers|children/changing-table|0.796,1.003,0.8|floor
+mk-climbing-arch|Wooden climbing arch|children/climbing|1.03,0.43,0.526|floor
+mk-laundry-tower|Laundry tower with washer and dryer|machines/washer|0.608,1.802,0.661|floor
+mk-coat-wall|Entry coat wall with bench|store/coat-rack|1.16,1.952,0.464|floor
+mk-wheelchair|Manual wheelchair|store/wheelchair|0.666,0.931,1.023|floor
+mk-roll-in-shower|Step-free shower with grab rail and seat|wash/shower|1.44,2.16,0.438|wall
+mk-wall-toilet|Wall-hung toilet with dual flush|wash/toilet|0.366,0.974,0.533|wall
+mk-double-basin|Wall-mounted double basin vanity|wash/basin|1.43,0.709,0.569|wall
+mk-toy-organizer|Toy shelf with tilted bins|children/bookshelf|0.958,0.806,0.476|floor

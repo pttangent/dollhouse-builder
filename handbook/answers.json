@@ -1,0 +1,725 @@
+{
+ "version": 1,
+ "note": "say first, more only when asked. Letters are the only text on the pictures.",
+ "answers": [
+  {
+   "id": "bake",
+   "ask": [
+    "為什麼要烘焙",
+    "烘焙是什麼",
+    "烘焙前後差在哪",
+    "要不要按烘焙",
+    "怎麼讓它更像真的",
+    "why bake",
+    "what is baking",
+    "這個烘焙是要按嗎",
+    "烘焙按鈕要按嗎"
+   ],
+   "say": {
+    "zh": "不一定要。平常看到的畫面是馬上算出來的（A），改什麼立刻看得到。想要一張像照片的（B），電腦要多算一會兒，把光怎麼在房間裡彈來彈去仔細算完。",
+    "en": "You do not have to. What you normally see (A) is worked out at once, so every change shows right away. For a picture that looks like a photo (B), the computer takes longer and follows the light around the room."
+   },
+   "more": {
+    "zh": "兩張現在已經很接近了，看得仔細才分得出來：B 的暗處更柔，布和木頭更細。佈置的時候用 A 就好，全部滿意、想留一張好看的，再算 B。改動家具以後要重算。",
+    "en": "The two are close now, you have to look hard: in B the dark places are softer, cloth and wood finer. Arrange things in A. Make B at the end, if you want one good picture to keep. Move something and it has to be made again."
+   },
+   "picture": "pictures/photo.jpg",
+   "letters": {
+    "A": "現在看到的畫面 / the page as you work",
+    "B": "細算過的照片 / the calculated photo"
+   },
+   "next": {
+    "zh": "要不要挑一個你最喜歡的角度，我算一張給你？",
+    "en": "Shall I make one from the angle you like best?"
+   },
+   "do": [
+    {
+     "tool": "photo"
+    }
+   ]
+  },
+  {
+   "id": "photo-time",
+   "ask": [
+    "照片要等多久",
+    "為什麼這麼慢",
+    "算好了沒",
+    "how long does the photo take"
+   ],
+   "say": {
+    "zh": "小房間在一般電腦上大約不到一分鐘，整棟房子要幾分鐘。等的時候你可以繼續改別的。",
+    "en": "A small room takes under a minute on an ordinary computer, a whole house some minutes. You can keep working meanwhile."
+   },
+   "more": {
+    "zh": "手機不能算這種照片，要在電腦上做。",
+    "en": "A phone cannot make this kind of photo. It needs a computer."
+   }
+  },
+  {
+   "id": "phone",
+   "ask": [
+    "手機可以用嗎",
+    "手機會不會很卡",
+    "用手機看怎麼不太一樣",
+    "does it work on a phone"
+   ],
+   "say": {
+    "zh": "可以。手機上用的是比較輕的家具，位置、顏色和陽光都一樣，只是近看細節少一點。",
+    "en": "Yes. A phone uses lighter versions of the furniture. Places, colours and sunlight are the same, with a little less detail close up."
+   },
+   "more": {
+    "zh": "一根手指按住家具可以拖走，按空的地方可以轉房子，兩根手指放大縮小。",
+    "en": "One finger on a thing drags it, one finger elsewhere turns the house, two fingers zoom."
+   }
+  },
+  {
+   "id": "hours",
+   "ask": [
+    "早上和晚上會不一樣嗎",
+    "太陽是真的嗎",
+    "我家幾點有太陽",
+    "時間怎麼調",
+    "what about evening light"
+   ],
+   "say": {
+    "zh": "會。拉右上角的時間，太陽會跟著走，天黑了燈會自己亮。圖上是同一棟房子的早上七點、中午、傍晚六點和晚上十點。",
+    "en": "It does. Slide the time at the top right: the sun moves and the lamps come on by themselves at dusk. The picture is one house at 7, noon, 6 and 10 in the evening."
+   },
+   "more": {
+    "zh": "太陽的位置照季節和時間算。要準，得告訴我房子朝哪邊。你按過任何一盞燈以後，燈就改聽你的。",
+    "en": "The sun follows season and hour. To be right for your home I need to know which way it faces. Once you use a switch, the lamps obey you."
+   },
+   "picture": "pictures/hours.jpg",
+   "letters": {
+    "A": "7:00",
+    "B": "12:00",
+    "C": "18:00",
+    "D": "22:00"
+   },
+   "next": {
+    "zh": "你家的大窗戶朝哪邊？早上還是下午有太陽？",
+    "en": "Which way does your big window face? Is the sun there in the morning or the afternoon?"
+   },
+   "do": [
+    {
+     "cmd": "light",
+     "hour": 18
+    }
+   ]
+  },
+  {
+   "id": "dark",
+   "ask": [
+    "為什麼房間好暗",
+    "我家白天很暗怎麼辦",
+    "怎麼讓房間亮一點",
+    "窗戶大一點有差嗎",
+    "why is my room dark"
+   ],
+   "say": {
+    "zh": "最有用的是讓天光進來。兩張是同一間房、同一個時間，只有窗戶不一樣。",
+    "en": "Letting in daylight helps most. This is one room at one hour, and only the window differs."
+   },
+   "more": {
+    "zh": "不能開窗的話：牆刷淺色、別讓高櫃擋住窗、把燈放在暗的那個角落。真的房子要開大窗，得先請人看那面牆能不能動。",
+    "en": "If the window has to stay: pale walls, no tall cupboard beside the window, and a lamp in the dark corner. In a real building, have someone check the wall before enlarging a window."
+   },
+   "picture": "pictures/window.jpg",
+   "letters": {
+    "A": "小窗 / small window",
+    "B": "大窗 / large window"
+   },
+   "next": {
+    "zh": "要我先試試不動窗戶、只換牆色和燈嗎？",
+    "en": "Shall I first try only paint and lamps, and leave the window?"
+   }
+  },
+  {
+   "id": "colour",
+   "ask": [
+    "牆刷什麼顏色好",
+    "深色牆會不會變小",
+    "白色會不會太無聊",
+    "what colour for the walls"
+   ],
+   "say": {
+    "zh": "淺色牆會把光彈回房間，感覺比較亮、比較寬。深色牆把光吃掉，感覺比較靜、比較近。沒有哪個對，看你在這裡做什麼。",
+    "en": "Pale walls throw light back, so a room feels brighter and wider. Dark walls swallow it, so it feels calmer and closer. Neither is wrong. It depends on what you do there."
+   },
+   "more": {
+    "zh": "怕選錯，就只刷沙發後面那一面。",
+    "en": "If you are unsure, paint only the wall behind the sofa."
+   },
+   "picture": "pictures/colour.jpg",
+   "letters": {
+    "A": "白牆 / white",
+    "B": "深藍牆 / dark blue"
+   },
+   "next": {
+    "zh": "這間多半是白天用還是晚上用？",
+    "en": "Do you use this room more by day or in the evening?"
+   },
+   "do": [
+    {
+     "cmd": "finish",
+     "room": "<room>",
+     "wall": "paint-white"
+    }
+   ]
+  },
+  {
+   "id": "style",
+   "ask": [
+    "我不知道我喜歡什麼風格",
+    "什麼風格好看",
+    "北歐風是什麼",
+    "can you pick a style",
+    "I do not know my style"
+   ],
+   "say": {
+    "zh": "不用知道名字。看這四張，哪一張你最想坐進去？",
+    "en": "You need not know the name. Look at these four: which one would you like to sit down in?"
+   },
+   "more": {
+    "zh": "再問一句就夠：哪一張你絕對不要？喜歡 A 的椅子配 C 的牆也可以，混著來才像自己的家。",
+    "en": "One more question is enough: which one would you never want? You may like the chair of A with the wall of C. Mixing is what makes it yours."
+   },
+   "picture": "pictures/styles.jpg",
+   "letters": {
+    "A": "淺木、簡單 / pale wood, simple",
+    "B": "低矮、安靜 / low and quiet",
+    "C": "磚、鐵、皮革 / brick, iron, leather",
+    "D": "古典、厚重 / classic, heavy"
+   }
+  },
+  {
+   "id": "floor",
+   "ask": [
+    "地板用什麼好",
+    "木地板還是瓷磚",
+    "which floor"
+   ],
+   "say": {
+    "zh": "先想腳踩上去的感覺和好不好擦。木地板溫一點，瓷磚涼、耐水，地毯軟但難清。",
+    "en": "Think of bare feet and of cleaning. Wood is warmer, tiles are cool and do not mind water, carpet is soft but hard to clean."
+   },
+   "more": {
+    "zh": "廚房和浴室多半用瓷磚。家裡有貓狗，地毯先小塊試。",
+    "en": "Kitchens and bathrooms mostly get tiles. With a cat or dog, try a small rug first."
+   },
+   "picture": "pictures/floor.jpg",
+   "letters": {
+    "A": "淺色木地板 / pale wood",
+    "B": "深色木地板 / dark wood",
+    "C": "方磚 / tiles",
+    "D": "地毯 / carpet"
+   }
+  },
+  {
+   "id": "lamps",
+   "ask": [
+    "燈要怎麼放",
+    "為什麼不能只裝一盞大燈",
+    "晚上的燈怎麼弄",
+    "where do lamps go"
+   ],
+   "say": {
+    "zh": "頂上一盞燈，整間一樣亮，找東西方便。沙發旁一盞，光集中在你坐的地方，晚上比較舒服。兩種都有最好，看時候開。",
+    "en": "One lamp above lights everything evenly, good for finding things. One beside the sofa lights where you sit, nicer at night. Have both and use what suits the hour."
+   },
+   "more": {
+    "zh": "看書的燈放在肩膀旁邊，不要在背後。床邊的燈要躺著就關得到。",
+    "en": "A reading lamp goes beside the shoulder, not behind you. A bedside lamp should be in reach while lying down."
+   },
+   "picture": "pictures/lamps.jpg",
+   "letters": {
+    "A": "頂上一盞 / one above",
+    "B": "沙發旁一盞 / one beside the sofa"
+   },
+   "next": {
+    "zh": "你晚上最常坐在哪裡？",
+    "en": "Where do you mostly sit in the evening?"
+   }
+  },
+  {
+   "id": "walkway",
+   "ask": [
+    "為什麼不能再放一個",
+    "為什麼說這裡過不去",
+    "紅色是什麼意思",
+    "為什麼放不下",
+    "why can I not put it here",
+    "我還要再放一張沙發",
+    "我想再放一張",
+    "放得下嗎"
+   ],
+   "say": {
+    "zh": "東西放得下，但人過不去。左邊的櫃子擋在門口到沙發的路上，拿掉以後就能走了。",
+    "en": "The thing fits, but a person no longer does. On the left the cabinet stands on the way from the door to the sofa. Without it you can walk."
+   },
+   "more": {
+    "zh": "一個人側身要 60 公分，好好走要 75 到 90，兩個人並排要 120。坐輪椅轉身要一個 150 公分的圓。紅色是一定有問題，黃色是可以，但會不方便。",
+    "en": "One person sideways needs 60 cm, walking properly 75 to 90, two side by side 120. A wheelchair turns in a circle of 150 cm. Red is a real problem, yellow works but is awkward."
+   },
+   "picture": "pictures/walkway.jpg",
+   "letters": {
+    "A": "櫃子擋路 / cabinet in the way",
+    "B": "走得過去 / free to walk"
+   },
+   "next": {
+    "zh": "要我把它移到旁邊那面牆嗎？",
+    "en": "Shall I move it to the wall beside it?"
+   }
+  },
+  {
+   "id": "height",
+   "ask": [
+    "天花板高一點有差嗎",
+    "挑高是什麼",
+    "房間好壓迫",
+    "what does a high ceiling do"
+   ],
+   "say": {
+    "zh": "有。地板一樣大，天花板高的那間感覺比較鬆。家具不會變小，牆空得比較多。",
+    "en": "It does. The floor is the same, but the higher room feels looser. The furniture is not smaller, there is more bare wall."
+   },
+   "more": {
+    "zh": "高度夠的話，上面可以做一層睡覺的地方，下面留一整塊活動。人在上面要坐得直，下面要站得直，兩層加起來大約要四米。",
+    "en": "If there is enough height, a sleeping level can go above and leave the floor free. You should sit upright above and stand below, which takes about four metres in all."
+   },
+   "picture": "pictures/height.jpg",
+   "letters": {
+    "A": "2.4 米 / 2.4 m",
+    "B": "3.4 米 / 3.4 m"
+   }
+  },
+  {
+   "id": "layouts",
+   "ask": [
+    "可以給我幾個方案嗎",
+    "為什麼別人的跟我的不一樣",
+    "有沒有別的排法",
+    "我不喜歡這個佈局",
+    "show me other layouts"
+   ],
+   "say": {
+    "zh": "可以。同樣一個家，我排了三種。不用管好不好看，先看哪一個最像你平常過日子的樣子。",
+    "en": "Yes. One household, three ways. Never mind the looks for now: which one is most like your ordinary day?"
+   },
+   "more": {
+    "zh": "喜歡 A 的廚房和 C 的臥室也可以，我把它們合在一起。你說「這間不要動」，之後怎麼換它都不動。",
+    "en": "You can like the kitchen of A and the bedroom of C, and I will join them. Say \"leave this room\" and it stays, whatever else changes."
+   },
+   "picture": "pictures/layouts.jpg",
+   "letters": {
+    "A": "第一種 / first",
+    "B": "第二種 / second",
+    "C": "第三種 / third"
+   },
+   "next": {
+    "zh": "哪一個最像？有沒有哪一間你一定要留？",
+    "en": "Which is closest? Is there a room you want to keep?"
+   },
+   "do": [
+    {
+     "tool": "design_house"
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "ask": [
+    "我不知道怎麼開始",
+    "我要從哪裡開始",
+    "完全不會",
+    "how do I start",
+    "幫我弄一個家",
+    "幫我做一間房子",
+    "make me a home"
+   ],
+   "say": {
+    "zh": "跟我說三件事就好：誰住、大概多大、在家最常做什麼。其他我先猜，不對你再改。",
+    "en": "Tell me three things: who lives there, roughly how big, and what you mostly do at home. I will guess the rest and you correct me."
+   },
+   "more": {
+    "zh": "不知道多大也沒關係。跟我說睡幾個人，或者用腳步量：一大步大約 70 公分。",
+    "en": "If you do not know the size, tell me how many people sleep there, or pace it out: a long step is about 70 cm."
+   }
+  },
+  {
+   "id": "drag",
+   "ask": [
+    "怎麼移動家具",
+    "怎麼把牆推開",
+    "房間可以搬嗎",
+    "不小心弄亂了",
+    "how do I move things"
+   ],
+   "say": {
+    "zh": "按住就能拖。家具、門窗、牆，整個房間都可以。放開手就放下，不滿意按左轉的箭頭就回到剛才。",
+    "en": "Press and drag. Furniture, doors, windows, walls and whole rooms. Let go to put it down. The arrow turning left takes you back."
+   },
+   "more": {
+    "zh": "點一下房間的地板，中間會出現搬動的圓鈕，四邊的箭頭是推牆。兩間共用的牆，一推兩邊一起變。",
+    "en": "Tap the floor of a room: the round handle in the middle moves it, the arrows push its walls. A wall between two rooms changes both."
+   }
+  },
+  {
+   "id": "views",
+   "ask": [
+    "怎麼看裡面",
+    "怎麼看全部",
+    "外面長什麼樣",
+    "可以走進去嗎",
+    "how do I look inside",
+    "書房怎麼是空的",
+    "東西不見了",
+    "被牆擋住看不到"
+   ],
+   "say": {
+    "zh": "下面那排可以換看法：打開來看、從上面看、從外面看，最右邊是走進去。",
+    "en": "The row at the bottom changes the view: opened up, from above, from outside, and at the far right you walk in."
+   },
+   "picture": "pictures/inside.jpg",
+   "letters": {
+    "A": "打開來看 / opened",
+    "B": "從上面看 / from above",
+    "C": "從外面看 / from outside"
+   }
+  },
+  {
+   "id": "undo",
+   "ask": [
+    "可以反悔嗎",
+    "我想回到之前",
+    "不小心刪掉了",
+    "can I undo"
+   ],
+   "say": {
+    "zh": "可以，按左轉的箭頭，一步一步退回去。你放心試。",
+    "en": "Yes. The arrow turning left goes back one step at a time. Try whatever you like."
+   },
+   "more": {
+    "zh": "要大改之前，先存一份，兩份都留著比較。",
+    "en": "Before a big change, save a copy and keep both to compare."
+   },
+   "do": [
+    {
+     "tool": "undo"
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "ask": [
+    "怎麼存起來",
+    "會不會不見",
+    "怎麼傳給家人看",
+    "how do I save",
+    "share"
+   ],
+   "say": {
+    "zh": "按「保存鏈接」，整棟房子就在那串網址裡，貼給家人，打開就是同一棟。",
+    "en": "Press \"Save link\". The whole house is inside that address. Send it to your family and they open the same house."
+   },
+   "more": {
+    "zh": "知道網址的人都看得到，也可以改他自己那一份，不會改到你的。網址裡沒有你的名字，除非你把它寫進房子裡。",
+    "en": "Anyone with the address can see it and change a copy of their own, never yours. Your name is not in it unless you wrote it into the house."
+   }
+  },
+  {
+   "id": "touch-mine",
+   "ask": [
+    "你會不會亂改我的東西",
+    "不要動我的",
+    "AI 會改掉我放的嗎",
+    "will you change my things"
+   ],
+   "say": {
+    "zh": "不會。你自己放的東西我不動，要動一定先問你。我想改的會先用半透明的樣子給你看，你答應才算。",
+    "en": "No. What you placed yourself stays, and I ask before touching it. My ideas appear see-through first and count only when you say yes."
+   }
+  },
+  {
+   "id": "real",
+   "ask": [
+    "可以照這個裝修嗎",
+    "這個能真的蓋嗎",
+    "這面牆可以拆嗎",
+    "can I build this for real",
+    "這面牆拆掉好了",
+    "把牆打掉"
+   ],
+   "say": {
+    "zh": "可以拿去跟師傅討論，尺寸都是真的。但是哪面牆能拆、電線和水管怎麼走，這裡看不出來，要請人到現場看。",
+    "en": "Take it to a builder as a start, the sizes are real. Which wall may go, or where wires and pipes run, cannot be seen here. Someone has to look on site."
+   },
+   "more": {
+    "zh": "各地規定不一樣，動牆、動瓦斯、改窗戶之前都要先問。",
+    "en": "Rules differ by place. Ask before you touch walls, gas or windows."
+   }
+  },
+  {
+   "id": "buy",
+   "ask": [
+    "這張沙發哪裡買",
+    "這要多少錢",
+    "家具是真的嗎",
+    "where can I buy this"
+   ],
+   "say": {
+    "zh": "這裡的家具買不到，是照真的尺寸做的模型。你可以拿它的寬、高、深去店裡找差不多大的。",
+    "en": "You cannot buy these, they are models at real size. Take the width, height and depth to a shop and look for one about as large."
+   },
+   "more": {
+    "zh": "我可以把整間的尺寸列成一張單子。沒有價錢，我也不會猜。",
+    "en": "I can list every size in the room. There are no prices, and I will not guess them."
+   }
+  },
+  {
+   "id": "free",
+   "ask": [
+    "要錢嗎",
+    "可以拿去賣嗎",
+    "圖可以用在哪裡",
+    "is it free",
+    "can I sell it"
+   ],
+   "say": {
+    "zh": "用是免費的。有一部分家具不能拿去賺錢，每件下面都寫著。只用標「CC0」的，就什麼都可以做。",
+    "en": "It is free to use. Some of the furniture may not be used to earn money, and each piece says so. With only those marked \"CC0\" you may do anything."
+   },
+   "more": {
+    "zh": "找東西時勾「仅 CC0」，就只會看到可以隨便用的。",
+    "en": "Tick \"CC0 only\" while searching to see just those."
+   }
+  },
+  {
+   "id": "why-ai",
+   "ask": [
+    "你怎麼知道要放哪裡",
+    "為什麼放這裡",
+    "你憑什麼這樣排",
+    "why did you put it there"
+   ],
+   "say": {
+    "zh": "我照著人怎麼用來排：門打得開、走得過去、坐下看得到窗、插座和水邊的東西靠牆。哪裡不合你的習慣，跟我說，我記住。",
+    "en": "I follow how people use a room: doors open, there is a way through, you see the window when you sit, things that need power or water stand at a wall. Tell me where that does not suit you and I will keep it in mind."
+   },
+   "more": {
+    "zh": "每一個方案都附有原因，你可以問「為什麼床在這裡」。",
+    "en": "Every option comes with reasons. Ask \"why is the bed there?\""
+   }
+  },
+  {
+   "id": "slow",
+   "ask": [
+    "怎麼轉不動",
+    "好卡",
+    "一直在轉圈",
+    "白色的方塊是什麼",
+    "it is slow"
+   ],
+   "say": {
+    "zh": "白色方塊是家具還在路上，等一下就會換成真的。一直很慢的話，先只看一個房間，會順很多。",
+    "en": "White boxes are furniture still on its way, they turn into the real thing shortly. If it stays slow, look at one room at a time."
+   },
+   "next": {
+    "zh": "我幫你切到只看客廳？",
+    "en": "Shall I show just the sitting room?"
+   }
+  },
+  {
+   "id": "looks",
+   "ask": [
+    "可以變成卡通嗎",
+    "換畫風",
+    "像動畫一樣",
+    "手繪風格",
+    "水彩風格",
+    "can it look like a cartoon",
+    "change the art style",
+    "可以更真實一點嗎",
+    "make it realistic"
+   ],
+   "say": {
+    "zh": "可以，馬上就換，家具不用重做。這是同一個房間的四種畫法：圓潤（A）、寫實（B）、水彩（C）、鉛筆（D）。",
+    "en": "Yes, at once, and nothing has to be made again. This is one room drawn four ways: cosy (A), realistic (B), watercolour (C), pencil (D)."
+   },
+   "more": {
+    "zh": "也可以只換一件，例如房間保持寫實，只有沙發是圓潤的。還有一種全白的模型，方便只看形狀。燈光和時間照樣能調，隨時可以換回來。",
+    "en": "A single thing can change too: a realistic room with one cosy sofa. There is also an all-white model, to look at shapes only. Lamps and time of day still work, and you can always go back."
+   },
+   "picture": "pictures/looks.jpg",
+   "letters": {
+    "A": "圓潤 / cosy",
+    "B": "寫實 / realistic",
+    "C": "水彩 / watercolour",
+    "D": "鉛筆 / pencil"
+   },
+   "next": {
+    "zh": "你想要整間都換，還是只換一件？",
+    "en": "The whole house, or just one thing?"
+   },
+   "do": [
+    {
+     "cmd": "render",
+     "as": "real"
+    },
+    {
+     "cmd": "render",
+     "item": "<item>",
+     "as": "real"
+    }
+   ]
+  },
+  {
+   "id": "whatever",
+   "ask": [
+    "隨便",
+    "都可以",
+    "你決定就好",
+    "不知道",
+    "whatever",
+    "you decide"
+   ],
+   "say": {
+    "zh": "好，我先做一間給你看。你只要說哪裡最不像你家，我就改那裡。",
+    "en": "All right, I will make one. Just tell me what looks least like your home and I will change that."
+   },
+   "more": {
+    "zh": "我會先當作兩個人住、大約 60 平方米。不對的話，說一個數字就好。",
+    "en": "I start from two people and about 60 square metres. If that is wrong, one number is enough."
+   },
+   "picture": "pictures/layouts.jpg",
+   "letters": {
+    "A": "例子一 / example one",
+    "B": "例子二 / example two",
+    "C": "例子三 / example three"
+   },
+   "next": {
+    "zh": "這三間例子，哪一間最像你過日子的樣子？",
+    "en": "Which of these three examples is most like how you live?"
+   },
+   "do": [
+    {
+     "tool": "design_house"
+    }
+   ]
+  },
+  {
+   "id": "ugly",
+   "ask": [
+    "我覺得好醜",
+    "不好看",
+    "我不喜歡這個樣子",
+    "感覺怪怪的",
+    "it is ugly",
+    "I do not like it"
+   ],
+   "say": {
+    "zh": "好，換一個。這四張是例子，不是你家，挑一張你最想坐進去的。",
+    "en": "Fine, let us change it. These four are examples, not your home. Pick the one you would like to sit in."
+   },
+   "picture": "pictures/styles.jpg",
+   "letters": {
+    "A": "北歐 / nordic",
+    "B": "日式 / japanese",
+    "C": "工業 / industrial",
+    "D": "古典 / classic"
+   },
+   "next": {
+    "zh": "A、B、C、D，哪一張？",
+    "en": "A, B, C or D?"
+   },
+   "do": [
+    {
+     "tool": "design_house"
+    }
+   ]
+  },
+  {
+   "id": "moved",
+   "ask": [
+    "你把我放的椅子移走了",
+    "你動到我的東西",
+    "把它放回去",
+    "我的東西跑掉了",
+    "you moved my chair",
+    "put it back"
+   ],
+   "say": {
+    "zh": "對不起，我動到你放的東西了。我先停下來，找你上次放的位置，放回去再給你看。",
+    "en": "Sorry, I moved something of yours. I stop here, look up where you had it, put it back and show you."
+   },
+   "more": {
+    "zh": "如果找不到原來的位置，我會問你，不會用猜的。",
+    "en": "If I cannot find the old place I will ask, not guess."
+   },
+   "do": [
+    {
+     "tool": "check_house"
+    },
+    {
+     "tool": "undo"
+    }
+   ]
+  },
+  {
+   "id": "unfinished",
+   "ask": [
+    "做完了嗎",
+    "還有哪裡沒好",
+    "這樣就好了嗎",
+    "is it finished",
+    "what is left"
+   ],
+   "say": {
+    "zh": "我先看一遍再回答你：哪裡好了、哪裡還不好，都會說。",
+    "en": "Let me look first, then I tell you what is fine and what is not yet."
+   },
+   "more": {
+    "zh": "檢查會找出過不去的地方、打不開的門和太擠的角落。它看不出房子牢不牢，也不能代替本人去試。",
+    "en": "The check finds places too tight to pass, doors that cannot open and crowded corners. It cannot tell whether a house is sound, and it does not replace trying it yourself."
+   },
+   "do": [
+    {
+     "tool": "check_house"
+    }
+   ]
+  },
+  {
+   "id": "two-wishes",
+   "ask": [
+    "我們意見不一樣",
+    "我要書房他要大客廳",
+    "一人要書房一人要大客廳",
+    "我們兩個喜歡的不同",
+    "we want different things"
+   ],
+   "say": {
+    "zh": "那我不選邊，兩個都做出來，你們看著圖再談。",
+    "en": "I will not take sides. I make both, and you talk with the pictures in front of you."
+   },
+   "more": {
+    "zh": "看完以後，可以把 A 的客廳和 B 的房間合成一間。你們說好之前，原來的家不會變。",
+    "en": "Afterwards the living room of A and the bedrooms of B can become one home. Until you both agree, the house stays as it is."
+   },
+   "picture": "pictures/layouts.jpg",
+   "letters": {
+    "A": "例子一 / example one",
+    "B": "例子二 / example two",
+    "C": "例子三 / example three"
+   },
+   "next": {
+    "zh": "你們各自最不能少的是什麼？",
+    "en": "What is the one thing each of you cannot do without?"
+   },
+   "do": [
+    {
+     "tool": "design_house"
+    }
+   ]
+  }
+ ]
+}
