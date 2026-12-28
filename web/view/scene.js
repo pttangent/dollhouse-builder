@@ -13,7 +13,7 @@ import {liveLight} from './indirect.js'
 import {frame,textureMB,qualityControl} from './frame.js'
 import {wind,painted,shade,meadow,grow,within,clean} from './painted.js'
 import {rig,boundsOf,depthRange} from './camera.js'
-import {footprint as wallLines} from './footprint.js'
+import {footprint as wallLines,outermost} from './footprint.js'
 import {inside,rad} from './geometry.js'
 import {floorTrace} from './build/levels.js'
 import {rehearsal} from './build/round.js'
@@ -389,6 +389,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     if (meshes===group.children) group.clear()
     else group.remove(...meshes)
   }
+  let last,lastOf
   function insert(group,mesh,meta,owns=false) {
     mesh.owned=owns
     mesh.meta=meta
@@ -405,6 +406,8 @@ export function createView(canvas,core,catalogue,finishes,ui) {
       mesh.plane=x*center.x+z*center.z
       const across=[center.x-x*.24,center.z-z*.24]
       mesh.neighbor=plan.rooms.find(r=>r.level===meta.level && r.id!==meta.room && !r.open && inside(across,r.poly))?.id
+      if (lastOf!==plan) {lastOf=plan;last=outermost(plan)}
+      mesh.last=!mesh.neighbor && last(meta.side.room,[x,z],[center.x,center.z])
     }
     group.add(mesh)
   }
@@ -722,8 +725,9 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     for (const group of [house,objects,traced,garden,temporary]) for (const o of group.children) {
       const m=o.meta
 let hide=m.kind==='roof'?!outside || wallMode==='lines':m.kind==='ceiling' && (!interior || wallMode==='lines')
-      // Living there: nothing stands between the eye and those who live there
-      if (wallMode==='lines' && !walk.active && (m.side || ['wall','window','door','glass','beam','trim','arch','case'].includes(m.kind)) && m.kind!=='rail') hide=true
+      // Living there: nothing stands between the eye and those who live there. The outermost walls behind them stay.
+      const behind=m.side && o.last && eye.x*m.side.normal[0]+eye.z*m.side.normal[1]-o.plane>=-.06
+      if (wallMode==='lines' && !walk.active && !behind && (m.side || ['wall','window','door','glass','beam','trim','arch','case'].includes(m.kind)) && m.kind!=='rail') hide=true
       if (walk.active && m.leaf && Math.hypot(eye.x-m.leaf[0],eye.z-m.leaf[1])<1.45+m.leaf[2]) hide=true
       if (m.kind!=='ground') {
         if (!walk.active && !outside && floor && m.level && m.level!==floor) hide=true

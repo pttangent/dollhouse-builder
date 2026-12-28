@@ -59,7 +59,7 @@ The ask box on the page is only a socket. No AI comes with it: connect your own 
 
 ## Living and building
 
-A switch over the picture. Building: place furniture and change the house. Living: the walls fold away and leave a line on the floor, and you watch the dogs and cats go about their day. Tap a face and the camera follows it, choose below what it does, and the light in the house follows the clock of your computer. No server needed: the residents are kept in your browser.
+A switch over the picture. Building: place furniture and change the house. Living: only the outer walls at the back stay, the others leave a line on the floor, and you watch the dogs and cats go about their day. Tap a face and the camera follows it, choose below what it does, and the light in the house follows the clock of your computer. No server needed: the residents are kept in your browser.
 
 ## Live together
 

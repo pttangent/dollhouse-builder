@@ -48,3 +48,32 @@ export function footprint(plan) {
   })
   return group
 }
+
+// Whether nothing of the house comes after this wall, looking out through it. A wall on a court with rooms behind the court is not the last.
+export function outermost(plan) {
+  const known=new Map(),y=r=>plan.levels?.find(l=>l.id===r.level)?.y??0
+  return (id,[nx,nz],[x,z])=>{
+    const room=plan.rooms.find(r=>r.id===id)
+    if (!room) return true
+    const n=room.poly.length,edges=room.poly.map((a,i)=>[a,room.poly[(i+1)%n]])
+    let e=-1,near=.5
+    edges.forEach(([a,b],i)=>{
+      const l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],s=(x-a[0])*u[0]+(z-a[1])*u[1],off=Math.abs((x-a[0])*u[1]-(z-a[1])*u[0])
+      if (Math.abs(u[0]*nx+u[1]*nz)<.1 && s>-.3 && s<l+.3 && off<near) {near=off;e=i}
+    })
+    const key=id+' '+e+(e<0?' '+x+' '+z:'')
+    if (!known.has(key)) {
+      // Rooms further down count as well: an upper wall over a court is not the last either.
+      // The whole side is judged as one, from five places along it
+      const from=e<0?[[x,z]]:[.1,.3,.5,.7,.9].map(k=>edges[e][0].map((v,i)=>v+(edges[e][1][i]-v)*k))
+      const beyond=([px,pz])=>plan.rooms.some(r=>r!==room && y(r)<=y(room)+.01 && !r.open && r.poly.some((a,i)=>{
+        const b=r.poly[(i+1)%r.poly.length],dx=b[0]-a[0],dz=b[1]-a[1],rx=a[0]-px,rz=a[1]-pz,det=nx*dz-nz*dx
+        if (Math.abs(det)<1e-9) return false
+        const far=(rz*dx-rx*dz)/det,t=(nz*rx-nx*rz)/det
+        return far>.3 && t>=0 && t<=1
+      }))
+      known.set(key,from.filter(beyond).length<from.length/2)
+    }
+    return known.get(key)
+  }
+}
