@@ -1,4 +1,4 @@
-// node kit/make.mjs [--check]   Writes the lists an agent reads before it fetches anything: items.json, houses.json, engine.json
+// node kit/make.mjs [--check]   Writes the lists an agent reads before it fetches anything: items.json, houses.json, animals.json, engine.json
 import {readFileSync,writeFileSync,readdirSync,statSync,existsSync} from 'node:fs'
 import {normalize} from '../web/core/plan.js'
 import {bed,seat} from '../web/core/resolve.js'
@@ -57,7 +57,12 @@ const walk=dir=>{for (const e of readdirSync(path(dir),{withFileTypes:true})) {
 }}
 walk('web/')
 engine.push('LICENSE','LICENSE-ASSETS.md','NOTICE')
+const NAMES={orangecat:['橘貓','Orange cat'],blackcat:['黑貓','Black cat'],greycat:['灰白貓','Grey cat'],peachcat:['奶桃貓','Peach cat'],golden:['黃金獵犬','Golden retriever'],collie:['邊境牧羊犬','Border collie'],shiba:['柴犬','Shiba'],husky:['哈士奇','Husky']}
+const looks=json('web/public/people/kinds.json')
+// colours: the parts one can dye, with the colour they have by nature
+const animals=Object.entries(NAMES).map(([id,[zh,en]])=>({id,zh,en,film:'kit/films/animals/'+id+'.mp4',colours:Object.fromEntries(Object.entries(looks[id].colours).filter(([,c])=>c))}))
 const out={
+  'kit/animals.json':{version:1,film:'kit/films/eight-animals.mp4',animals},
   'kit/items.json':{version:1,base:'web/public/',count:items.length,items},
   'kit/houses.json':{version:1,houses},
   'kit/engine.json':{version:1,kb:Math.round(engine.reduce((s,p)=>s+size(p),0)/1024),files:engine.sort()}}

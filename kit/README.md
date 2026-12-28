@@ -132,7 +132,15 @@ python3 home.py tools                                 # 全部工具和參數
 | 影片 | | 檔案 |
 |---|---|---|
 | **十間一起旋轉，有號碼，給人快速選** | 14 秒，直式 | [all-ten.mp4](films/all-ten.mp4) |
-| 八隻動物的動作和表情 | 45 秒 | [eight-animals.mp4](films/eight-animals.mp4) |
+| 八隻動物一起，各種動作和表情 | 45 秒 | [eight-animals.mp4](films/eight-animals.mp4) |
+| 橘貓，單獨一隻 | 12 秒 | [animals/orangecat.mp4](films/animals/orangecat.mp4) |
+| 黑貓，單獨一隻 | 12 秒 | [animals/blackcat.mp4](films/animals/blackcat.mp4) |
+| 灰白貓，單獨一隻 | 12 秒 | [animals/greycat.mp4](films/animals/greycat.mp4) |
+| 奶桃貓，單獨一隻 | 12 秒 | [animals/peachcat.mp4](films/animals/peachcat.mp4) |
+| 黃金獵犬，單獨一隻 | 12 秒 | [animals/golden.mp4](films/animals/golden.mp4) |
+| 邊境牧羊犬，單獨一隻 | 12 秒 | [animals/collie.mp4](films/animals/collie.mp4) |
+| 柴犬，單獨一隻 | 12 秒 | [animals/shiba.mp4](films/animals/shiba.mp4) |
+| 哈士奇，單獨一隻 | 12 秒 | [animals/husky.mp4](films/animals/husky.mp4) |
 | 1 双层 Loft | 30 坪 | [loft.mp4](films/loft.mp4) |
 | 2 石庭之家 | 44 坪 | [stone-court.mp4](films/stone-court.mp4) |
 | 3 巴掌中庭 | 32 坪 | [pocket-court.mp4](films/pocket-court.mp4) |
@@ -144,6 +152,8 @@ python3 home.py tools                                 # 全部工具和參數
 | 9 草原谷仓 | 39 坪 | [barn.mp4](films/barn.mp4) |
 | 10 高脚屋 | 18 坪 | [stilt-house.mp4](films/stilt-house.mp4) |
 
+單獨一隻的影片是正方形，內容是打招呼、歡呼、轉一圈。人選了哪一隻，就傳那一隻的，不用從合集裁。八隻的 id、名字、能換的顏色和影片在 [animals.json](animals.json)。
+
 樣板屋的每支 14 秒，繞房子一圈，頭尾接得起來，可以循環播放。給人選房子時先傳 `all-ten.mp4`，他回一個號碼就好；號碼就是 `houses.json` 的 `n`。想看清楚再傳那一間的。
 
 ## 格式
@@ -152,4 +162,4 @@ python3 home.py tools                                 # 全部工具和參數
 - 住戶：[schema/resident.json](schema/resident.json)
 - 發生的事：[schema/event.json](schema/event.json)
 
-改了家具或樣板屋之後，用 `node kit/make.mjs` 重新產生清單，`node kit/pictures.mjs` 重拍照片，`node kit/film.mjs <房子>` 重錄影片，`node kit/all.mjs` 把十支合成一支。
+改了家具或樣板屋之後，用 `node kit/make.mjs` 重新產生清單，`node kit/pictures.mjs` 重拍照片，`node kit/film.mjs <房子>` 重錄影片，`node kit/all.mjs` 把十支合成一支，`node kit/animal.mjs` 重錄單獨的動物。

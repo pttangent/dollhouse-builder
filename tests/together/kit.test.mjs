@@ -7,6 +7,9 @@ import {join} from 'node:path'
 const root=new URL('../../',import.meta.url).pathname,read=p=>JSON.parse(readFileSync(root+p)),py=(...a)=>execFileSync('python3',['-B',root+'kit/pull.py',...a],{encoding:'utf8'})
 test('the lists for agents fit the catalogue and the houses (else: node kit/make.mjs)',()=>{
   execFileSync('node',['--no-warnings',root+'kit/make.mjs','--check'],{stdio:'pipe'})
+  const {animals}=read('kit/animals.json')
+  assert.deepEqual(animals.map(a=>a.id).sort(),Object.keys(read('web/public/people/kinds.json')).sort())
+  for (const p of [...animals.map(a=>a.film),'kit/films/all-ten.mp4',...read('kit/houses.json').houses.map(h=>h.film)]) assert.ok(existsSync(root+p),p)
   for (const h of read('kit/houses.json').houses) for (const p of [h.plan,h.draft,h.picture,...h.pictures]) assert.ok(existsSync(root+p),p)
 })
 test('one house is taken with everything it needs and nothing else',()=>{

@@ -43,7 +43,10 @@ d. 能不能嵌入另一個 https 網頁
 告訴我你推薦哪兩三個號碼，各用一句話說為什麼。我回號碼就算選好了，號碼對應 houses.json 的 n。
 我想看清楚某一間，再傳那一間的影片：BASE + kit/films/房子的 id.mp4
 選好之後問我：直接用、改一改，還是從零開始。
-八隻狗和貓的影片在 BASE + kit/films/eight-animals.mp4，讓我選一隻，問我毛色要不要換。
+房子選好後，傳八隻狗和貓的合集讓我選一隻：BASE + kit/films/eight-animals.mp4
+我選了哪一隻，就傳那一隻自己的影片：BASE + kit/films/animals/動物的 id.mp4
+id 對照：orangecat 橘貓、blackcat 黑貓、greycat 灰白貓、peachcat 奶桃貓、golden 黃金獵犬、collie 邊境牧羊犬、shiba 柴犬、husky 哈士奇
+不要從合集裁切。傳完問我：就是牠嗎？毛色要不要換？能換的部分在 BASE + kit/animals.json 的 colours。
 
 【記住這些】
 - 中文家具名稱用簡體搜尋。
