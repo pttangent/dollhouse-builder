@@ -119,6 +119,7 @@ vec3 worn(vec3 c,vec3 w) {
 // The relief of the fur lies in the alpha of the picture.
 const FUR=`
 uniform float furExposure,furNeutral;
+uniform vec3 furRoom;
 vec3 furSun=vec3(0.),furSky=vec3(0.),furEdge=vec3(0.),furRelief=vec3(0.);
 bool furEye=false;
 void RE_Direct_Fur(const in IncidentLight directLight,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in PhysicalMaterial material,inout ReflectedLight reflectedLight) {
@@ -151,6 +152,7 @@ const SHOWN=`
 {
   // What reaches the eye counts, so the exposure goes in before and out after
   float z=1.-max(dot(normalize(normal),normalize(vViewPosition)),0.);
+  furSky+=furRoom*RECIPROCAL_PI;
   furSun*=furExposure;
   furSky*=furExposure;
   furEdge*=furExposure;
@@ -208,7 +210,7 @@ export function coat({k,map,mask,mean,iris,side,look:open},view=shown) {
   const patch=(k.patch??76)/512
   const material=new T.MeshStandardMaterial({map,roughness:1,metalness:0,side:T.DoubleSide})
   const u={mask:{value:mask},mean:{value:mean},on:{value:new T.Vector3()},tints:{value:[new T.Color(),new T.Color(),new T.Color()]},
-    deep:{value:-1e3},iris:{value:iris},eye:{value:new T.Color()},eyeOn:{value:0},eyeMean:{value:iris?shine(map,iris):1}}
+    deep:{value:-1e3},room:{value:new T.Color(0)},iris:{value:iris},eye:{value:new T.Color()},eyeOn:{value:0},eyeMean:{value:iris?shine(map,iris):1}}
   const look=iris?eyes.uniforms():{}
   Object.assign(u,look)
   if (side) u.faceFur.value.set(...side)
@@ -237,7 +239,7 @@ export function coat({k,map,mask,mean,iris,side,look:open},view=shown) {
   const colours=material.onBeforeCompile
   material.onBeforeCompile=s=>{
     colours(s)
-    Object.assign(s.uniforms,{furExposure:view.exposure,furNeutral:view.neutral})
+    Object.assign(s.uniforms,{furExposure:view.exposure,furNeutral:view.neutral,furRoom:u.room})
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>'+FUR)
       .replace('#include <lights_fragment_begin>',RELIEF(patch)+'#include <lights_fragment_begin>').replace('#include <opaque_fragment>',SHOWN+'#include <opaque_fragment>')
   }
@@ -487,7 +489,8 @@ export function crowd(group,request,home={}) {
       request()
     },
     after(cb) {after=cb},
-    where(id) {const e=all.get(id);return e?.at && {at:e.at,level:e.p.level}},
+    // The floor it is on now. On its way upstairs that is not yet the one it is going to.
+    where(id) {const e=all.get(id);return e?.at && {at:e.at,level:e.floor??e.p.level}},
     took:speed.took,
     get count() {return all.size},
     // Of each one now, for the record
@@ -547,6 +550,7 @@ export function crowd(group,request,home={}) {
         if (w.moving && !still.matches) for (const d of doors(e,plan)) if (Math.hypot(w.at[0]-d.mid[0],w.at[2]-d.mid[1])<1.45) wanted.add(d.id)
         e.at=five?e.at??at:at
         e.moving=w.moving
+        e.floor=w.moving || !w.there?plan.levels.reduce((b,l)=>l.y<=at[1]+.3 && l.y>b.y || b.y>at[1]+.3?l:b).id:e.p.level
         e.kind3=x>.5?act.kind:null
         const turn=Math.atan2(Math.sin(face-e.turn),Math.cos(face-e.turn))
         e.turn+=still.matches || e.first && on?turn:turn*Math.min(1,dt*9)
@@ -601,7 +605,7 @@ export function crowd(group,request,home={}) {
         const gone=e.p.doing?.kind==='out'?Math.hypot(w.at[0]-e.p.doing.at[0],w.at[2]-e.p.doing.at[2]):9
         e.away=!!away
         e.root.scale.setScalar(Math.min(1,Math.max(.001,(gone-.02)/.3)))
-        e.root.visible=!away && (!floor || w.at[1]<floor.y+floor.height*.6 && w.at[1]>floor.y-.6)
+        e.root.visible=!away && (!floor || e.floor===level || w.at[1]<floor.y+floor.height*.6 && w.at[1]>floor.y-.6)
         // Eyes close for sleep, and for a moment now and then
         const u=e.material?.userData.u,gaze=e.material?.userData.gaze
         let looking=false
@@ -610,6 +614,9 @@ export function crowd(group,request,home={}) {
           looking=gaze.step(show?.eyes??(since>.5 && since<1.4 && five?'happy_dome':extra?.shut && soft>.5?'closed_arc':extra?.look??''),still.matches?0:dt,Math.min(1,blink))
         }
         if (u) {
+          // Most lamps of a room reach things as the light of that room. The first time at once, then as it walks from one to the next.
+          const lit=home.lit?.(at)
+          if (lit) {u.room.value.lerp(lit,e.lit?Math.min(1,dt*5):1);e.lit=true}
           u.deep.value=act?.kind==='tub' && x>.75?act.at[1]+act.surface-.004:-1e3
         }
         if (Math.abs(turn)>.02 && !still.matches) busy='walk'

@@ -14,6 +14,8 @@ space  --catalogue near   (default) every other thing is still in the drawer and
        --resident NAME:ANIMAL   who lives there when the page opens, more than once for more. Their files are pulled too.
                           Animals: kit/animals.json. The others come from the web when someone chooses them.
        --no-building      life mode only: whoever opens the page cannot change the house
+       --backend          for a Space with its own server: one resident to each person, kept for everybody. Gives page/, server/src/ and
+                          client/src/bridge.ts, with all animals. The house starts empty. Read kit/space/README.md.
        --people           all animals and their movements as files (38 MB): for a page that may not fetch from elsewhere
 """
 import argparse,json,re,sys,urllib.request
@@ -107,12 +109,43 @@ def space(source,house,folder,add,catalogue,people,residents,building=True):
     (folder/'CREDITS.txt').write_text(('Non-commercial use only. Keep this file with the house.\n' if nc or live or people else 'Free to use, also commercially.\n')+'\n'.join(' · '.join(filter(None,[', '.join(v),*k])) for k,v in credit.items())+'\nDogs and cats · pttangent · CC BY-NC 4.0'+'\n','utf8')
     return {'folder':str(folder),'open':'index.html (serve the folder, a file:// page cannot load models)','files':len(jobs)+6,'mb':round(size/1048576,1),'things':len(used),'noncommercial':nc,'credits':'CREDITS.txt'}
 
+def backend(source,house,folder,add):
+    if folder.exists() and any(folder.iterdir()):raise SystemExit(f'{folder} is not empty. Choose a new folder.')
+    # Anyone may choose any animal, and there is no drawer to take furniture from: nothing has to come from the web later
+    out=space(source,house,folder/'page',add,'only',True,[],False);page=folder/'page'
+    # Everything the rules need, and nothing that draws
+    need,open_={},['web/core/residents.js']
+    while open_:
+        p=open_.pop()
+        if p in need:continue
+        need[p]=source.read(p).decode('utf8');here=p.rsplit('/',1)[0]
+        for ref in re.findall(r'''from\s*['"](\.[^'"]+)['"]''',need[p]):
+            parts=here.split('/')
+            for x in ref.split('/'):
+                if x=='..':parts.pop()
+                elif x!='.':parts.append(x)
+            open_.append(safe('/'.join(parts)))
+    put=lambda p,t:((folder/p).parent.mkdir(parents=True,exist_ok=True),(folder/p).write_text(t,'utf8'))
+    for p,t in need.items():put('server/src/dollhouse/'+p[len('web/core/'):],t)
+    plan=json.loads((page/'plans/studio.json').read_text('utf8'));used={i['asset'] for i in plan.get('items',[])}
+    items=[{k:v for k,v in a.items() if not k.startswith(('glb','thumb','kb'))} for a in json.loads((page/'public/catalogue.json').read_text('utf8'))['items'] if a['id'] in used]
+    dump=lambda d:json.dumps(d,ensure_ascii=False,separators=(',',':'))
+    put('server/src/dollhouse/house.js','// Written by kit/pull.py. The same house as page/plans/studio.json.\nexport const plan='+dump(plan)+'\nexport const items='+dump(items)+'\n')
+    for f in ('actions.ts','schema.ts','identity.ts'):put('server/src/'+f,source.read('kit/space/'+f).decode('utf8'))
+    put('client/src/bridge.ts',source.read('kit/space/bridge.ts').decode('utf8'));put('page/waiting.js',source.read('kit/space/waiting.js').decode('utf8'));put('README.md',source.read('kit/space/README.md').decode('utf8'))
+    html=(page/'index.html').read_text('utf8')
+    for a,b in (('<html ','<html data-space '),('<body>','<body>\n  <div id="waiting"><i></i><button type="button"></button></div>\n  <script src="./waiting.js"></script>'),('</head>','  <link rel="stylesheet" href="./together.css">\n</head>')):
+        if html.count(a)!=1:raise SystemExit('index.html has changed: '+a)
+        html=html.replace(a,b)
+    (page/'index.html').write_text(html,'utf8')
+    return {**out,'folder':str(folder),'open':'README.md','server':len(need)+4}
+
 def main():
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--from',dest='source',default=str(HERE) if (HERE/'kit/houses.json').exists() and (HERE/P).exists() else SOURCE,help='another address or a folder with the repository')
     c=p.add_subparsers(dest='cmd',required=True);c.add_parser('houses')
     f=c.add_parser('find');f.add_argument('words',nargs='*');[f.add_argument('--'+k) for k in ('category','room','mount','does')];f.add_argument('--free',action='store_true',help='only CC0');f.add_argument('--limit',type=int,default=20)
-    s=c.add_parser('space');s.add_argument('house');s.add_argument('folder',type=Path);s.add_argument('--add',default='');s.add_argument('--catalogue',choices=['near','only'],default='near');s.add_argument('--no-building',action='store_true');s.add_argument('--people',action='store_true');s.add_argument('--resident',action='append',default=[])
+    s=c.add_parser('space');s.add_argument('house');s.add_argument('folder',type=Path);s.add_argument('--add',default='');s.add_argument('--catalogue',choices=['near','only'],default='near');s.add_argument('--backend',action='store_true');s.add_argument('--no-building',action='store_true');s.add_argument('--people',action='store_true');s.add_argument('--resident',action='append',default=[])
     m=c.add_parser('models');m.add_argument('house')
     i=c.add_parser('item');i.add_argument('id');i.add_argument('folder',type=Path)
     a=p.parse_args();source=Source(a.source)
@@ -132,6 +165,9 @@ def main():
         lib={t['id']:t for t in json.loads((base/P/'catalogue.json').read_text('utf8'))['items']};used={i['asset'] for i in plan.get('items',[])};strange=sorted(used-set(lib))
         if strange:sys.exit('Not in the catalogue: '+', '.join(strange))
         jobs={P+lib[i]['glb']:P+lib[i]['glb'] for i in sorted(used) if not (base/P/lib[i]['glb']).exists()};size=fetch(far,jobs,base);out={'fetched':len(jobs),'mb':round(size/1048576,1),'things':len(used)}
+    elif a.backend:
+        if a.resident:raise SystemExit('With --backend nobody is put there beforehand: everyone moves in through addMyResident.')
+        out=backend(source,a.house,a.folder,[x for x in a.add.split(',') if x])
     else:out=space(source,a.house,a.folder,[x for x in a.add.split(',') if x],a.catalogue,a.people,a.resident,not a.no_building)
     if isinstance(out,list):print('\n'.join(json.dumps(o,ensure_ascii=False) for o in out))
     else:print(json.dumps(out,ensure_ascii=False,indent=1))

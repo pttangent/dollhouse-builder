@@ -27,6 +27,8 @@ export async function start(ui,editor) {
   document.head.append(Object.assign(el('link'),{rel:'stylesheet',href:new URL('together.css',import.meta.url).href}))
   const kinds=await looks()
   const url=new URL(location.href),id=url.searchParams.get('home')
+  // Kept by the server of a Space: one resident to each person, and the server knows who that is
+  const space=!id && 'space' in document.documentElement.dataset
   let key,state,stream,card={is:'none'},arranging=false,living=false,solo,secret,invite,draft={},shownPlan,offers=new Set(CHOICES)
   const label=k=>t(...NAMES[k])
   const colour=(p,part='coat')=>p.colours[part]??kinds[p.kind]?.colours[part]??'#cccccc'
@@ -42,10 +44,37 @@ export async function start(ui,editor) {
     return answer
   }
   const SAID={full:'房子满了。',slow_down:'一次太多了，过一分钟再试。',where:'那里站不下。',no_way:'走不过去。',nothing_for_it:'这间房子里没有可以做这件事的东西。',by_itself:'这件事要它自己想做才会做。',chosen:'主人已经选好要做什么了。',no_place:'位子都有人了。',idle:'对方现在没有在做什么。',moving:'对方正在走，等他停下来。',closed:'对方现在不收你的消息。',host_only:'只有主人可以这样做。',
-    key:'你已经不在这间房子里了。',no_house:'找不到这间房子，请检查链接。',name:'请写一个名字。',busy:'门口等的人太多了，晚点再来。',too_long:'太长了，请写短一点。',pass:'密码不对，或没有填。',no_agent:'你的 Muse 还没有连上。',errands:'Muse 手上的话太多了，等它来过再说。',self:'这是你自己。',no_building:'现在没有对你开放建造。',hands:'有人正在改房子，等一下再动。',empty:'先写点什么。'}
+    key:'你已经不在这间房子里了。',no_house:'找不到这间房子，请检查链接。',name:'请写一个名字。',busy:'门口等的人太多了，晚点再来。',too_long:'太长了，请写短一点。',pass:'密码不对，或没有填。',no_agent:'你的 Muse 还没有连上。',errands:'Muse 手上的话太多了，等它来过再说。',self:'这是你自己。',no_building:'现在没有对你开放建造。',guest:'访客只能看。',one_each:'你已经住在这里了，一人一个角色。',name_taken:'已经有人叫这个名字了。',not_yours:'那不是你的角色。',no_resident:'你还没有住进来。',hands:'有人正在改房子，等一下再动。',empty:'先写点什么。'}
   const sorry=e=>notice(SAID[e.code]??'没有成功，请再试一次。',e.message)
   const act=async(action,args={})=>{
-    try {return solo?solo.do(action,args):await ask('/do',{data:{action,args}})} catch(e) {sorry(e);return null}
+    try {return solo?solo.do(action,args):space?await inSpace(action,args):await ask('/do',{data:{action,args}})} catch(e) {sorry(e);return null}
+  }
+
+  // What the hand does on this page, in the words of the Space's own actions
+  async function call(name,args) {
+    const answer=await globalThis.dollhouseSpace[name](args)
+    if (!answer?.ok) throw Object.assign(Error(answer?.message??'No answer'),{code:answer?.code})
+    settle(answer)
+    return answer
+  }
+  const STATE={read:'reading',play:'gaming'}
+  async function inSpace(action,{what,to,text,...a}) {
+    if (!self()) return null
+    const change={do:()=>a.thing!=null?{use:a.thing}:a.with!=null?{join:a.with}:{status:STATE[what]??what},go:()=>({position:a}),say:()=>({say:text}),status:()=>({note:text}),
+      wave:()=>({gesture:{name:'wave',...(to?{to}:{})}}),emote:()=>({gesture:{name:what,...(to?{to}:{})}}),stop:()=>({stop:true}),leave:()=>({leave:true}),
+      look:()=>({...(a.name?{name:a.name}:{}),...(a.kind?{animal:a.kind}:{}),...(a.colours?{coat:a.colours}:{})})}[action]?.()
+    if (!change) return null
+    await call('updateMyResident',change)
+    const me=self()
+    return me?{kind:me.kind,colours:me.colours}:{left:true}
+  }
+  function settle(answer) {
+    // An older answer that arrives late changes nothing
+    if (state && answer.rev<state.room.rev) return
+    const me=answer.viewer.resident?.id??null
+    news.house({room:{id:'space',name:answer.house,rev:answer.rev},me,now:answer.now,guest:answer.viewer.guest,mayMoveIn:answer.viewer.can_move_in,
+      people:answer.residents.map(({animal,coat,note,...p})=>({...p,kind:animal,colours:coat,status:note,wanted:p.status})),
+      said:answer.said,log:answer.log,errands:[],mail:[],muted:[],agent:null,build:false})
   }
 
   // ---- at the door: a name and an animal
@@ -162,7 +191,7 @@ export async function start(ui,editor) {
   // Names stay as written, the rest follows the page's script
   function life(p) {
     if (!p.doing) return ''
-    const [zh,,en]=DOING[p.doing.what],own=s=>document.documentElement.lang==='zh-Hant'?hant(s):s,names=mates(p).map(q=>q.name)
+    const [zh,,en]=p.wanted==='tv'?['看电视','','watching television']:DOING[p.doing.what],own=s=>document.documentElement.lang==='zh-Hant'?hant(s):s,names=mates(p).map(q=>q.name)
     return names.length?t(own('和')+' '+names.join('、')+' '+own('一起'+zh),en+' with '+names.join(', ')):t(own(zh),en)
   }
   // Everything one can show with paws and face, folded away until wanted
@@ -223,7 +252,7 @@ export async function start(ui,editor) {
         out.push(b)
       }
       if (solo) out.push(primary(button(t('多一位居民','One more resident'),newcomer)),...(served?[button(t('开给朋友一起住','Open it to friends'),openHouse)]:[]))
-      else {
+      else if (!space) {
         if (me.host) out.push(primary(button(t('邀请朋友','Invite a friend'),()=>openCard({is:'door'}))))
         out.push(button(t('我的 Muse','My Muse'),()=>openCard({is:'agent'})))
       }
@@ -241,7 +270,7 @@ export async function start(ui,editor) {
     // Aloud to everyone, or a letter to one
     notes() {
       const to=who(card.to),tabs=el('div',null,'tabs')
-      if (!solo) for (const p of [null,...others()]) {
+      if (!solo && !space) for (const p of [null,...others()]) {
         const b=p?raw('button',p.name):el('button',t('大家','Everyone')),n=p && unread(p.id)
         b.onclick=()=>openCard({is:'notes',to:p?.id})
         pressed(b,(to?.id??null)===(p?.id??null))
@@ -250,7 +279,7 @@ export async function start(ui,editor) {
       }
       if (!to) {
         const said=(state.log??[]).filter(e=>e.kind==='said').slice(-20)
-        return [el('h2',t('对大家说','Say to everyone')),...(solo?[]:[tabs]),...(said.length?[talk(said.map(e=>({mine:e.who===state.me && !state.all,name:e.name,text:e.text})))]:[]),
+        return [el('h2',t('对大家说','Say to everyone')),...(solo || space?[]:[tabs]),...(said.length?[talk(said.map(e=>({mine:e.who===state.me && !state.all,name:e.name,text:e.text})))]:[]),
           writing('aloud',LIMITS.say,t('大家都听得到','Everyone hears this'),t('说','Say'),text=>act('say',{text}))]
       }
       const mail=state.mail.filter(m=>m.from===to.id || m.to===to.id),fresh=mail.filter(m=>m.to===state.me && !m.read).map(m=>m.id)
@@ -274,20 +303,23 @@ export async function start(ui,editor) {
         button(t('变回原来的颜色','Natural colours'),async()=>{if (await act('look',{colours:Object.fromEntries(PARTS.map(p=>[p,null]))})) memory.set('colours.'+me.kind,null)}),
         button(t('换角色','Change animal'),()=>outside(door({title:t('选一个角色','Choose your animal'),go:t('就是它','This one'),change:{name:me.name,kind:me.kind,colours:me.colours},
           done:({kind,colours})=>act('look',{kind,colours:{...Object.fromEntries(PARTS.map(p=>[p,null])),...colours}})}))),
-        ...(solo?[button(t('请它搬走','Move out'),()=>{if (confirm(t('让 '+me.name+' 搬走？','Let '+me.name+' move out?'))) {focus(null);solo.remove(me.id);openCard({is:'none'});if (solo.empty) newcomer()}})]:[button(t('我的 Muse','My Muse'),()=>openCard({is:'agent'}))]),
-        ...(me.host || solo?[]:[button(t('离开这里','Leave'),async()=>{if (confirm(t('离开后要重新受邀才能进来。','You will need a new invitation to come back.')) && await act('leave')) out()})])]
+        ...(solo?[button(t('请它搬走','Move out'),()=>{if (confirm(t('让 '+me.name+' 搬走？','Let '+me.name+' move out?'))) {focus(null);solo.remove(me.id);openCard({is:'none'});if (solo.empty) newcomer()}})]:space?[]:[button(t('我的 Muse','My Muse'),()=>openCard({is:'agent'}))]),
+        ...(me.host || solo?[]:[button(t('离开这里','Leave'),async()=>{if (space) {if (confirm(t('让 '+me.name+' 搬走？','Let '+me.name+' move out?')) && await act('leave')) {focus(null);openCard({is:'none'})};return} if (confirm(t('离开后要重新受邀才能进来。','You will need a new invitation to come back.')) && await act('leave')) out()})])]
     },
     // Somebody else: do something with them, or have the Muse pass a word on
     person() {
       const p=who(card.id)
       if (!p) return cards.house()
+      const about=()=>[raw('h2',p.name),...(life(p)?[raw('p',life(p))]:[]),...(p.status?[raw('p','「'+p.status+'」')]:[]),...thinks(p)]
+      if (!self()) return about()
       const box=el('div',null,'kinds'),say=(text,go,main)=>{const b=button(text,go);if (main) b.className='primary wide';box.append(b)}
       if (p.doing && !mates(p).includes(self())) say(t('一起'+DOING[p.doing.what][0],'Join in'),()=>act('do',{with:p.id}),true)
       say(t('走过去','Walk over'),()=>act('go',{person:p.id}))
-      say(t('击掌','High five'),()=>act('five',{to:p.id}))
+      if (!space) say(t('击掌','High five'),()=>act('five',{to:p.id}))
       say(t('挥手','Wave'),()=>act('wave',{to:p.id}))
       say(t('抱抱','Hug'),()=>act('emote',{what:'hug',to:p.id}))
       say(t('拍手','Clap'),()=>act('emote',{what:'clap',to:p.id}))
+      if (space) return [...about(),box,emotes(p.id)]
       if (!solo) say(t('写留言','Message'),()=>openCard({is:'notes',to:p.id}))
       const mine=(state.errands??[]).filter(e=>e.to===p.id).slice(-3),muted=state.muted.includes(p.id)
       const errand=solo || state.agent?writing('errand-'+p.id,LIMITS.errand,t('要跟他说什么？Muse 会用自己的话转告','What should your Muse pass on, in its own words?'),solo?t('复制','Copy'):t('交给 Muse','Give to Muse'),async text=>{
@@ -296,7 +328,7 @@ export async function start(ui,editor) {
         try {await navigator.clipboard.writeText(words);notice('已复制，贴给你的 Muse','Copied. Paste it to your Muse')} catch {notice('请手动选取复制','Select it and copy by hand')}
         return true
       }):button(t('先连接我的 Muse','Connect my Muse first'),()=>openCard({is:'agent'}))
-      return [raw('h2',p.name),...(life(p)?[raw('p',life(p))]:[]),...(p.status?[raw('p','「'+p.status+'」')]:[]),...thinks(p),box,emotes(p.id),
+      return [...about(),box,emotes(p.id),
         el('h3',t('请 Muse 传话','Let my Muse pass it on')),errand,
         ...(mine.length?[talk(mine.map(e=>({mine:true,text:e.text,small:e.done?t('传到了','Passed on')+(e.note?'：'+e.note:''):t('等 Muse 来拿','Waiting for your Muse')})))]:[]),
         ...(solo?[]:[button(muted?t('恢复接收','Unmute'):t('不收他的消息','Mute'),()=>act('mute',{who:p.id,on:!muted}))]),
@@ -375,7 +407,7 @@ export async function start(ui,editor) {
   // What goes through its head, as the bubble says it
   const clock=()=>Date.now()-state.got+state.now
   const thinks=p=>{const x=hud_.bubble(p,clock(),state.people);return x?[raw('p',x,'thinks')]:[]}
-  const hud_=hud({ui,DOING,SHOW,life,act,open:next=>openCard(card.is===next.is && !next.to?{is:'none'}:next),focus,pick:pid=>pick(pid),unread,offers:()=>offers,face})
+  const hud_=hud({ui,space,join:()=>joinSpace(),DOING,SHOW,life,act,open:next=>openCard(card.is===next.is && !next.to?{is:'none'}:next),focus,pick:pid=>pick(pid),unread,offers:()=>offers,face})
   // One in the middle of the picture. In a house of one's own that one also listens to the bar below.
   function focus(pid) {
     view.follow(pid)
@@ -437,6 +469,7 @@ export async function start(ui,editor) {
       .sort((a,b)=>b[1].screen.foot-a[1].screen.foot)[0]
     if (hit) return pick(hit[0])
     if (card.is!=='none' && ui.mobile.matches) return openCard({is:'none'})
+    if (space && !self()) return
     const at=view.point(e)
     if (at?.id) act('do',{thing:at.id})
     else if (at?.meta.kind==='floor') act('go',{at:at.at.toArray()})
@@ -476,7 +509,7 @@ export async function start(ui,editor) {
   // Living: walls are lines on the floor and the day outside is the day in here. Building: the whole workshop.
   function mode(on) {
     if (!on && !open) return
-    if (on && !id && !solo) return moveIn()
+    if (on && !id && !solo && !space) return moveIn()
     living=on
     ui.visiting=on
     editor.cancel()
@@ -492,7 +525,7 @@ export async function start(ui,editor) {
       if (view.shot.view!=='dollhouse') ui.run('look',{view:'dollhouse'})
       stage.append(names,panel)
       hud_.on()
-      if (solo) {solo.plan(ui.plan);settled();solo.start()} else send()
+      if (solo) {solo.plan(ui.plan);settled();solo.start()} else if (!space) send()
       if (state) {label3d();draw()}
     } else {
       view.follow(null)
@@ -508,6 +541,28 @@ export async function start(ui,editor) {
     dispatchEvent(new Event('resize'))
   }
   const settled=()=>{try {offers=new Set(solo.ways().activities.map(x=>x.what))} catch {offers=new Set(CHOICES)}}
+  function joinSpace() {
+    outside(door({title:t('住进来','Move in'),text:t('一人一个角色。只有你能控制它。','One resident each. Only you can move yours.'),go:t('搬进来','Move in'),change:null,fresh:true,
+      async done({name,kind,colours}) {
+        await call('addMyResident',{name,animal:kind,coat:colours})
+        focus(state.me)
+        openCard({is:'none'})
+      }}))
+  }
+  // Ask the server again and again: a Space has no line that stays open
+  async function live_() {
+    open=false
+    live.hidden=build.hidden=divider.hidden=true
+    stage.append(modes)
+    mode(true)
+    for (let n=0;!globalThis.dollhouseSpace && n<60;n++) await new Promise(r=>setTimeout(r,200))
+    if (!globalThis.dollhouseSpace) return wait(t('连不上这间房子','This house cannot be reached'),t('关掉再打开一次。如果还是这样，请告诉做这间房子的人。','Close it and open it again. If it stays like this, tell whoever made this house.'))
+    try {offers=new Set(map(ui.plan,{items:[...ui.assets.values()]}).activities.map(x=>x.what))} catch {}
+    for (let missed=0;;) {
+      if (!document.hidden) try {await call('getResidents',{});missed=0} catch {if (++missed===3) notice('重新连线中…','Reconnecting…')}
+      await new Promise(r=>setTimeout(r,Math.min(15000,1500*2**Math.min(4,missed))))
+    }
+  }
   // A house of one's own: whoever moves in stays, in this browser
   function moveIn(those) {
     if (!ui.plan.rooms.length) return notice('先盖一个房间','Build a room first')
@@ -566,6 +621,7 @@ export async function start(ui,editor) {
         const m=state.mail.findLast(m=>m.to===state.me)
         if (!(card.is==='notes' && card.to===m.from)) notice(m.fromName+' 传来消息',m.fromName+' sent a message')
       }
+      if (card.is==='me' && !self()) {card={is:'none'};panel.classList.remove('open');view.lift(0)}
       if (solo && !living) return
       label3d()
       view.people.show(state.people,state.now)
@@ -634,6 +690,7 @@ export async function start(ui,editor) {
   })
   setInterval(()=>state && living && !document.hidden && label3d(),1000)
   $('#language').addEventListener('click',()=>{if (state && living) draw()})
+  if (space) {live_();return}
   if (!id) {
     stage.append(modes)
     mode(false)

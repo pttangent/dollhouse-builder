@@ -119,6 +119,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
   const ground=backdrop(scene,lib), reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const walk=walker(canvas,camera,request,point,()=>edits?.('look',{view:'dollhouse'}))
   let slid=0
+  const dark=new T.Color(0)
   const swings=new Map()
   const kept=new Set(),fans=new Map(), fading=new Map(), people=crowd(residents,request,{
     // How high something is at a point, from the thing as it is drawn
@@ -128,6 +129,13 @@ export function createView(canvas,core,catalogue,finishes,ui) {
       drop.layers.enableAll()
       const seen=drop.intersectObjects(objects.children.filter(o=>o.meta?.ids?.includes(id)),false).filter(h=>h.object.meta.ids[h.instanceId??0]===id)
       return seen[0]?.point.y
+    },
+    // The lamps of the room at a point, as the furniture there gets them. By day the coats have light enough.
+    lit([x,y,z]) {
+      const l=plan.levels.reduce((b,l)=>Math.abs(l.y-y)<Math.abs(b.y-y)?l:b),r=plan.rooms.find(r=>r.level===l.id && inside([x,z],r.poly)),u=lights?.get(r?.id)
+      if (!u) return dark.setScalar(0)
+      const {x:cx,y:cy,z:cz}=u.centre.value,far=(cx-x)**2+(cy-y-.6)**2+(cz-z)**2
+      return dark.copy(light.whole(u.pool.value)).multiplyScalar(1/(1+far)).add(light.whole(u.spill.value)).multiplyScalar(3*(1-day))
     },
     thing(id) {
       kept.add(id)

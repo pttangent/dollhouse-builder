@@ -1,4 +1,4 @@
-{"version":1,"kb":4912,"files":[
+{"version":1,"kb":4926,"files":[
 "LICENSE",
 "LICENSE-ASSETS.md",
 "NOTICE",
@@ -47,6 +47,7 @@
 "web/core/people.js",
 "web/core/place.js",
 "web/core/plan.js",
+"web/core/residents.js",
 "web/core/resolve.js",
 "web/core/roof.js",
 "web/core/roomlight.js",

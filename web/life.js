@@ -20,7 +20,7 @@ export const icon=k=>{
   s.append(p)
   return s
 }
-export function hud({ui,DOING,SHOW,life,act,open,focus,pick,unread,offers,face}) {
+export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,offers,face}) {
   const {$,el,t,button,pressed,view}=ui,root=el('div'),people=el('div',null,'people'),corner=el('div',null,'corner'),bar=el('div',null,'states'),foot=el('div',null,'foot'),faces=new Map()
   root.id='life'
   const own=s=>document.documentElement.lang==='zh-Hant'?hant(s):s
@@ -74,7 +74,12 @@ export function hud({ui,DOING,SHOW,life,act,open,focus,pick,unread,offers,face})
   more.className='round'
   whole.append(icon('whole'),el('span',t('看全部','See all')))
   more.append(icon('more'),el('span',t('居民与邀请','Residents')),waiting)
-  people.append(whole,more)
+  // In a Space nobody is asked in from here: whoever comes with their own name moves in
+  const move=button(t('住进来','Move in'),()=>join())
+  move.className='round primary'
+  move.hidden=true
+  people.append(whole,...(space?[move]:[more]))
+  if (space) foot.hidden=whole.hidden=latest.hidden=true
   root.append(people,corner,foot)
 
   function update(state) {
@@ -100,6 +105,7 @@ export function hud({ui,DOING,SHOW,life,act,open,focus,pick,unread,offers,face})
       b.classList.toggle('mine',p.id===state.me)
     }
     whole.hidden=!view.following
+    if (space) {move.hidden=!state.mayMoveIn;foot.hidden=!state.me}
     const knocks=state.knocks?.length??0
     waiting.textContent=knocks||''
     waiting.hidden=!knocks

@@ -50,6 +50,34 @@ python3 pull.py space 房子的id ./home-new --resident 名字:動物id
 - `python3 dh.py render` 自己先看圖。缺模型時它會列出缺哪些，跑 `python3 kit/pull.py models house.json` 補齊
 - 你的瀏覽器連不到自己電腦的 localhost，不要承諾本機截圖
 
+## 兩種 Space
+
+- **只給一個人看**：靜態 Space，照下面「做成 Space」做。住戶存在每個人自己的瀏覽器裡，別人看不到，誰都能改。
+- **很多人各有自己的角色**：要有伺服器的 Space（fullstack）。不要用靜態版假裝。照「一人一角色」做。
+
+## 一人一角色（有伺服器的 Space）
+
+```bash
+python3 pull.py space house.json ./home-new --backend
+```
+
+得到 `page/`（頁面）、`server/src/`（三個動作、資料表、身分）、`client/src/bridge.ts`。約 39 MB，八隻動物都在裡面。照資料夾裡的 README.md 接起來。
+
+- 房子一開始是空的。不要預放任何人，也不要替別人加。你自己也用 `addMyResident` 住進來
+- 動作只有 `getResidents`、`addMyResident`、`updateMyResident`。身分只看主機驗證過的 `ctx.viewer`，不看名字
+- **`server/src/identity.ts` 一定要對過**：拿它和你裝的 SDK 型別、和已經能用的 Space（例如兩個人的小屋）比。同一個人換手機、換電腦、由他的 Muse 來，都要是同一個身分；不同的人一定不同；分不出來就當訪客
+- 人和他的 Muse 是同一個身分，共用一隻。主人也一樣，沒有特權
+- 沒有的東西照實說：動物不能穿衣服，沒有嘴巴做的表情，耳朵的毛不能改。能改的是八種動物和毛色、淺色、花紋、眼睛
+
+交給人之前，用三個不同的帳號真的試過，把每一項的回答貼出來：
+
+1. `list_actions` 看得到三個動作
+2. 空房子沒有頭像，右上有時間，沒有邀請和建造
+3. 加自己、改自己：`ok` 是 true
+4. 改別人 `not_yours`、加第二隻 `one_each`、用別人的名字 `name_taken`、訪客寫入 `guest`
+5. 換一個人開新對話：看得到大家，改不了別人
+6. 關掉再開，大家還在
+
 ## 做成 Space
 
 - 只留小屋本體全螢幕，不要自加頭像、標題、說明 UI。CREDITS.txt 留在資料夾，不在頁面展示

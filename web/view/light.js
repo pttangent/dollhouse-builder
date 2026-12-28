@@ -61,6 +61,8 @@ export function studio(scene,renderer,small,...groups) {
     sky.intensity=baseSky*(1-blend)
     for (const [colour,base] of pooled) colour.copy(base).multiplyScalar(1-blend)
   }
+  // What a room gives before the finer light takes over
+  light.whole=colour=>pooled.get(colour)??colour
   return light
   function light(plan,bounds,lights,resolved,bake) {
     const {sun:state,day,direct,levels}=light.state=lighting(plan,resolved,small)
