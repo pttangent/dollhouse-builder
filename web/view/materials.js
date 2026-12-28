@@ -1,11 +1,12 @@
 import * as T from 'three'
+import {home} from '../data.js'
 import {bounceShader} from './indirect.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {sprays} from './painted.js'
 import {flatten,stylise,sheetBlur} from './look.js'
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 
-export const base = new URL('./public/', document.baseURI)
+export const base = new URL('public/',home)
 const draco=new DRACOLoader().setDecoderPath(new URL('../vendor/jsm/libs/draco/gltf/',import.meta.url).href)
 export const models=new GLTFLoader().setDRACOLoader(draco)
 const pictures=new T.TextureLoader()

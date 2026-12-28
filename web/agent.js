@@ -1,6 +1,6 @@
 import {attribution,creditText,cc0} from './core/credits.js'
 import {creditPNG} from './png.js'
-import {readBytes,readJSON} from './data.js'
+import {home,own,readBytes,readJSON} from './data.js'
 import * as core from './core/index.js'
 import {roomsToPhotograph} from './core/describe.js'
 import {lampsAt} from './core/design/daylight.js'
@@ -442,7 +442,7 @@ export async function start(view,{catalogue,finishes,plan:initial}){
       return proposal
     }
     if(name==='houses'){
-      const {houses}=await request(new URL('plans/houses.json',page()).href)
+      const {houses}=await request(new URL('plans/houses.json',home).href)
       return {houses,hint:'Open one with ?plan=plans/<id>.json or set(). Drafts: examples/houses/<id>.json in the repository.'}
     }
     if(name==='describe') return {text:core.describe(plan,catalogue)}
@@ -519,7 +519,7 @@ export async function start(view,{catalogue,finishes,plan:initial}){
   // These go through set(), so that a shared house sees one change
   for(const name of ['build','mend']) api[name]=async(value={})=>{
     try{
-      const sets=name==='build'?await request(new URL('public/sets.json',page()).href).catch(()=>[]):[]
+      const sets=name==='build'?await request(new URL('public/sets.json',home).href).catch(()=>[]):[]
       const made=name==='build'?core.arrange(value,{catalogue:assets,sets}):core.mend(plan,{catalogue:assets})
       if(made.error) fail(made.error,'Look at a draft in examples/houses/, or read "Write a draft" in llms.txt.')
       const result=await api.set(made.plan),{plan:_,problems:found,...rest}=made
@@ -533,8 +533,7 @@ export async function start(view,{catalogue,finishes,plan:initial}){
     if(url.hash.startsWith('#p=')) plan=read(await unpack(url.hash.slice(3)))
     else if(source) plan=read(await request(new URL(source,url).href))
     else if(initial) plan=read(initial)
-    else if(win.location?.href&&doc?.baseURI&&assets.length&&url.protocol.startsWith('http')&&!url.searchParams.has('empty'))
-      plan=read(await request('plans/studio.json'))
+    else if(win.location?.href&&doc?.baseURI&&assets.length&&!url.searchParams.has('empty')) plan=read(await own('plans/studio.json'))
   }catch(e){loadError=error(e)}
   Object.defineProperty(api,'revision',{get:()=>revision})
   win.house=api

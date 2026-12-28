@@ -1,6 +1,6 @@
 import {ask} from '../ask.js'
 import {empty,normalize,suggest} from '../../core/index.js'
-import {readJSON} from '../../data.js'
+import {home,own} from '../../data.js'
 
 export function readyRoom(use,name,catalogue){
   const room={id:'home',use,name,poly:[[0,0],[5,0],[5,4],[0,4]]}
@@ -30,12 +30,12 @@ export function starters(ui,editor){
     if(shown) return
     shown=true
     try{
-      const {houses}=await readJSON(await fetch('./plans/houses.json'),2**20)
+      const {houses}=await own('plans/houses.json')
 
       box.replaceChildren(...houses.map(h=>{
         const b=Object.assign(document.createElement('button'),{type:'button',className:'show-house'})
         b.dataset.house=h.id
-        const picture=Object.assign(new Image(480,320),{src:'./'+h.picture,alt:'',loading:'lazy'})
+        const picture=Object.assign(new Image(480,320),{src:new URL(h.picture,home).href,alt:'',loading:'lazy'})
         const name=Object.assign(document.createElement('strong'),{textContent:t(h.zh,h.en)})
         const size=Object.assign(document.createElement('span'),{textContent:h.area+' m² · '+t(h.floors+' 层',h.floors+(h.floors>1?' floors':' floor'))})
         const words=Object.assign(document.createElement('small'),{textContent:t(h.words.zh,h.words.en)})
@@ -43,7 +43,7 @@ export function starters(ui,editor){
         b.onclick=async()=>{
           b.disabled=true
           try{
-            const plan=await readJSON(await fetch('./'+h.plan),4*2**20)
+            const plan=await own(h.plan)
             if((await run('set',{...plan,name:t(h.zh,h.en)})).ok) dialog.close()
           }catch{notice('这间没有打开，请再试一次','This house did not open. Try again')}
           b.disabled=false

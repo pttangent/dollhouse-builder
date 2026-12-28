@@ -33,7 +33,7 @@ export function backdrop(scene,lib) {
   const sky=new T.Mesh(new T.SphereGeometry(1,32,18),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,uniforms,
     vertexShader:`varying float elevation;
-      void main(){elevation=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      void main(){elevation=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,
     fragmentShader:`varying float elevation;uniform vec3 paper,zenith;
       void main(){
         gl_FragColor=vec4(mix(paper,zenith,smoothstep(.0,.8,elevation)),1.);
@@ -90,7 +90,8 @@ export function backdrop(scene,lib) {
   }
   function camera(cam,day) {
     sky.position.copy(cam.position)
-    sky.scale.setScalar(cam.far*.94)
+    // From straight above it has to reach the corners, however far out one goes
+    sky.scale.setScalar(cam.isOrthographicCamera?Math.hypot(cam.right-cam.left,cam.top-cam.bottom)/cam.zoom:cam.far*.94)
     uniforms.sunUp.value=day
     uniforms.paper.value.setRGB(.012,.024,.06).lerp(cosy?new T.Color(.55,.66,.68):new T.Color(1.75,1.63,1.44),day)
     uniforms.zenith.value.setRGB(.004,.009,.034).lerp(cosy?new T.Color(.30,.52,.70):new T.Color(.72,1.03,1.55),day)

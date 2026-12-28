@@ -1,3 +1,6 @@
+// Where the page's own files are. Beside these scripts and not beside the address: inside another app's page the address is about:srcdoc.
+export const home=/^https?:/.test(import.meta.url)?new URL('./',import.meta.url):new URL(globalThis.document?.baseURI??'http://localhost/')
+
 // Count decoded bytes too. A short link or compressed reply can expand far past its wire size.
 export async function readBytes(stream,limit){
   const reader=stream.getReader(),chunks=[]
@@ -19,4 +22,16 @@ export async function readJSON(response,limit){
   if(!response.body?.getReader) return response.json()
   const bytes=await readBytes(response.body,limit)
   return JSON.parse(new TextDecoder().decode(bytes))
+}
+
+// A file of the page itself. The network can fail for a moment, so ask three times.
+export async function own(path,limit=4*1024**2){
+  for(let n=0;;n++) try{
+    const r=await fetch(new URL(path,home))
+    if(!r.ok) throw Error(String(r.status))
+    return await readJSON(r,limit)
+  }catch(e){
+    if(n>1) throw Error(path+' · '+e.message)
+    await new Promise(done=>setTimeout(done,400*3**n))
+  }
 }

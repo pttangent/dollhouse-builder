@@ -1,5 +1,6 @@
 import {CHOICES,EMOTES,KINDS,LIMITS,PARTS,map} from './core/people.js'
 import {hant} from './core/hant.js'
+import {own} from './data.js'
 import {looks} from './view/people.js'
 import {alone} from './core/alone.js'
 import {face} from './view/portrait.js'
@@ -649,7 +650,7 @@ export async function start(ui,editor) {
       get state() {return state && {people:state.people.map(({id,name,kind,status,mode,doing,level})=>({id,name,kind,status,mode,doing:doing?.what,level})),log:state.log}}
     }
     // A house that was given its residents opens with them at home
-    const {residents,building:may}=served?{}:await fetch('plans/houses.json').then(r=>r.json()).catch(()=>({}))
+    const {residents,building:may}=served?{}:await own('plans/houses.json').catch(()=>({}))
     if (residents?.length && ui.plan.rooms.length) moveIn(residents)
     if (may===false) building(false)
     return

@@ -8,6 +8,7 @@ import {editing} from './edit.js'
 import {catalogueDrawer} from './catalogue.js'
 import {files} from './files.js'
 import {starters} from './build/start.js'
+import {own} from '../data.js'
 import {tryLiving} from './build/round.js'
 import {handCommands} from './build/commands.js'
 
@@ -268,9 +269,33 @@ async function main() {
   panel('catalogue',mobile.matches)
   await start(view,{catalogue,finishes})
   handCommands(window.house,catalogue)
+  const {loadError}=await window.house.help()
+  if (loadError) await missing(loadError)
   if (plan && !plan.rooms.length && !mobile.matches) panel('build')
   // Building or living. Where together/ serves the page, several people can share one house.
   await (await import('../together.js')).start(ui,editor)
+}
+// The house could not be read. Say so: an empty plot looks like a broken page, or like a house that was lost.
+function missing({error}) {
+  const card=el('div'),words=el('small',error),again=button(t('再试一次','Try again'))
+  card.id='missing'
+  card.setAttribute('role','alert')
+  again.className='primary'
+  card.append(el('h2',t('房子没有载入','The house did not load')),words,again)
+  document.body.append(card)
+  document.documentElement.dataset.house='missing'
+  return new Promise(done=>{
+    const stop=()=>{card.remove();delete document.documentElement.dataset.house;clearInterval(watch);done()}
+    // An agent may bring the house by itself
+    const watch=setInterval(()=>{if (plan?.rooms.length) stop()},300)
+    again.onclick=async()=>{
+      again.disabled=true
+      try {await run('set',await own('plans/studio.json'))} catch(e) {words.textContent=e.message}
+      again.disabled=false
+    }
+    // A link that is damaged: this page still has its own house, or an empty plot to begin on
+    if (/[#&]p=|[?&]plan=/.test(location.href)) card.append(button(t('从空地开始','Start on an empty plot'),stop))
+  })
 }
 main().catch(e=>{
   console.error(e)
