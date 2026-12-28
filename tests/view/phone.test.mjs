@@ -55,7 +55,7 @@ test('a single long frame cannot switch levels and recovery drops just one',()=>
   assert.equal(textureBytes(tex),16)
 })
 
-test('four concurrent loads, rooms first, largest models next, removed assets released',async()=>{
+test('four concurrent loads, largest models first, finishes after them, removed assets released',async()=>{
   const active=[],started=[],disposed=[],lib=library([{id:'wall',map:'wall.webp'}],{capabilities:{getMaxAnisotropy:()=>1}},()=>{})
   const original=models.loadAsync,texture=T.TextureLoader.prototype.loadAsync
   function run(url) {
@@ -72,7 +72,7 @@ test('four concurrent loads, rooms first, largest models next, removed assets re
     for (let i=1;i<=7;i++) lib.load({id:i,glb:'full'+i,glb_small:'small'+i,size:[i,1,1]})
     lib.finish({finish:'wall'})
     await new Promise(setImmediate)
-    assert.deepEqual(started,['wall.webp','small7','small6','small5'])
+    assert.deepEqual(started,['small7','small6','small5','small4'])
     lib.retain(new Set([1,2,3,4,5]),new Set())
     while (active.length) {
       assert.ok(active.length<=4)
@@ -81,7 +81,7 @@ test('four concurrent loads, rooms first, largest models next, removed assets re
     }
     await lib.ready()
     assert.deepEqual(disposed,['small7','small6'])
-    assert.equal(started.at(-1),'small1')
+    assert.deepEqual(started.slice(-2),['small1','wall.webp'])
     lib.retain(new Set(),new Set(),new Set())
     assert.equal(disposed.length,7)
   } finally {models.loadAsync=original;T.TextureLoader.prototype.loadAsync=texture}

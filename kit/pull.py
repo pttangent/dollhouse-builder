@@ -127,9 +127,13 @@ def space(source,house,folder,add,catalogue,people,residents,building=True,layou
             if ref=='three':line.append('vendor/three.module.js')
             elif ref.startswith('three/addons/'):line.append('vendor/jsm/'+ref[13:])
             elif ref.startswith('.'):line.append(posixpath.normpath(posixpath.join(posixpath.dirname(b),ref)))
+    # What the house needs at once in one file: some doors turn a hundred requests away, and then the furniture stays a gray box.
+    mine={i['asset'] for i in plan.get('items',[])};first=['public/catalogue.json','public/finishes.json','public/sets.json','public/people/kinds.json','plans/studio.json','plans/houses.json','public/people/moves.bin']
+    first+=['public/'+things[i][k] for i in sorted(mine) for k in ('glb_soft','glb_small') if things[i].get(k)]+['public/'+things[i]['glb'] for i in sorted(mine) if not things[i].get('glb_small')]
+    first+=['public/'+(f.get('map_small') or f['map']) for f in (known.get(g,{}) for g in sorted(surfaces(plan,known)|{'ceiling','trim-white','plaster-white','ground'})) if f.get('map')]
     ahead=''.join(f'  <link rel="modulepreload" href="./{b}">\n' for b in seen)
     html=(folder/'index.html').read_text('utf8')
-    for a,b in (('<body>','<body>\n  <div id="waiting"><i></i><p></p><button type="button" class="primary" hidden></button><button type="button" hidden></button></div>\n  <script src="./waiting.js"></script>'),('</head>','  <link rel="stylesheet" href="./together.css">\n'+ahead+'</head>')):
+    for a,b in (('<html ','<html data-light data-pack '),('<body>','<body>\n  <div id="waiting"><i></i><p></p><button type="button" class="primary" hidden></button><button type="button" hidden></button></div>\n  <script src="./waiting.js"></script>'),('</head>','  <link rel="stylesheet" href="./together.css">\n  <link rel="preload" as="fetch" crossorigin href="./pack.bin">\n'+ahead+'</head>')):
         if html.count(a)!=1:raise SystemExit('index.html has changed: '+a)
         html=html.replace(a,b)
     (folder/'index.html').write_text(html,'utf8');(folder/'waiting.js').write_bytes(source.read('kit/space/waiting.js'))
@@ -141,6 +145,10 @@ def space(source,house,folder,add,catalogue,people,residents,building=True,layou
         if pic:(folder/f'{at}.{kind}').write_bytes(pic);entry['picture']=f'{at}.{kind}'
         shelf.append(entry)
     write('plans/houses.json',{'houses':shelf,'residents':live,**({} if building else {'building':False})});write('public/people/kinds.json',kinds)
+    listed,at,body={},0,[]
+    for p in dict.fromkeys(first):
+        if (folder/p).exists():b=(folder/p).read_bytes();listed[p]=[at,len(b)];at+=len(b);body.append(b)
+    head=json.dumps(listed,separators=(',',':')).encode();(folder/'pack.bin').write_bytes(len(head).to_bytes(4,'little')+head+b''.join(body))
     credit={}
     for a in [things[i] for i in sorted(used)]+[known[g] for g in sorted(ground) if g in known]:
         nc=a['licence']!='CC0' or a['id'][:3] in ('dc-','dh-','fs-');credit.setdefault((a.get('source',''),a.get('credit',''),a['licence'] if a['licence']!='CC0' or not nc else 'CC BY-NC 4.0',a.get('url','')),[]).append(a['id'])

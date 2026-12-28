@@ -275,11 +275,7 @@ export async function start(ui,editor) {
     },
     events() {
       const list=(state.log??[]).map(e=>[e,hud_.told(e)]).filter(([,x])=>x).reverse(),box=el('div',null,'events')
-      for (const [e,x] of list) {
-        const row=el('p'),at=new Date(e.at)
-        row.append(raw('small',String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')),raw('span',x))
-        box.append(row)
-      }
+      box.append(...hud_.line(list.map(([e])=>e)))
       return [el('h2',t('刚刚发生的事','What happened')),list.length?box:el('p',t('还没有什么事。','Nothing yet.'))]
     },
     // Aloud to everyone, or a letter to one
@@ -576,7 +572,8 @@ export async function start(ui,editor) {
     if (!globalThis.dollhouseSpace) return wait(t('连不上这间房子','This house cannot be reached'),t('关掉再打开一次。如果还是这样，请告诉做这间房子的人。','Close it and open it again. If it stays like this, tell whoever made this house.'))
     try {offers=new Set(map(ui.plan,{items:[...ui.assets.values()]}).activities.map(x=>x.what))} catch {}
     for (let missed=0;;) {
-      if (!document.hidden) try {await call('getResidents',{});missed=0} catch {if (++missed===3) notice('重新连线中…','Reconnecting…')}
+      // Once in any case: a page may be opened behind another
+      if (!document.hidden || !state) try {await call('getResidents',{});missed=0} catch {if (++missed===3) notice('重新连线中…','Reconnecting…')}
       await new Promise(r=>setTimeout(r,Math.min(15000,1500*2**Math.min(4,missed))))
     }
   }

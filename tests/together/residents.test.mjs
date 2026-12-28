@@ -144,7 +144,7 @@ test('the kit gives a page and a server that belong together',async()=>{
     let row
     const h=rules.household({...house,store:{read:async()=>row,write:async(rev,data)=>(row={rev:rev+1,data},true)}})
     assert.ok((await h.addMyResident('A',{name:'A',animal:'golden',status:'eat'})).ok)
-    assert.match(readFileSync(to+'/page/index.html','utf8'),/<html data-space /)
+    assert.match(readFileSync(to+'/page/index.html','utf8'),/<html data-space data-light data-pack /)
     // Whatever animal somebody chooses, it is in the folder
     assert.doesNotMatch(readFileSync(to+'/page/public/people/kinds.json','utf8'),/https:/)
     assert.throws(()=>py('space','pocket-court',join(dir,'b'),'--backend','--resident','A:golden'))

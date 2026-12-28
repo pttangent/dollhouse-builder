@@ -9,7 +9,7 @@ from .package import ROOT, require, parse
 
 MODULES = (
     'view/indirect.js','view/painted.js','view/look.js','vendor/LICENSE-draco',
-    'data.js','view/bake.js','view/materials.js','view/geometry.js',
+    'data.js','view/unpack.js','view/bake.js','view/materials.js','view/geometry.js',
     'vendor/LICENSE-three','vendor/three.core.js','vendor/three.module.js',
     'vendor/jsm/loaders/GLTFLoader.js','vendor/jsm/loaders/DRACOLoader.js',
     'vendor/jsm/utils/SkeletonUtils.js','vendor/jsm/utils/BufferGeometryUtils.js',

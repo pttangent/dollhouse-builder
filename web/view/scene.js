@@ -88,6 +88,8 @@ export function posePreview({items,rooms,objects,house,garden,fans},next,opts,re
 
 export function createView(canvas,core,catalogue,finishes,ui) {
   const small=matchMedia('(max-width:720px), (pointer:coarse)').matches
+  // A page that somebody else's app serves loads as a phone does, on every screen: fewer files, small pictures, no second set of models
+  const light_=small || 'light' in (globalThis.document?.documentElement?.dataset ?? {})
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
   if (renderer.info) renderer.info.autoReset=false
   let shadowCalls=0,shadowTriangles=0,frameMs=0
@@ -115,7 +117,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
   }
   const assets=new Map(catalogue.items.map(a=>[a.id,a]))
   const cube=new T.BoxGeometry(), proxy=new T.MeshStandardMaterial({color:0xc9b8a4})
-  const camera=rig(canvas,request), lib=library(finishes,renderer,loaded,ui.progress,small)
+  const camera=rig(canvas,request), lib=library(finishes,renderer,loaded,ui.progress,light_)
   const ground=backdrop(scene,lib), reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const walk=walker(canvas,camera,request,point,()=>edits?.('look',{view:'dollhouse'}))
   let slid=0
@@ -506,7 +508,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
   function detail(cam) {
     checkDetail=false
     const next=new Set()
-    if (!small && quality.rank===2 && !bake) {
+    if (!light_ && quality.rank===2 && !bake) {
       const frustum=new T.Frustum().setFromProjectionMatrix(new M().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
       for (const o of objects.children) if (o.layers.isEnabled(0)) for (const id of o.meta.ids) {
         if (next.has(id)) continue

@@ -26,18 +26,32 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
   const own=s=>document.documentElement.lang==='zh-Hant'?hant(s):s
   const raw=(tag,text,cls)=>{const e=el(tag,text,cls);e.dataset.raw='';return e}
   // ---- top right: the time of whoever looks on, and what happened last
-  const time=el('strong'),day=el('small'),when=el('div',null,'when'),latest=button('',()=>open({is:'events'}))
+  const when=el('div',null,'when'),latest=button('',()=>open({is:'events'}))
   latest.className='latest'
   latest.dataset.raw=''
-  when.append(time,day)
+  latest.setAttribute('aria-label',t('刚刚发生的事','What happened'))
+  when.setAttribute('role','img')
+  const drawn=(name,set)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for (const [k,v] of Object.entries(set)) e.setAttribute(k,v);return e}
+  const dial=drawn('svg',{viewBox:'-50 -50 100 100','aria-hidden':'true'}),hand=(cls,from,to)=>drawn('line',{class:cls,x1:0,y1:from,x2:0,y2:to})
+  for (let k=0;k<12;k++) dial.append(drawn('line',{class:k%3?'tick':'tick main',x1:0,y1:-42,x2:0,y2:k%3?-38:-34,transform:`rotate(${k*30})`}))
+  const short=hand('hour',5,-22),long=hand('minute',6,-34)
+  dial.append(short,long,drawn('circle',{r:3.2}))
+  when.append(dial)
   corner.append(when,latest)
+  const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
+  // One event after the other along a line, the newest on top
+  const line=list=>list.map(e=>{const row=el('p');row.append(raw('small',clock(new Date(e.at))),raw('span',told(e)));return row})
   let minute
   function tick(force) {
     const now=new Date(),m=now.getHours()*60+now.getMinutes()
     if (m===minute && !force) return
     minute=m
-    time.textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')
-    day.textContent=now.toLocaleDateString(document.documentElement.lang==='en'?'en':'zh-Hant',{month:'short',day:'numeric',weekday:'short'})
+    short.setAttribute('transform',`rotate(${m/2})`)
+    long.setAttribute('transform',`rotate(${m%60*6})`)
+    // Ten in the morning and ten at night look the same on a dial, so the dial is dark at night
+    when.classList.toggle('night',m<360 || m>=1080)
+    when.title=clock(now)+' · '+now.toLocaleDateString(document.documentElement.lang==='en'?'en':'zh-Hant',{month:'short',day:'numeric',weekday:'short'})
+    when.setAttribute('aria-label',when.title)
     // The sun outside this house stands where it stands outside the window
     view.hour(m/60)
   }
@@ -51,7 +65,7 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
     if (kind==='status' && e.text) return name+t(zh('：')+'「'+e.text+'」',': “'+e.text+'”')
     if (kind==='gesture' && e.gesture==='five') return t(name+' '+zh('和')+' '+e.to_name+' '+zh('击掌'),name+' and '+e.to_name+' high-five')
     if (kind==='gesture' && e.gesture==='wave') return e.to_name?t(name+' '+zh('向')+' '+e.to_name+' '+zh('挥手'),name+' waves to '+e.to_name):t(name+' '+zh('挥手'),name+' waves')
-    if (kind==='gesture') {const s=SHOW[e.gesture];return s && t(name+' '+zh(s[0]),name+': '+s[1])}
+    if (kind==='gesture') {const s=SHOW[e.gesture];return s && (e.to_name?t(name+' '+zh('对')+' '+e.to_name+' '+zh(s[0]),name+' to '+e.to_name+': '+s[1]):t(name+' '+zh(s[0]),name+': '+s[1]))}
     if (kind==='look') return t(name+' '+zh('换了样子'),name+' has a new look')
     if (kind==='house') return t(zh('房子重新布置过了'),'The house was rearranged')
   }
@@ -81,6 +95,13 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
   people.append(whole,...(space?[move]:[more]))
   if (space) foot.hidden=whole.hidden=latest.hidden=true
   root.append(people,corner,foot)
+
+  // Names and what they do where there is room for them. Where there is not, the faces alone.
+  function fit() {
+    const w=root.clientWidth,h=root.clientHeight
+    people.classList.toggle('slim',w>0 && (w<600 || (faces.size+1)*46>h-190))
+  }
+  new ResizeObserver(fit).observe(root)
 
   function update(state) {
     for (const [id,b] of faces) if (!state.people.some(p=>p.id===id)) {b.remove();faces.delete(id)}
@@ -119,13 +140,14 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
     const n=state.all?0:unread()
     notes.textContent=n||''
     notes.hidden=!n
-    const last=(state.log??[]).findLast(e=>told(e))
-    latest.textContent=last?told(last):''
-    latest.hidden=!last
+    const last=(state.log??[]).filter(e=>told(e)).slice(-3).reverse()
+    latest.replaceChildren(...line(last))
+    latest.hidden=!last.length
+    fit()
   }
   let timer
   return {
-    root,update,told,own,raw,
+    root,update,told,own,raw,line,
     // Over a head: what it said, else what it thinks
     bubble(p,now,all) {
       const x=thought(p,now,all)

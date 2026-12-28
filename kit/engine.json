@@ -1,4 +1,4 @@
-{"version":1,"kb":4935,"files":[
+{"version":1,"kb":4943,"files":[
 "LICENSE",
 "LICENSE-ASSETS.md",
 "NOTICE",
@@ -237,6 +237,7 @@
 "web/view/soften.js",
 "web/view/studio.js",
 "web/view/transport.js",
+"web/view/unpack.js",
 "web/view/walk.js",
 "web/webmcp.js"
 ]}

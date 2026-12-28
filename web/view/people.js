@@ -1,20 +1,19 @@
-import {own} from '../data.js'
+import {bytes,own} from '../data.js'
 import * as T from 'three'
 import {pace} from './pace.js'
 import {EMOTES,place,showing} from '../core/people.js'
-import {models} from './materials.js'
+import {model as glb,picture_} from './materials.js'
 import {COMBOS,fitted,perform,screen} from './acts.js'
 import {Body,smooth,unpack} from './motion.js'
 import * as eyes from './eyes.js'
 import * as things from './props.js'
 
-const base=new URL('../public/people/',import.meta.url)
+// A house taken along leaves big files where they are and names the place
+const at_=f=>/^https?:/.test(f)?f:'people/'+f
 // How everybody moves, once for all
 export const motions=()=>once('moves.bin',async()=>{
-  // A house taken along leaves big files where they are and names the place
-  const r=await fetch(new URL(Object.values(await looks()).find(k=>k.moves)?.moves??'moves.bin',base))
-  if (!r.ok) throw Error('moves.bin · '+r.status)
-  return unpack(await r.arrayBuffer())
+  const far=Object.values(await looks()).find(k=>k.moves)?.moves
+  return unpack(await bytes(far??'public/people/moves.bin'))
 })
 const paint={coat:0,pale:1,marks:2}
 let kinds
@@ -23,7 +22,8 @@ export const looks=()=>kinds??=own('public/people/kinds.json').catch(e=>{kinds=n
 const files=new Map()
 const once=(key,load)=>files.get(key)??files.set(key,load().catch(e=>{files.delete(key);throw e})).get(key)
 const picture=(name,colour)=>once(name,async()=>{
-  const t=await new T.TextureLoader().loadAsync(new URL(name,base).href)
+  const t=new T.Texture(await picture_(at_(name)))
+  t.needsUpdate=true
   t.flipY=false
   if (colour) t.colorSpace=T.SRGBColorSpace
   t.anisotropy=4
@@ -73,7 +73,7 @@ export async function model(kind) {
   const all=await looks(),k=all[kind]
   if (!k) throw Error('Unknown animal: '+kind)
   const name=k.file.replace(/\.glb$/,'')
-  const [gltf,map,mask]=await Promise.all([once(k.file,()=>models.loadAsync(new URL(k.file,base).href).then(weld)),
+  const [gltf,map,mask]=await Promise.all([once(k.file,()=>glb(at_(k.file)).then(weld)),
     picture(k.map??kind+'.webp',true),picture(k.mask??kind+'.mask.png')])
   const iris=k.eyes?await picture(k.irises??kind+'.eyes.png'):null
   // Asked for again whenever anybody does something new, so worked out only once
@@ -88,7 +88,7 @@ export async function model(kind) {
 }
 // The same body with fewer triangles. Bones, uv and picture are the same, so only the skin changes.
 const thinner=async(kind,level)=>{
-  const file=(await looks())[kind].levels[level].file,g=await once(file,()=>models.loadAsync(new URL(file,base).href).then(weld))
+  const file=(await looks())[kind].levels[level].file,g=await once(file,()=>glb(at_(file)).then(weld))
   let skin
   g.scene.traverse(o=>{if (o.isSkinnedMesh) skin??=o.geometry})
   return skin

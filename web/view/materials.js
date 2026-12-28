@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {home} from '../data.js'
+import {again,home,packed,patient} from '../data.js'
+import {HereLoader} from './unpack.js'
 import {bounceShader} from './indirect.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {sprays} from './painted.js'
@@ -10,6 +11,25 @@ export const base = new URL('public/',home)
 const draco=new DRACOLoader().setDecoderPath(new URL('../vendor/jsm/libs/draco/gltf/',import.meta.url).href)
 export const models=new GLTFLoader().setDRACOLoader(draco)
 const pictures=new T.TextureLoader()
+// The second time without a worker. Once that was the way, it is the way for the rest.
+let plainly=false
+const here=new GLTFLoader().setDRACOLoader(new HereLoader())
+export async function model(file) {
+  const path='public/'+file,bytes=await packed(path)
+  return patient(async n=>{
+    const way=n||plainly?here:models,g=await (bytes?way.parseAsync(bytes.slice(0),base.href):way.loadAsync(again(new URL(file,base).href,n)))
+    if (n && bytes) plainly=true
+    return g
+  },bytes?{quiet:[6000,20000],pause:[0]}:undefined)
+}
+export async function picture_(file) {
+  const bytes=await packed('public/'+file)
+  if (bytes) try {
+    const url=URL.createObjectURL(new Blob([bytes],{type:/png$/.test(file)?'image/png':/jpe?g$/.test(file)?'image/jpeg':'image/webp'}))
+    try {return (await pictures.loadAsync(url)).image} finally {URL.revokeObjectURL(url)}
+  } catch {}
+  return patient(async n=>(await pictures.loadAsync(again(new URL(file,base).href,n))).image)
+}
 
 export function library(finishes, renderer, invalidate, progress, small=false) {
   const pending=new Set(), queue=[], textures=new Map(), glbs=new Map(), materials=new Map(), later=new Map()
@@ -55,7 +75,7 @@ export function library(finishes, renderer, invalidate, progress, small=false) {
       const fetchMap=async()=>{
         if (textures.get(key)!==map) return
         try {
-          const image=(await pictures.loadAsync(new URL(file,base).href)).image
+          const image=await picture_(file)
           const size=Math.max(image.width,image.height)
           const bitmap=small && size>256 && typeof createImageBitmap==='function'?
             await createImageBitmap(image,{resizeWidth:Math.round(image.width*256/size),resizeHeight:Math.round(image.height*256/size),imageOrientation:'flipY'}).catch(()=>image):image
@@ -69,7 +89,8 @@ export function library(finishes, renderer, invalidate, progress, small=false) {
       }
       // Start with the catalogue colour when only the large texture exists.
       if (defer) later.set(map,fetchMap)
-      else track(Infinity,fetchMap)
+      // The furniture first: a floor without its grain is still a floor
+      else track(-1,fetchMap)
     }
     return textures.get(key)
   }
@@ -106,7 +127,7 @@ export function library(finishes, renderer, invalidate, progress, small=false) {
       track(Math.hypot(...asset.size),async()=>{
         if (glbs.get(file)!==entry) return
         try {
-          const g=await models.loadAsync(new URL(file,base).href)
+          const g=await model(file)
           g.scene.updateMatrixWorld(true)
           const parts=[]
           g.scene.traverse(o=>{

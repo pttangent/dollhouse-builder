@@ -26,6 +26,11 @@ test('one house is taken with everything it needs and nothing else',()=>{
     for (const i of plan.items) assert.ok(lib.items.some(a=>a.id===i.asset))
     for (const a of lib.items) for (const k of ['glb','glb_small','glb_soft','thumb']) if (a[k] && !a[k].startsWith('https:')) assert.ok(statSync(to+'/public/'+a[k]).size>0,a[k])
     assert.ok(lib.items.some(a=>a.id==='mk-loveseat'))
+    // One file holds what the house needs at once, exactly as the single files are
+    const pack=readFileSync(to+'/pack.bin'),n=pack.readUInt32LE(0),list=JSON.parse(pack.subarray(4,4+n))
+    for (const [p,[from,size]] of Object.entries(list)) assert.ok(pack.subarray(4+n+from,4+n+from+size).equals(readFileSync(to+'/'+p)),p)
+    for (const i of plan.items) {const a=lib.items.find(a=>a.id===i.asset);assert.ok(list['public/'+(a.glb_soft??a.glb_small??a.glb)],a.id)}
+    assert.ok(list['plans/studio.json'] && list['public/catalogue.json'])
     assert.match(readFileSync(to+'/CREDITS.txt','utf8'),/^Non-commercial/)
     assert.throws(()=>py('space','loft',to),/not empty|Command failed/)
   } finally {rmSync(dir,{recursive:true})}
