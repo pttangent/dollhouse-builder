@@ -11,7 +11,7 @@
 #people-names i::before{width:9px;height:9px;left:50%;bottom:-7px}
 #people-names i::after{width:5px;height:5px;left:calc(50% - 5px);bottom:-13px}
 #people-names i.on{opacity:1;transform:none}
-#people-names i:not(.on){position:absolute;bottom:26px;pointer-events:none}
+#people-names i:not(.on){position:absolute;bottom:26px;width:max-content;pointer-events:none}
 #people-names q{quotes:none;background:#fff;border-radius:14px;padding:6px 11px;max-width:210px;font-size:13px;box-shadow:0 2px 8px #4a371a40;overflow-wrap:anywhere}
 #home-panel{position:absolute;z-index:4;right:18px;top:120px;width:318px;max-height:calc(100% - 226px);display:none;flex-direction:column}
 #home-panel.open{display:flex}
