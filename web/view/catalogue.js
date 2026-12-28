@@ -172,6 +172,8 @@ export function catalogueDrawer(ui,catalogue,editor) {
     const img=Object.assign(el('img'),{alt:'',draggable:false,decoding:'async',loading:'lazy'})
     if (a.thumb) {
       img.dataset.src=new URL(portrait(ui.plan,a),base)
+      // Taken from elsewhere, and elsewhere cannot be reached
+      img.onerror=()=>img.replaceWith(el('span',t('需要连网','Needs the internet'),'swatch away'))
       pictures.observe(img)
     }
     return img

@@ -511,6 +511,8 @@ mk-plant-mister|Amber plant mister|outdoors/mister|0.113,0.183,0.112|surface
 mk-night-carafe|Bedside carafe and tumbler|tabletop/carafe|0.211,0.234,0.122|surface
 mk-pencil-cup|Pencil cup with scissors|work/stationery|0.098,0.184,0.093|surface
 mk-pour-over|Pour-over coffee set|cook/coffee|0.178,0.241,0.134|surface
+mk-pudding|Caramel pudding|tabletop/food|0.17,0.062,0.193|surface
+mk-trophy|Gold trophy cup|tabletop/sculpture|0.217,0.252,0.139|surface
 mk-grab-rail|Non-slip grab rail|wash/grab-rail|0.676,0.076,0.087|wall
 mk-shower-seat|Folding shower seat|wash/stool|0.45,0.196,0.409|wall
 mk-toilet-frame|Raised toilet seat with support frame|wash/support|0.55,0.716,0.45|floor

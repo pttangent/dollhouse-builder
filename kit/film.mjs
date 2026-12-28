@@ -50,13 +50,13 @@ page.on('pageerror',e=>console.log(e.message))
 page.setDefaultTimeout(15000)
 await page.goto(at+'/?home='+people[0].room)
 await page.waitForSelector('#people-names button',{state:'attached'})
-await page.addStyleTag({content:'header,#drawer,#topbar,#dock,#say,#home-panel,#loading,.agent,#round,#tool-hint,#notice,#people-names{display:none!important}main,#stage,#view{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border-radius:0!important}'})
+await page.addStyleTag({content:'header,#drawer,#topbar,#dock,#say,#home-panel,#loading,.agent,#round,#tool-hint,#notice,#people-names,#life,#mode{display:none!important}main,#stage,#view{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border-radius:0!important}'})
 await page.evaluate(()=>dispatchEvent(new Event('resize')))
 const q=plan.rooms.filter(r=>!r.void && r.use!=='outdoor').flatMap(r=>r.poly),mid=[0,1].map(i=>(Math.min(...q.map(p=>p[i]))+Math.max(...q.map(p=>p[i])))/2),wide=Math.max(...[0,1].map(i=>Math.max(...q.map(p=>p[i]))-Math.min(...q.map(p=>p[i]))))
 // Once round the whole house. The last picture meets the first, so that it can play on and on.
 const top=Math.max(...plan.levels.map(l=>l.y+l.height)),size=Math.hypot(wide,top*1.1)*(plan.roof?1.14:1)
 const shot=u=>{const a=.62-u*Math.PI*2,d=size*1.42;return {eye:[mid[0]+Math.sin(a)*d,top*.5+size*.82,mid[1]+Math.cos(a)*d],at:[mid[0],top*.36,mid[1]],fov:36}}
-await page.evaluate(v=>{house.look({view:v});house.do('quality','fine')},shot(0))
+await page.evaluate(([v,hour])=>{house.look({view:v});house.do('quality','fine');house.do('walls','cut');house.do('clock',hour)},[shot(0),plan.light.hour])
 await page.waitForFunction(()=>document.documentElement.dataset.ready==='true')
 await page.waitForTimeout(6000)
 still=await page.evaluate(async fps=>{

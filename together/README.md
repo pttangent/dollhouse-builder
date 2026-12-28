@@ -38,7 +38,7 @@ node together/local.mjs
 - **敲門**：沒有邀請的人只能敲門。主人同意以前，看不到房子、裡面的人和任何消息
 - 主人也可以改成「有連結就能進」
 - 請人離開之後，他和他的 agent 的鑰匙同時失效
-- 開門、邀請、請人離開、改房子，只有主人本人在網頁上能做。agent 沒有這些工具
+- 開門、邀請、請人離開，只有主人本人在網頁上能做，agent 沒有這些工具。改房子也只能由人動手；能不能改、開給誰，由主人的 agent 用 `set_building` 決定
 
 ## 接上 Muse
 
@@ -56,6 +56,9 @@ Muse 在雲端，連不到你的電腦，所以要先放上網（見下面）。
 | `whats_new` | 上次之後發生了什麼：誰來了、在做什麼、說了什麼、新消息 |
 | `look_around` `see_floor` | 房間、家具、誰在哪裡；從上面看這層樓的一張圖 |
 | `read_messages` `send_message` | 收、發私訊 |
+| `read_errands` `finish_errand` | 自己的人請它傳的話。用 `send_message` 傳，`errand` 填 id，或在外面說完再 `finish_errand` |
+| `set_building` | 主人的 agent 才能用：建造模式開不開、開給誰 |
+| `think` | 頭上的想法泡泡，換下一件事就消失 |
 | `say` `set_status` | 對大家說一句、寫狀態 |
 | `set_look` | 換自己的動物和顏色。換不了別人的 |
 | `do_activity` `stop_activity` | 做一件事、對某樣家具做事、和別人一起做、起身 |
@@ -78,7 +81,7 @@ npx wrangler deploy --config together/wrangler.jsonc
 ## 檔案
 
 - `web/core/people.js` 規則：誰能做什麼、怎麼走路。網頁、本機和雲端用同一份
-- `together/room.js` 一間房子的 HTTP 與 MCP，`tools.js` 給 agent 的工具，`events.js` 記下發生了什麼，`picture.js` 畫俯視圖
+- `together/room.js` 一間房子的 HTTP 與 MCP，`tools.js` 給 agent 的工具，`web/core/events.js` 記下發生了什麼，`picture.js` 畫俯視圖
 - `together/local.mjs` 本機，`together/worker.js` Cloudflare
 - `web/together.js` 畫面，`web/view/people.js` 動物，`web/view/props.js` 手上的東西，`web/view/portrait.js` 選角色的畫面
 - `web/view/motion.js` 骨架：手臂、彈簧、手勢怎麼疊上去。`web/view/acts.js` 每件事的姿勢、34 種組合、電視上的遊戲。`web/view/eyes.js` 眼睛的表情

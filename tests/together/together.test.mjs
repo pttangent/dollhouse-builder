@@ -114,7 +114,7 @@ test('an agent lives there: looks, walks, writes, reads, changes colour',async()
   const h=await open(),b=await guest(h,'Bo'),{key}=(await ask(`/api/rooms/${h.room}/agent`,{key:b.key,method:'POST'})).data
   const hello=(await rpc(key,'initialize',{protocolVersion:'2025-06-18'})).data.result
   assert.equal(hello.protocolVersion,'2025-06-18')
-  assert.equal((await rpc(key,'tools/list')).data.result.tools.length,14)
+  assert.equal((await rpc(key,'tools/list')).data.result.tools.length,18)
   await act(h.room,h.key,'message',{to:b.me,text:'come and see the loft'})
   const seen=(await tool(key,'look_around')).structuredContent
   assert.equal(seen.messages_waiting,1)

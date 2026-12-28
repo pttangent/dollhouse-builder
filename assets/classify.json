@@ -289,6 +289,8 @@
   "mk-parasol": {"function":["outdoors","parasol"],"styles":["mid-century","cottage"]},
   "mk-pedal-bin": {"function":["cook","bin"],"styles":["basic"]},
   "mk-pedestal-fan": {"function":["machines","fan"],"styles":["basic"]},
+  "mk-pudding": {"function":["tabletop","food"],"styles":["basic"]},
+  "mk-trophy": {"function":["tabletop","sculpture"],"styles":["classic","playful"]},
   "mk-pencil-cup": {"function":["work","stationery"],"styles":["basic"]},
   "mk-pet-bowls": {"function":["animals","bowls"],"styles":["basic"]},
   "mk-phone-charger": {"function":["machines","charger"],"styles":["modern"]},

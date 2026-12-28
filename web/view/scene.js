@@ -13,6 +13,7 @@ import {liveLight} from './indirect.js'
 import {frame,textureMB,qualityControl} from './frame.js'
 import {wind,painted,shade,meadow,grow,within,clean} from './painted.js'
 import {rig,boundsOf,depthRange} from './camera.js'
+import {footprint as wallLines} from './footprint.js'
 import {inside,rad} from './geometry.js'
 import {floorTrace} from './build/levels.js'
 import {rehearsal} from './build/round.js'
@@ -222,7 +223,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
   guides.add(grid)
   const trace=floorTrace(guides)
   const round=rehearsal(guides,request,reduce)
-  let wallMode='cut',carried
+  let wallMode='cut',carried,lines,lined,followed,fresh=false,lift=0
   let plan,bounds,resolved,parts,rooms,items,lights,bake,epoch=0,edits,previous='',previousItems=''
   let calm=false,queued=false,changed=false,qualityTimer,loading,selection,preview,changing=false
   const nodes=new Map()
@@ -243,7 +244,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     if (changed && !draft) refresh()
     const now=performance.now(), dt=Math.min(.05,(now-stamp)/1000)
     stamp=now
-    const moving=!locked && (camera.step(document.hidden) || walk.step(dt))
+    const moving=!locked && (camera.step(document.hidden) || walk.step(dt) || follow(dt))
     const blending=!draft && bounce.step(now,reduce.matches || document.hidden)
     const strolling=round.step(document.hidden?0:dt)
     // A fan that turns must not keep the whole picture coarse: only what moves for a moment does
@@ -260,7 +261,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     interactive=active?now:0
     changing=false
     // Whoever walks takes the shade along
-    render(!quick,false,(breeze || calmFan) && calm && company!=='walk' && !walked)
+    render(!quick,false,(breeze || calmFan) && calm && company!=='walk' && !walked && !followed)
     walked=company==='walk'
     if (!quick && !changed && !document.hidden && quality.idle && !small && renderer.getContext) {
       const start=performance.now(),gl=renderer.getContext()
@@ -617,7 +618,10 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     relight(plan,key!==shadowKey)
     shadowKey=key
   }
+  // The hour outside the window of whoever looks on, instead of the one kept with the house
+  let clock=null
   function relight(p=plan,dirty=true) {
+    if (clock!==null) p={...p,light:{...p.light,hour:clock}}
     day=light(p,grove(),lights,resolved,bake)
     if (dirty) renderer.shadowMap.needsUpdate=true
   }
@@ -693,6 +697,16 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     ui.camera(camera.shot)
     request()
   }
+  function follow(dt) {
+    const at=followed && !walk.active && people.where(followed)
+    if (!at) return false
+    const level=plan.levels.length>1?at.level:undefined
+    if (camera.shot.level!==level) {camera.shot.level=level;projectAgain=true}
+    const going=camera.follow(new V(at.at[0],at.at[1]+.55,at.at[2]),Math.max(dt,.001),fresh,lift)
+    fresh=false
+    if (going) checkDetail=projectAgain=true
+    return going
+  }
   function cut() {
     const {view,level}=camera.shot, eye=camera.camera.position
     const flat=view==='top', focus=rooms.get(view)
@@ -707,7 +721,9 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     const turned=new Map([...swings.values()].flatMap(s=>s.twins.map(t=>[t.from,t.twin])))
     for (const group of [house,objects,traced,garden,temporary]) for (const o of group.children) {
       const m=o.meta
-let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
+let hide=m.kind==='roof'?!outside || wallMode==='lines':m.kind==='ceiling' && (!interior || wallMode==='lines')
+      // Living there: nothing stands between the eye and those who live there
+      if (wallMode==='lines' && !walk.active && (m.side || ['wall','window','door','glass','beam','trim','arch','case'].includes(m.kind)) && m.kind!=='rail') hide=true
       if (walk.active && m.leaf && Math.hypot(eye.x-m.leaf[0],eye.z-m.leaf[1])<1.45+m.leaf[2]) hide=true
       if (m.kind!=='ground') {
         if (!walk.active && !outside && floor && m.level && m.level!==floor) hide=true
@@ -728,6 +744,16 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
       const twin=turned.get(o)
       if (twin) {twin.visible=!hide;hide=true}
       o.layers.set(hide?1:0)
+    }
+    if (wallMode==='lines' && lined!==plan) {
+      lines?.children.forEach(o=>o.geometry.dispose())
+      lines?.removeFromParent()
+      lined=plan
+      guides.add(lines=wallLines(plan))
+    }
+    if (lines) {
+      lines.visible=wallMode==='lines' && !walk.active
+      for (const o of lines.children) o.visible=!floor || o.level===floor
     }
     grid.visible=!plan.rooms.length || (flat && ui.drawing())
     grid.position.y=(plan.levels.find(l=>l.id===level)?.y??0)+.004
@@ -958,6 +984,14 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
     }
     request()
   }
+  function hour(h) {
+    if (h===clock) return
+    clock=h
+    if (!plan) return
+    relight(plan)
+    bounce.relight(light.state)
+    request()
+  }
   function previewLight(k,v) {
     changing=true
     relight({...plan,light:{...plan.light,[k]:v}})
@@ -985,6 +1019,8 @@ let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
     bounce.relight(light.state)
     request()
   }
-  return {people,stats,previewLamp,preview:previewPlan,project,overlay(cb){overlay=cb},lock(value){locked=value},previewLight,proposal,compare(value){if (!split && value) renderer.shadowMap.needsUpdate=true;split=value;request()},walk,apply,look,screenshot,exportGLB,showBake,onEdit(cb){edits=cb},edit:(...args)=>edits(...args),
-    quality:quality.choose,point,ghost,select,request,rehearsal:round,wallMode(mode){wallMode=mode;request()},controls:camera.controls,get shot(){return camera.shot}}
+  return {people,stats,previewLamp,preview:previewPlan,project,overlay(cb){overlay=cb},lock(value){locked=value},hour,previewLight,proposal,compare(value){if (!split && value) renderer.shadowMap.needsUpdate=true;split=value;request()},walk,apply,look,screenshot,exportGLB,showBake,onEdit(cb){edits=cb},edit:(...args)=>edits(...args),
+    quality:quality.choose,point,ghost,select,request,rehearsal:round,wallMode(mode){wallMode=mode;request()},get walls(){return wallMode},
+    // Someone who lives here stays in the middle of the picture. null: let go.
+    follow(id){followed=id;fresh=!!id;camera.controls.enablePan=!id;request()},get following(){return followed},lift(v){lift=v;request()},controls:camera.controls,get shot(){return camera.shot}}
 }

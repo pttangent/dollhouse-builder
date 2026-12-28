@@ -53,7 +53,7 @@ const engine=[]
 const walk=dir=>{for (const e of readdirSync(path(dir),{withFileTypes:true})) {
   const p=dir+e.name
   if (e.isDirectory()) {if (!/^web\/(public|plans)\/$/.test(p+'/')) walk(p+'/')}
-  else if (!/\.DS_Store|^web\/(together\.|api\.txt|connect\.txt)/.test(p)) engine.push(p)
+  else if (!/\.DS_Store|^web\/(api\.txt|connect\.txt)/.test(p)) engine.push(p)
 }}
 walk('web/')
 engine.push('LICENSE','LICENSE-ASSETS.md','NOTICE')

@@ -22,7 +22,7 @@ export const EMOTES={greet:3.4,me:4.8,yay:4,banzai:4,excited:3.7,clap:4.2,pump:3
 const MOODS={read:['think','hum'],work:['think','confused','sleepy'],play:['yay','frustrated','excited'],rest:['hum_smile','sleepy'],eat:['full','hum'],cook:['proud'],window:['look'],stars:['shocked'],mirror:['wink'],dance:['hum_wink']}
 const COMPANY=['greet','laugh','clap','wink','highfive']
 export const PARTS=['coat','pale','marks','eyes']
-export const LIMITS={people:24,name:24,status:60,say:140,message:500,mail:60,said:20,invites:40,knocks:20,perMinute:20}
+export const LIMITS={people:24,name:24,status:60,say:140,message:500,mail:60,said:20,errand:300,errands:12,invites:40,knocks:20,perMinute:20}
 const DAY=86400000, COLOUR=/^#[0-9a-f]{6}$/i
 
 export class Refused extends Error {
@@ -377,6 +377,34 @@ export const actions={
     }
     return {sent:true,to:to.name,id:room.mail.at(-1)?.id}
   },
+  // What it has in mind just now. Gone when it turns to something else.
+  think({person,now,by},a) {
+    const text=words(a.text??'',LIMITS.status,'the thought')
+    if (text) person.thought={text,at:now,by,what:person.doing?.what}
+    else delete person.thought
+    return {thought:text}
+  },
+  // A person asks their own agent to pass something on, in its own words and wherever the two agents talk
+  errand({room,person,now,by},a) {
+    byHand(by)
+    const to=other(room,a.to),text=words(a.text,LIMITS.errand)
+    if (to===person) no('self','That is you.')
+    if (!text) no('empty','Write what it should pass on.')
+    if (!person.agent) no('no_agent','Your Muse is not connected yet.',409)
+    const mine=(room.errands??[]).filter(e=>e.from===person.id)
+    if (mine.filter(e=>!e.done).length>=LIMITS.errands) no('errands','Your Muse has enough to carry. Wait until it has been here.',429)
+    const e={id:'e'+room.next++,from:person.id,to:to.id,toName:to.name,text,at:now}
+    room.errands=[...(room.errands??[]),e]
+    for (const old of mine.filter(e=>e.done).slice(0,-6)) room.errands.splice(room.errands.indexOf(old),1)
+    return {id:e.id,to:to.name}
+  },
+  errand_done({room,person,now},a) {
+    const e=(room.errands??[]).find(e=>e.id===a.id && e.from===person.id)??no('errand','That errand is not yours.',404)
+    e.done=now
+    const note=words(a.note??'',LIMITS.status,'the note')
+    if (note) e.note=note
+    return {done:e.id}
+  },
   read({room,person,by},a) {
     const ids=new Set(Array.isArray(a.ids)?a.ids:[])
     for (const m of room.mail) if (m.to===person.id && ids.has(m.id)) m[by==='agent'?'agentRead':'read']=true
@@ -526,10 +554,30 @@ export const actions={
     return {removed:who.name}
   },
   house({room,person,by,now},a) {
-    host(person);byHand(by)
+    byHand(by)
+    if (!mayBuild(room,person)) no('no_building','Building is closed to you just now.',403)
+    // Two pairs of hands would undo each other
+    const other=room.hands && room.hands.who!==person.id && now-room.hands.at<20000 && room.people[room.hands.who]
+    if (other) no('hands',other.name+' is changing the house. Wait a moment.',409)
+    room.hands={who:person.id,at:now}
     room.plan=a.plan
     for (const p of Object.values(room.people)) {delete p.way;delete p.doing;delete p.node;p.until=now+3000}
     return {ok:true}
+  },
+  // Whether the house may be changed at all, and by whom. The host decides, or the host's agent.
+  building({room,person},a) {
+    host(person)
+    const now={...room.build??{host:true},ids:[...room.build?.ids??[]]}
+    if (a.person!==undefined) {
+      const p=a.person===person.id || a.person===person.name?person:other(room,a.person)
+      now.ids=now.ids.filter(id=>id!==p.id)
+      if (a.allow!==false) now.ids.push(p.id)
+      else if (now.all) Object.assign(now,{all:false,ids:Object.keys(room.people).filter(id=>id!==p.id && !room.people[id].host)})
+      if (p.host) now.host=a.allow!==false
+    } else if (['nobody','me','everyone'].includes(a.who)) Object.assign(now,{all:a.who==='everyone',host:a.who!=='nobody',ids:[]})
+    else no('who','Say who: nobody, me or everyone, or name a person.')
+    room.build=now
+    return {can_build:Object.values(room.people).filter(p=>mayBuild(room,p)).map(p=>p.name)}
   },
   pause({person,by},a) {
     byHand(by)
@@ -643,6 +691,7 @@ const levelAt=(room,at)=>room.plan.levels?.reduce((b,l)=>Math.abs(l.y-at[1])<Mat
 function gone(room,id) {
   delete room.people[id]
   room.mail=room.mail.filter(m=>m.from!==id && m.to!==id)
+  room.errands=room.errands?.filter(e=>e.from!==id && e.to!==id)
   room.said=room.said.filter(s=>s.who!==id)
   for (const p of Object.values(room.people)) if (p.muted) p.muted=p.muted.filter(x=>x!==id)
 }
@@ -664,16 +713,22 @@ export function tidy(room,now) {
   for (const [h,i] of Object.entries(room.invites)) if (i.until<now) delete room.invites[h]
   for (const [h,k] of Object.entries(room.knocks)) if (now-k.at>DAY) delete room.knocks[h]
   room.mail=room.mail.filter(m=>now-m.at<30*DAY)
+  room.errands=room.errands?.filter(e=>now-e.at<14*DAY)
 }
 
 // What one person may see. Keys, invitations and other people's messages never leave.
+export const mayBuild=(room,p)=>{const b=room.build??{host:true};return !!(b.all || b.host && p.host || b.ids?.includes(p.id))}
 export function seen(room,id,now) {
   const me=room.people[id]
   return {
     room:{id:room.id,name:room.name,door:room.door,rev:room.rev},me:id,now,
-    people:Object.values(room.people).map(({id,name,kind,colours,status,statusBy,at,level,face,look,way,since,gesture,host,doing,mode,fetch})=>
-      ({id,mode:mode??'auto',name,kind,colours,status,statusBy,at,level,face,look,doing,...(way?{way,since,fetch}:{}),gesture,host})),
+    people:Object.values(room.people).map(({id,name,kind,colours,status,statusBy,at,level,face,look,way,since,gesture,host,doing,mode,fetch,thought})=>
+      ({id,mode:mode??'auto',name,kind,colours,status,statusBy,at,level,face,look,doing,...(way?{way,since,fetch}:{}),gesture,host,...(thought?{thought}:{})})),
     said:room.said.filter(s=>now-s.at<180000),
+    // What went on lately, without anybody's letters
+    log:(room.log??[]).filter(e=>!e.only && !(me.muted??[]).includes(e.who)).slice(-40),
+    errands:(room.errands??[]).filter(e=>e.from===id),
+    build:mayBuild(room,me),...(room.hands && now-room.hands.at<20000?{hands:room.hands.who}:{}),
     mail:room.mail.filter(m=>m.to===id || m.from===id).map(({agentRead,...m})=>m),
     muted:me.muted??[],agent:me.agent?{since:me.agent.at,seen:me.agent.seen,paused:!!me.paused}:null,
     ...(me.host?{knocks:Object.entries(room.knocks).map(([id,k])=>({id,...k.look,at:k.at})),

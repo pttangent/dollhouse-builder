@@ -77,3 +77,38 @@ export function portrait(canvas) {
     drop() {dead=true;now?.material.dispose();renderer.dispose();renderer.forceContextLoss()}
   }
 }
+
+// A small round picture of a face, in the colours its person chose. One little stage draws them all, one after the other.
+let booth,queue=Promise.resolve(),closing
+const taken=new Map()
+export function face(kind,colours={}) {
+  const key=kind+JSON.stringify(colours)
+  if (!taken.has(key)) taken.set(key,queue=queue.catch(()=>{}).then(()=>snap(kind,colours)))
+  return taken.get(key)
+}
+async function snap(kind,colours) {
+  const m=await model(kind)
+  if (!booth) {
+    const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(20,1,.1,9),sun=new T.DirectionalLight('#fff1dc',2.7)
+    renderer.setSize(144,144,false)
+    renderer.toneMapping=T.NeutralToneMapping
+    sun.position.set(1.2,2.4,2.6)
+    scene.add(new T.HemisphereLight('#fffaf0','#e6cda9',2.3),sun)
+    camera.position.set(.42,.94,2.15)
+    camera.lookAt(0,.8,0)
+    booth={renderer,scene,camera}
+  }
+  clearTimeout(closing)
+  const body=copy(m.gltf.scene),material=coat(m,{exposure:{value:1},neutral:{value:1}})
+  body.traverse(o=>{if (o.isMesh) {o.material=material;o.frustumCulled=false}})
+  outline(body,material)
+  tint(material,m.k,colours)
+  booth.scene.add(body)
+  booth.renderer.render(booth.scene,booth.camera)
+  const url=booth.renderer.domElement.toDataURL('image/png')
+  booth.scene.remove(body)
+  material.dispose()
+  // A phone has few of these stages to give
+  closing=setTimeout(()=>{booth.renderer.dispose();booth.renderer.forceContextLoss();booth=undefined},4000)
+  return url
+}

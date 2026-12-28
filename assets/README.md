@@ -11,7 +11,7 @@ blender -b --factory-startup -P assets/portrait.py -- 0 1  # 圓潤版的目錄�
 python3 assets/finishes.py       # 地板和牆面材質
 python3 assets/catalogue.py      # 合成 catalogue.json
 ```
-加一件：在 `assets/things.py` 加一行，或在 `assets/made/<批次>/` 加一個函式和一筆 `things.json`，再跑上面最後兩步。原始檔在 `.work/raw/`，不進 git。
+加一件：在 `assets/things.py` 加一行，或在 `assets/made/<批次>/` 加一個函式和一筆 `things.json`，在 `assets/classify.json` 寫上用途和風格，再跑上面最後兩步。最後跑 `python3 examples/node/pictures.py`（預覽圖用的小貼圖）和 `node kit/make.mjs`（給 agent 的清單）。原始檔在 `.work/raw/`，不進 git。
 
 ## 遠端顯示卡（選用）
 烘焙可以交給另一台有顯示卡的電腦。把環境變數 `DOLLHOUSE_REMOTE` 指到一個資料夾，裡面放 `gpu_mac.py`（提供 `node_address()` 和 `read_key()`）和 `gpu_runner.py`（送出、查詢、取回）。沒有設定就用本機的 Blender。鑰匙不要寫進這個資料夾。指令裡的目標名稱 `5090` 就是指這台遠端電腦。

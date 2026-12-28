@@ -35813,6 +35813,91 @@
    ]
   },
   {
+   "id": "mk-pudding",
+   "zh": "焦糖布丁",
+   "en": "Caramel pudding",
+   "category": "tableware",
+   "tags": [
+    "caramel",
+    "pudding"
+   ],
+   "rooms": [
+    "kitchen",
+    "dining",
+    "living"
+   ],
+   "size": [
+    0.17,
+    0.062,
+    0.193
+   ],
+   "mount": "surface",
+   "glb": "items/mk-pudding.glb",
+   "thumb": "thumbs/mk-pudding.webp",
+   "tris": 5508,
+   "kb": 23,
+   "glb_small": "items/small/mk-pudding.glb",
+   "tris_small": 2147,
+   "kb_small": 16,
+   "glb_soft": "items/soft/mk-pudding.glb",
+   "thumb_soft": "thumbs/soft/mk-pudding.webp",
+   "mean": "#bca08a",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "tabletop",
+    "food"
+   ],
+   "styles": [
+    "basic"
+   ]
+  },
+  {
+   "id": "mk-trophy",
+   "zh": "金色奖杯",
+   "en": "Gold trophy cup",
+   "category": "decor",
+   "tags": [
+    "cup",
+    "gold",
+    "trophy"
+   ],
+   "rooms": [
+    "study",
+    "living",
+    "bedroom",
+    "play"
+   ],
+   "size": [
+    0.217,
+    0.252,
+    0.139
+   ],
+   "mount": "surface",
+   "glb": "items/mk-trophy.glb",
+   "thumb": "thumbs/mk-trophy.webp",
+   "tris": 5438,
+   "kb": 29,
+   "glb_small": "items/small/mk-trophy.glb",
+   "tris_small": 2200,
+   "kb_small": 19,
+   "glb_soft": "items/soft/mk-trophy.glb",
+   "thumb_soft": "thumbs/soft/mk-trophy.webp",
+   "mean": "#b28b52",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "tabletop",
+    "sculpture"
+   ],
+   "styles": [
+    "classic",
+    "playful"
+   ]
+  },
+  {
    "id": "mk-grab-rail",
    "zh": "防滑扶手",
    "en": "Non-slip grab rail",

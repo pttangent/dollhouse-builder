@@ -50,12 +50,15 @@ function camera(parts,z,w,h){
   return {x,y,z,w,h,s,ox:(w-s*(r+l))/2,oy:(h-s*(b+t))/2}
 }
 
+const SIEVE=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
 function raster(parts,cam,shadow=false){
   const {x,y,z,w,h,s,ox,oy}=cam
   const depth=new Float32Array(w*h).fill(-Infinity)
-  const normal=shadow?null:new Float32Array(w*h*3),material=shadow?null:new Uint32Array(w*h)
+  const normal=shadow?null:new Float32Array(w*h*3),material=shadow?null:new Uint32Array(w*h),texel=shadow?null:new Uint8Array(w*h*3)
   for(let pi=0;pi<parts.length;pi++){
-    const {positions:p,indices:idx,normals:n}=parts[pi]
+    const {positions:p,indices:idx,normals:n,uv,picture,paint,opacity=1}=parts[pi]
+    if(shadow&&opacity<.6) continue
+    const pw=picture?.w,ph=picture?.h
     const v=new Float32Array(p.length)
     for(let i=0;i<p.length;i+=3){
       const a=p[i],b=p[i+1],c=p[i+2]
@@ -77,6 +80,17 @@ function raster(parts,cam,shadow=false){
         if(q<-.000001||r<-.000001||q+r>1.000001) continue
         const k=i+j*w,d=az+q*bz+r*cz
         if(d<=depth[k]) continue
+        // Glass is drawn as a fine sieve
+        if(opacity<.95&&SIEVE[(i&3)+4*(j&3)]>=opacity*16) continue
+        if(picture){
+          const e=1-q-r,A=idx[f]*2,B=idx[f+1]*2,C=idx[f+2]*2
+          const tu=e*uv[A]+q*uv[B]+r*uv[C],tv=e*uv[A+1]+q*uv[B+1]+r*uv[C+1]
+          const t=picture.pixels[Math.min(pw-1,(tu-Math.floor(tu))*pw|0)+pw*Math.min(ph-1,(tv-Math.floor(tv))*ph|0)]
+          // Nothing there: between the leaves
+          if(t===255) continue
+          if(!shadow){texel[3*k]=picture.palette[3*t];texel[3*k+1]=picture.palette[3*t+1];texel[3*k+2]=picture.palette[3*t+2]}
+        }
+        if(!shadow&&paint) for(let m=0;m<3;m++) texel[3*k+m]=(picture?texel[3*k+m]:255)*((1-q-r)*paint[a+m]+q*paint[b+m]+r*paint[c+m])
         depth[k]=d
         if(!shadow){
           material[k]=pi
@@ -85,7 +99,7 @@ function raster(parts,cam,shadow=false){
       }
     }
   }
-  return {depth,normal,material}
+  return {depth,normal,material,texel}
 }
 
 function cut(parts,top,dir){
@@ -105,7 +119,7 @@ function cut(parts,top,dir){
 }
 
 function shade(plan,parts,lamps,cam,buffers,shadowParts,hour){
-  const {x,y,z,w,h,s,ox,oy}=cam,{depth,normal,material}=buffers
+  const {x,y,z,w,h,s,ox,oy}=cam,{depth,normal,material,texel}=buffers
   const sky=sun(plan,hour),day=clamp(sky.sky.strength/1.2),dir=sky.dir
   const sc=camera(shadowParts,dir,1024,1024)
   const shadow=sky.strength>.01?raster(shadowParts,sc,true).depth:null
@@ -146,7 +160,7 @@ function shade(plan,parts,lamps,cam,buffers,shadowParts,hour){
       }
     }
     const ao=Math.max(.39,1-occ*.085)
-    const m=material[k],part=parts[m],c=part.color
+    const m=material[k],part=parts[m],c=part.picture||part.paint?[0,1,2].map(q=>texel[3*k+q]*part.factor[q]):part.color
     const incidence=nx*dir[0]+ny*dir[1]+nz*dir[2]
     let sunlit=0
     if(shadow&&incidence>0){

@@ -93,5 +93,7 @@
   {"make":"plant_mister","id":"mk-plant-mister","zh":"琥珀玻璃喷壶","en":"Amber plant mister","category":"plant","rooms":"living kitchen outdoor","mount":"surface"},
   {"make":"night_carafe","id":"mk-night-carafe","zh":"床头水瓶与玻璃杯","en":"Bedside carafe and tumbler","category":"tableware","rooms":"bedroom dining","mount":"surface"},
   {"make":"pencil_cup","id":"mk-pencil-cup","zh":"彩铅笔筒","en":"Pencil cup with scissors","category":"books","rooms":"study play","mount":"surface"},
-  {"make":"pour_over","id":"mk-pour-over","zh":"手冲咖啡壶","en":"Pour-over coffee set","category":"tableware","rooms":"kitchen dining","mount":"surface"}
+  {"make":"pour_over","id":"mk-pour-over","zh":"手冲咖啡壶","en":"Pour-over coffee set","category":"tableware","rooms":"kitchen dining","mount":"surface"},
+  {"make":"pudding","id":"mk-pudding","zh":"焦糖布丁","en":"Caramel pudding","category":"tableware","rooms":"kitchen dining living","mount":"surface"},
+  {"make":"trophy","id":"mk-trophy","zh":"金色奖杯","en":"Gold trophy cup","category":"decor","rooms":"study living bedroom play","mount":"surface"}
 ]

@@ -15,10 +15,16 @@ test('the lists for agents fit the catalogue and the houses (else: node kit/make
 test('one house is taken with everything it needs and nothing else',()=>{
   const dir=mkdtempSync(join(tmpdir(),'kit-')),to=join(dir,'home')
   try {
-    const out=JSON.parse(py('space','pocket-court',to,'--add','mk-loveseat','--catalogue','only')),lib=JSON.parse(readFileSync(to+'/public/catalogue.json')),plan=JSON.parse(readFileSync(to+'/plans/studio.json'))
-    assert.ok(out.mb<25)
+    const out=JSON.parse(py('space','pocket-court',to,'--add','mk-loveseat','--resident','小橘:orangecat')),lib=JSON.parse(readFileSync(to+'/public/catalogue.json')),plan=JSON.parse(readFileSync(to+'/plans/studio.json'))
+    assert.ok(out.mb<30)
+    // The one who lives there is in the folder, the others stay on the web
+    const kinds=JSON.parse(readFileSync(to+'/public/people/kinds.json'))
+    assert.deepEqual(JSON.parse(readFileSync(to+'/plans/houses.json')).residents,[{name:'小橘',kind:'orangecat',colours:{}}])
+    for (const l of kinds.orangecat.levels) assert.ok(existsSync(to+'/public/people/'+l.file))
+    assert.match(kinds.husky.levels[0].file,/^https:/)
+    assert.match(kinds.husky.moves,/^https:.*moves\.bin$/)
     for (const i of plan.items) assert.ok(lib.items.some(a=>a.id===i.asset))
-    for (const a of lib.items) for (const k of ['glb','glb_small','glb_soft','thumb']) if (a[k]) assert.ok(statSync(to+'/public/'+a[k]).size>0,a[k])
+    for (const a of lib.items) for (const k of ['glb','glb_small','glb_soft','thumb']) if (a[k] && !a[k].startsWith('https:')) assert.ok(statSync(to+'/public/'+a[k]).size>0,a[k])
     assert.ok(lib.items.some(a=>a.id==='mk-loveseat'))
     assert.match(readFileSync(to+'/CREDITS.txt','utf8'),/^Non-commercial/)
     assert.throws(()=>py('space','loft',to),/not empty|Command failed/)

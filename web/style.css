@@ -410,3 +410,5 @@ svg{stroke-width:2.1}
 .show-house strong,.show-house span,.show-house small{padding:0 6px}
 .show-house span,.show-house small{font-weight:400;opacity:.78;font-size:13px}
 #start-rooms h3{font-size:15px;margin:18px 0 4px}
+
+.swatch.away{font-size:12px;color:var(--muted);text-align:center;line-height:6}

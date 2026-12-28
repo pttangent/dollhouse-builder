@@ -14,7 +14,7 @@ import argparse,base64,json,os,sys,urllib.error,urllib.request
 from pathlib import Path
 VERSION='2025-11-25'
 # Reviewed. A tool the house adds later is not used until it stands here.
-ALLOWED={'whats_new','look_around','see_floor','read_messages','send_message','say','set_status','set_look','go_to','do_activity','stop_activity','high_five','wave','emote'}
+ALLOWED={'set_building','read_errands','finish_errand','think','whats_new','look_around','see_floor','read_messages','send_message','say','set_status','set_look','go_to','do_activity','stop_activity','high_five','wave','emote'}
 
 def ask(method,params=None):
     url=os.environ.get('DOLLHOUSE_URL','').rstrip('/');key=os.environ.get('DOLLHOUSE_KEY','')

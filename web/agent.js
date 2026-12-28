@@ -360,6 +360,8 @@ export async function start(view,{catalogue,finishes,plan:initial}){
     const [arg={}]=args
     if(name==='do' && arg==='stats') return view.stats()
     if(name==='do' && arg==='quality') return view.quality(args[1])
+    if(name==='do' && arg==='walls') return view.wallMode(args[1])
+    if(name==='do' && arg==='clock') return view.hour(args[1])
     if(edits.includes(name)||name==='do'||name==='preview'){
       const batch=name==='do'||name==='preview'
       // Compare inside the same queue as the edit, even if another hand acted during review.

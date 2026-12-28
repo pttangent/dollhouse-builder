@@ -120,5 +120,29 @@ export function rig(canvas,dirty) {
     if (t>=1) {flight=null;set(b)}
     return !!flight
   }
-  return {look,resize,step,controls,get camera(){return controls.object},get shot(){return shot}}
+  // Keep somebody in the middle, from a friendly distance. Turning and coming closer stay in the hands of whoever looks.
+  let near=0
+  function follow(point,dt,fresh,lift=0) {
+    // Something covers the lower part of the picture: keep them above it
+    if (lift) point.y-=lift*2*Math.tan(camera.fov*Math.PI/360)*camera.position.distanceTo(controls.target)
+    if (fresh) {near=1.4;flight=null;auto=false;if (controls.object!==camera) {camera.position.copy(point).add(new V(2.4,3,3.6));controls.object=camera;controls.enableRotate=true}}
+    const k=reduce.matches?1:1-Math.exp(-dt*5),move=point.clone().sub(controls.target)
+    if (move.lengthSq()<1e-7 && near<=0) return false
+    move.multiplyScalar(k)
+    controls.target.add(move)
+    camera.position.add(move)
+    if (near>0) {
+      near-=dt
+      const arm=camera.position.clone().sub(controls.target),far=arm.length(),flat=Math.hypot(arm.x,arm.z)||1,want=Math.max(4.6,4.6/Math.min(1,aspect*1.1))
+      // Looking down enough to see over the furniture
+      const up=Math.atan2(arm.y,flat),tilt=up+(Math.max(.5,Math.min(.8,up))-up)*k,length=far+(want-far)*k
+      camera.position.copy(controls.target).add(new V(arm.x/flat*Math.cos(tilt)*length,Math.sin(tilt)*length,arm.z/flat*Math.cos(tilt)*length))
+      camera.fov+=(34-camera.fov)*k
+      camera.updateProjectionMatrix()
+      if (reduce.matches) near=0
+    }
+    camera.lookAt(controls.target)
+    return true
+  }
+  return {follow,look,resize,step,controls,get camera(){return controls.object},get shot(){return shot}}
 }

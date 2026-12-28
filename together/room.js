@@ -2,7 +2,7 @@
 import * as people from '../web/core/people.js'
 import {normalize} from '../web/core/plan.js'
 import {tools,call,INSTRUCTIONS} from './tools.js'
-import {glance,record} from './events.js'
+import {glance,record} from '../web/core/events.js'
 
 const {Refused,seen,act,map,tidy}=people
 const MAX=1048576, PLAN=524288

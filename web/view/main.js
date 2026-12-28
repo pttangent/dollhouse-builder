@@ -269,8 +269,8 @@ async function main() {
   await start(view,{catalogue,finishes})
   handCommands(window.house,catalogue)
   if (plan && !plan.rooms.length && !mobile.matches) panel('build')
-  // Set by together/, where several people can share one house
-  if ('together' in document.documentElement.dataset) await (await import('../together.js')).start(ui,editor)
+  // Building or living. Where together/ serves the page, several people can share one house.
+  await (await import('../together.js')).start(ui,editor)
 }
 main().catch(e=>{
   console.error(e)

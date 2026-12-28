@@ -10,7 +10,8 @@ import * as things from './props.js'
 const base=new URL('../public/people/',import.meta.url)
 // How everybody moves, once for all
 export const motions=()=>once('moves.bin',async()=>{
-  const r=await fetch(new URL('moves.bin',base))
+  // A house taken along leaves big files where they are and names the place
+  const r=await fetch(new URL(Object.values(await looks()).find(k=>k.moves)?.moves??'moves.bin',base))
   if (!r.ok) throw Error('moves.bin · '+r.status)
   return unpack(await r.arrayBuffer())
 })
@@ -486,6 +487,7 @@ export function crowd(group,request,home={}) {
       request()
     },
     after(cb) {after=cb},
+    where(id) {const e=all.get(id);return e?.at && {at:e.at,level:e.p.level}},
     took:speed.took,
     get count() {return all.size},
     // Of each one now, for the record
