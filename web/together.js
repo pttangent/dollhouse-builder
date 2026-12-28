@@ -454,17 +454,17 @@ export async function start(ui,editor) {
   eye.title=t('看见墙壁','Show the walls')
   eye.setAttribute('aria-label',eye.title)
   modes.append(live,build,divider,eye)
-  // The eye open: every wall stays, from wherever one looks
+  // The eye open: the walls are there, all but the outer ones between the eye and the rooms
   let seeWalls=!!memory.get('walls')
   function walls(on) {
     seeWalls=on
     memory.set('walls',on)
     pressed(eye,on)
-    const how=on?'up':living?'lines':'cut'
+    const how=on?'open':living?'lines':'cut'
     view.wallMode(how)
     for (const b of ui.all('[data-walls]')) pressed(b,b.dataset.walls===how)
   }
-  for (const b of ui.all('[data-walls]')) b.addEventListener('click',()=>{seeWalls=b.dataset.walls==='up';memory.set('walls',seeWalls);pressed(eye,seeWalls)})
+  for (const b of ui.all('[data-walls]')) b.addEventListener('click',()=>{seeWalls=false;memory.set('walls',false);pressed(eye,false)})
   // Whether this person may build here. In a shared house the host or the host's Muse decides.
   let open=true
   function building(on) {

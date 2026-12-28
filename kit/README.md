@@ -91,7 +91,7 @@ python3 pull.py space loft ./home --resident 小橘:orangecat --resident 多多:
 
 別的住戶或別人的 Muse 要求開放時，先問你的人。同時只有一個人能改，別人要等他停下來 20 秒。
 
-**眼睛按鈕**在「生活｜建造」旁邊。關著：生活時牆收成地上的線，建造時擋住視線的牆會自動讓開。打開：牆全部留著，不會隨角度隱藏。`house.life.walls(true)` 也可以開。
+**眼睛按鈕**在「生活｜建造」旁邊。關著：生活時牆收成地上的線，建造時擋住視線的牆會自動讓開。打開：看得到牆，房間之間的隔間牆一直留著，只有面向你的最外層牆是空的。`house.life.walls(true)` 也可以開。
 
 名字後面是動物的 `id`，在 [animals.json](animals.json)。你的 Space 不能連外的話再加 `--catalogue only`，會多大約 38 MB，因為動作和八隻動物都要放進去。
 

@@ -730,11 +730,13 @@ let hide=m.kind==='roof'?!outside || wallMode==='lines':m.kind==='ceiling' && (!
         if (focus && m.room!==focus.id && (m.kind==='item' || o.neighbor!==focus.id)) hide=true
       }
       if (!interior && wallMode==='down' && (m.side || ['wall','window','door','glass'].includes(m.kind)) && !['item','rail'].includes(m.kind)) hide=true
-      if (wallMode==='cut' && m.side && !flat && !interior && m.kind!=='rail') {
+      if ((wallMode==='cut' || wallMode==='open') && m.side && !flat && !interior && m.kind!=='rail') {
         const [x,z]=m.side.normal
         let facing=eye.x*x+eye.z*z-o.plane
         if (o.neighbor===focus?.id && focus) facing=-facing
-        if (o.neighbor && !focus) {
+        // Open: only the outermost walls before the eye are gone. Those between rooms stay, from wherever one looks.
+        if (wallMode==='open' && o.neighbor && !focus) {}
+        else if (o.neighbor && !focus) {
           // Keep the cross walls that separate the rooms in silhouette.
           // A glazed partition can be seen through, so it stays.
           if (Math.abs(direction.x*x+direction.y*z)>.78 && !m.sheer) hide=true
