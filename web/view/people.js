@@ -74,7 +74,8 @@ export async function model(kind) {
   const [gltf,map,mask]=await Promise.all([once(k.file,()=>models.loadAsync(new URL(k.file,base).href).then(weld)),
     picture(k.map??kind+'.webp',true),picture(k.mask??kind+'.mask.png')])
   const iris=k.eyes?await picture(k.irises??kind+'.eyes.png'):null
-  const side=iris?eyes.beside(gltf.scene,map,(k.patch??76)/512):null
+  // Asked for again whenever anybody does something new, so worked out only once
+  const side=iris?await once('side '+k.file,async()=>eyes.beside(gltf.scene,map,(k.patch??76)/512)):null
   let skin
   gltf.scene.traverse(o=>{if (o.isSkinnedMesh) skin??=o.geometry})
   const [fit,look]=await once('fit '+k.file,async()=>{

@@ -113,7 +113,8 @@ export function beside(scene,map,patch) {
   if (!lens.length) return [.5,.5]
   const far=p=>lens.reduce((d,q)=>Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])),1)
   // Past the dark rim painted close round the eye, which would make the lid a hole
-  const some=near.filter(p=>{if (p[2]<.1) return false;const d=far(p);return d>.016 && d<.036})
+  const from=[0,1,2].map(k=>lens.reduce((m,q)=>Math.min(m,q[k]),9)-.036),to=[0,1,2].map(k=>lens.reduce((m,q)=>Math.max(m,q[k]),-9)+.036)
+  const some=near.filter(p=>{if (p[2]<.1 || from.some((n,k)=>p[k]<n) || to.some((n,k)=>p[k]>n)) return false;const d=far(p);return d>.016 && d<.036})
   const c=document.createElement('canvas'),n=c.width=c.height=256,pen=c.getContext('2d',{willReadFrequently:true})
   pen.drawImage(map.image,0,0,n,n)
   const colour=some.map(p=>[...pen.getImageData(Math.min(n-1,p[3]*n|0),Math.min(n-1,p[4]*n|0),1,1).data])

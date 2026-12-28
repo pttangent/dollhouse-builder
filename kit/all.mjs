@@ -8,15 +8,16 @@ const list=houses.map((h,i)=>({n:i+1,name:hant(h.zh),more:h.ping+' 坪 · '+h.fl
 const browser=await chromium.launch({channel:'chrome',args:['--ignore-gpu-blocklist','--use-angle=metal']}),page=await browser.newPage()
 await page.route('**/*',r=>{
   const id=/films\/([\w-]+)\.mp4/.exec(r.request().url())?.[1]
+  if (r.request().url().endsWith('/mp4.js')) return r.fulfill({contentType:'text/javascript',body:readFileSync(at('mp4.js'))})
   return id?r.fulfill({contentType:'video/mp4',body:readFileSync(at('films/'+id+'.mp4'))}):r.fulfill({contentType:'text/html',body:'<body></body>'})
 })
 await page.goto('http://127.0.0.1/')
-const [type,data]=await page.evaluate(async list=>{
-  const W=540,H=405,c=Object.assign(document.createElement('canvas'),{width:W*2,height:H*Math.ceil(list.length/2)}),pen=c.getContext('2d')
+const data=await page.evaluate(async list=>{
+  const W=540,H=404,c=Object.assign(document.createElement('canvas'),{width:W*2,height:H*Math.ceil(list.length/2)}),pen=c.getContext('2d',{willReadFrequently:true})
   document.body.append(c)
   const films=await Promise.all(list.map(async h=>{
-    const v=Object.assign(document.createElement('video'),{muted:true,loop:true,preload:'auto',src:URL.createObjectURL(await (await fetch('/films/'+h.id+'.mp4')).blob())})
-    await new Promise((ok,no)=>{v.oncanplaythrough=ok;v.onerror=()=>no(Error(h.id))})
+    const v=Object.assign(document.createElement('video'),{muted:true,preload:'auto',src:URL.createObjectURL(await (await fetch('/films/'+h.id+'.mp4')).blob())})
+    await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error(h.id))})
     return v
   }))
   const draw=()=>{
@@ -41,24 +42,16 @@ const [type,data]=await page.evaluate(async list=>{
     pen.fillRect(W-3,0,6,c.height)
     for (let i=1;i<list.length/2;i++) pen.fillRect(0,i*H-3,c.width,6)
   }
-  await Promise.all(films.map(v=>v.play()))
-  const type=['video/mp4;codecs=avc1.640033','video/mp4','video/webm;codecs=vp9'].find(t=>MediaRecorder.isTypeSupported(t))
-  const r=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:6000000}),parts=[]
-  r.ondataavailable=e=>parts.push(e.data)
-  let on=true
-  const step=()=>{draw();if (on) requestAnimationFrame(step)}
-  step()
-  r.start(500)
-  // Once round, all together
-  await new Promise(ok=>setTimeout(ok,films[0].duration*1000))
-  const done=new Promise(ok=>r.onstop=ok)
-  r.stop();on=false
-  await done
-  const f=new FileReader()
-  await new Promise(ok=>{f.onload=ok;f.readAsDataURL(new Blob(parts,{type}))})
-  return [type,f.result.split(',')[1]]
+  // Picture by picture, all ten at the same moment
+  const {recorder,text}=await import('/mp4.js'),fps=30,film=await recorder(c.width,c.height,fps,6500000)
+  for (let n=0;n<Math.round(films[0].duration*fps);n++) {
+    await Promise.all(films.map(v=>new Promise(ok=>{v.onseeked=ok;v.currentTime=(n+.5)/fps})))
+    draw()
+    await film.add(c)
+  }
+  return text(await film.done())
 },list)
 await browser.close()
-const file='films/all-ten'+(type.includes('mp4')?'.mp4':'.webm')
+const file='films/all-ten.mp4'
 writeFileSync(at(file),Buffer.from(data,'base64'))
 console.log('kit/'+file,Math.round(data.length*.75/1024)+' KB')
