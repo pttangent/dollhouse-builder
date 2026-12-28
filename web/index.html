@@ -61,7 +61,7 @@
           <div id="cards" class="tiles" tabindex="0" data-label="挑选物品|Choose objects"></div>
         </section>
         <section id="build" hidden>
-          <div class="row between"><h2 data-t="空间|Rooms"></h2><button id="new-plot" data-t="从空地开始|Empty plot"></button></div>
+          <div class="row between"><h2 data-t="空间|Rooms"></h2><span><button id="swap-layout" data-t="换布局|Change layout"></button><button id="new-plot" data-t="从空地开始|Empty plot"></button></span></div>
           <div class="tools">
             <button data-tool="room" data-icon="room"><span data-t="画房间与墙|Draw & divide"></span></button>
             <button data-tool="wall" data-icon="wall"><span data-t="移动墙体|Move wall"></span></button>
@@ -209,8 +209,8 @@
     <div id="start-rooms">
       <h2 id="ready-title" data-t="挑一间，再改成自己的|Pick one and make it yours"></h2>
       <div id="start-houses"></div>
-      <h3 data-t="或从一个房间开始|Or begin with one room"></h3>
-      <div id="start-rooms-row">
+      <h3 class="from-one" data-t="或从一个房间开始|Or begin with one room"></h3>
+      <div id="start-rooms-row" class="from-one">
       <button data-ready-room="living" data-t="客厅|Living room"></button>
       <button data-ready-room="bedroom" data-t="卧室|Bedroom"></button>
       <button data-ready-room="study" data-t="书房|Study"></button>

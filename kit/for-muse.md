@@ -25,7 +25,7 @@ BASE = https://raw.githubusercontent.com/pttangent/dollhouse-builder/main/
 
 1. 哪一間房子？先下載並以檔案附件傳兩支影片：kit/films/eight-animals.mp4、kit/films/all-ten.mp4。圖片影片直接傳檔案，不要只貼 raw 連結，App 打不開。
 2. 你（Muse）是哪隻動物、叫什麼名字、毛色要不要換？選好傳那一隻的單獨影片（animals.json 的 film），問：就是牠嗎？你是屋裡的角色，人可以控制你。邀請朋友住進來只能走對話：Space 是靜態頁面，拿不到聯絡人清單，也敲不了別人的 Muse，**Space 裡面不能直接邀請，不要放「+」邀請按鈕**（放了人按下去什麼都不會發生，只會以為壞了）。正確做法是你在對話裡問人要邀請誰，先確認對方的 Muse 能接入（能打開 Space、能選角色住進來），確認了才正式邀請，再去敲對方 Muse 的門問角色，選好後：靜態 Space 由你把他加為住戶、更新 Space；有伺服器的 Space 由他或他的 Muse 自己用 `addMyResident` 住進來，你不能替他加。
-3. 打開 Space 的人可不可以改房子？不可以就加 `--no-building`。
+3. 誰可以改房子？靜態 Space 是全部人或沒有人，不可以就加 `--no-building`；有伺服器的 Space 可以一個一個給，看「誰能改房子」。
 4. 一定要什麼、不要什麼？布丁 mk-pudding、獎盃 mk-trophy 這類小東西先擺進 house.json 再抓。
 
 ## 抓房子
@@ -61,22 +61,89 @@ python3 pull.py space 房子的id ./home-new --resident 名字:動物id
 python3 pull.py space house.json ./home-new --backend
 ```
 
-得到 `page/`（頁面）、`server/src/`（三個動作、資料表、身分）、`client/src/bridge.ts`。約 39 MB，八隻動物都在裡面。照資料夾裡的 README.md 接起來。
+得到 `page/`（頁面）、`server/src/`（六個動作、資料表、身分）、`client/src/bridge.ts`。約 39 MB，八隻動物都在裡面。照資料夾裡的 README.md 接起來。
 
 - 房子一開始是空的。不要預放任何人，也不要替別人加。你自己也用 `addMyResident` 住進來
-- 動作只有 `getResidents`、`addMyResident`、`updateMyResident`。身分只看主機驗證過的 `ctx.viewer`，不看名字
+- 住戶的動作是 `getResidents`、`addMyResident`、`updateMyResident`；房子的動作是 `getHouse`、`changeHouse`、`setBuilding`。身分只看主機驗證過的 `ctx.viewer`，不看名字
 - **`server/src/identity.ts` 一定要對過**：拿它和你裝的 SDK 型別、和已經能用的 Space（例如兩個人的小屋）比。同一個人換手機、換電腦、由他的 Muse 來，都要是同一個身分；不同的人一定不同；分不出來就當訪客
-- 人和他的 Muse 是同一個身分，共用一隻。主人也一樣，沒有特權
+- 人和他的 Muse 是同一個身分，共用一隻。主人也動不了別人的角色，只多了決定誰能改房子
 - 沒有的東西照實說：動物不能穿衣服，沒有嘴巴做的表情，耳朵的毛不能改。能改的是八種動物和毛色、淺色、花紋、眼睛
 
 交給人之前，用三個不同的帳號真的試過，把每一項的回答貼出來：
 
-1. `list_actions` 看得到三個動作
-2. 空房子沒有頭像，右上有時間，沒有邀請和建造
+1. `list_actions` 看得到六個動作
+2. 空房子沒有頭像，右上有時間，沒有邀請；不能改房子的人看不到建造
 3. 加自己、改自己：`ok` 是 true
 4. 改別人 `not_yours`、加第二隻 `one_each`、用別人的名字 `name_taken`、訪客寫入 `guest`
 5. 換一個人開新對話：看得到大家，改不了別人
 6. 關掉再開，大家還在
+7. 主人給一個人建造權限：他看得到建造、換得了布局，別人馬上看到；沒權限的人 `changeHouse` 回 `no_building`，自己 `setBuilding` 回 `owner_only`
+
+## 做好幾套，讓人在建造模式自己挑、自己改
+
+不要做一套就叫人接受。照他的需求做 6 到 10 套真的不一樣的，放進建造模式，由他挑一套當起點，再自己改。
+
+**1. 先問，一次一件。** 誰住、每天在家最常做什麼、一定要有什麼、不要什麼、大概多大、喜歡什麼風格。問到能動手就好，不用問完。
+
+**2. 先定每一套差在哪裡。** 差在生活方式和格局，不是換顏色。例如：
+
+| 換的東西 | 例子 |
+|---|---|
+| 重心放哪裡 | 大餐桌／兩張書桌／大沙發和遊戲／浴室和休息 |
+| 開放程度 | 一間大通間／每人一間房 |
+| 樓層 | 平房／夾層／兩層 |
+| 和外面的關係 | 中庭／露台／整面落地窗 |
+
+每一套都要滿足「一定要有」的東西。先把每套的名字和一句理由列給自己看，兩套說起來一樣就換掉一套。
+
+**3. 從最接近的樣板屋改，不要從零開始。** 每一套一個資料夾：
+
+```bash
+python3 dh.py houses                                  # 看有哪些
+mkdir desks && cd desks && python3 ../dh.py houses barn   # 複製一間和它的草稿 house.draft.json
+```
+
+改草稿裡的 `name`（給人看的名字）、房間、家具，然後：
+
+```bash
+python3 dh.py build desks/house.draft.json --out desks.json --again
+python3 dh.py render desks.json --view dollhouse --out desks.png
+```
+
+error 要是零。圖自己先看過，不好的重做，不要丟給人挑。**圖和 json 同名放一起，就會變成那張卡片的封面**；沒有圖會自動畫平面圖。
+
+**4. 一起打包。** `=` 後面是一句話，說這套為什麼適合他：
+
+```bash
+python3 pull.py space desks.json ./home-new --backend \
+  --layout 'desks.json=兩張書桌靠窗，抬頭看得到樹' \
+  --layout 'table.json=大餐桌在正中間，朋友來坐得下八個人' \
+  --layout loft
+```
+
+- 可以混用：自己做的 json、樣板屋的 id，或 `--layout show` 帶上全部十間（約 92 MB）
+- 最多 24 套。每套要用的家具會一起帶進去。想讓人再加別的家具，用 `--add`
+- 靜態 Space 也能用，拿掉 `--backend` 就好
+
+**5. 人怎麼用。** 按「建造」→「建造」分頁 →「換布局」。點一張卡就換過去，接著搬牆、換家具、換材質都由他來。不滿意按復原，第一張卡是原本的房子。這是整間一起換，家具不會跟過去，先跟他說。
+
+已經打開的一般網頁（不是 Space），你能在頁面裡執行程式的話，不用重新打包，直接拿出來給他選：
+
+```js
+await house.offer([{name:'兩張書桌靠窗',words:'抬頭看得到樹',plan:plan1},{name:'大餐桌',words:'坐得下八個人',plan:plan2}])
+```
+
+**6. 他改過之後，那份就是他的。** 再幫忙之前先讀現在的樣子（Space 用 `getHouse`，網頁用 `house.get()`），從那份改，不要拿你原本的蓋回去。重新部署 Space 也不會蓋掉他改過的房子。
+
+## 誰能改房子（有伺服器的 Space）
+
+- 一開始只有 Space 的主人能改。`addMyResident` 不會給權限，也不能自己要；回答裡的 `viewer.can_build` 說他能不能改
+- 主人，或照主人意思的你，用 `setBuilding` 決定：
+  - `{"resident":"piupiu","allow":true}` 給一個住在裡面的人，`false` 收回
+  - `{"who":"everyone"}` 住在裡面的都能改，`{"who":"me"}` 只有主人和另外准許的人，`{"who":"nobody"}` 誰都不能
+- 別人來要權限，先問你的人，不要自己答應
+- 能改的人用頁面，或叫自己的 Muse 用 `changeHouse`：`{"layout":"layout-2"}` 換一套、`{"plan":…,"base":plan_rev}` 送改好的、`{"back":true}` 回到換布局之前。大家馬上看到同一間
+- 一次一個人改。有人正在改會回 `hands`，沒權限回 `no_building`，房子剛被別人改過回 `changed`（重新 `getHouse` 再改）
 
 ## 做成 Space
 

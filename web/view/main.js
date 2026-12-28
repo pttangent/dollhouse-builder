@@ -269,6 +269,8 @@ async function main() {
   panel('catalogue',mobile.matches)
   await start(view,{catalogue,finishes})
   handCommands(window.house,catalogue)
+  // For an agent on this page: layouts for its person to choose from
+  window.house.offer=(list,options)=>ui.offer(list,options)
   const {loadError}=await window.house.help()
   if (loadError) await missing(loadError)
   if (plan && !plan.rooms.length && !mobile.matches) panel('build')

@@ -415,3 +415,8 @@ svg{stroke-width:2.1}
 #missing{position:fixed;inset:0;margin:auto;z-index:30;width:min(336px,calc(100% - 24px));height:fit-content;padding:22px 24px 26px;border-radius:32px;background:var(--paper);text-align:center;box-shadow:0 5px 0 #cdb98a88,0 24px 60px #4a371a40}
 #missing h2{margin:6px 0}#missing small{display:block;overflow-wrap:anywhere}#missing button{width:100%;min-height:50px;margin-top:12px}
 [data-house=missing] #plot{visibility:hidden}
+#start-dialog .show-house .floors{width:100%;height:auto;aspect-ratio:3/2;border-radius:17px;background:#fffdf6;padding:12px;box-sizing:border-box}
+#build .between span{display:inline-flex;gap:4px}
+#build .between span button{white-space:nowrap;padding:0 9px}
+/* Why this one suits the person: also on a phone */
+.show-house small[data-raw]{display:block}

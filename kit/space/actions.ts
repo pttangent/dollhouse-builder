@@ -3,10 +3,10 @@ import {and,eq} from 'drizzle-orm'
 import {household as table} from './schema'
 import {identity} from './identity'
 import {GESTURES,STATUS,household} from './dollhouse/residents.js'
-import {items,plan} from './dollhouse/house.js'
+import {items,layouts,plan} from './dollhouse/house.js'
 
 const db=(ctx: any)=>ctx.db()
-const house=(ctx: any)=>household({plan,items,store:{
+const house=(ctx: any)=>household({plan,items,layouts,store:{
   async read() {return (await db(ctx).select().from(table).where(eq(table.id,1)))[0]},
   async write(rev: number,data: string) {
     const done=rev===0
@@ -26,8 +26,9 @@ const coat=z.object({coat:colour.optional(),pale:colour.optional(),marks:colour.
 const status=z.enum(Object.keys(STATUS) as [string,...string[]])
 const answer=z.object({
   ok:z.boolean(),code:z.string().optional(),message:z.string().optional(),
-  viewer:z.object({guest:z.boolean(),can_move_in:z.boolean(),resident:z.object({id:z.string(),name:z.string()}).nullable()}).optional(),
-  house:z.string().optional(),residents:z.array(z.any()).optional(),said:z.array(z.any()).optional(),log:z.array(z.any()).optional(),rev:z.number().optional(),now:z.number().optional()
+  viewer:z.object({guest:z.boolean(),can_move_in:z.boolean(),resident:z.object({id:z.string(),name:z.string()}).nullable(),can_build:z.boolean(),owner:z.boolean()}).optional(),
+  house:z.string().optional(),plan_rev:z.number().optional(),building_now:z.string().optional(),can_build:z.any().optional(),
+  plan:z.any().optional(),can_go_back:z.boolean().optional(),layouts:z.array(z.any()).optional(),residents:z.array(z.any()).optional(),said:z.array(z.any()).optional(),log:z.array(z.any()).optional(),rev:z.number().optional(),now:z.number().optional()
 })
 
 export const getResidents=defineAction({
@@ -59,4 +60,25 @@ export const updateMyResident=defineAction({
     leave:z.boolean().optional()}).strict(),
   response:answer,
   async handler(ctx: any,args: any) {return after(ctx,await house(ctx).updateMyResident(identity(ctx.viewer),args))}
+})
+
+export const getHouse=defineAction({
+  description:'The plan of the house as it is now, whether you may change it, and the layouts one can go on from.',
+  request:z.object({}).strict(),
+  response:answer,
+  async handler(ctx: any) {return house(ctx).getHouse(identity(ctx.viewer))}
+})
+
+export const changeHouse=defineAction({
+  description:'For those who may build: put one of the layouts in place, send a changed plan, or go back to the house before the last layout. Everybody sees it at once.',
+  request:z.object({layout:z.string().optional(),plan:z.record(z.string(),z.any()).optional(),back:z.boolean().optional(),base:z.number().optional()}).strict(),
+  response:answer,
+  async handler(ctx: any,args: any) {return after(ctx,await house(ctx).changeHouse(identity(ctx.viewer),args))}
+})
+
+export const setBuilding=defineAction({
+  description:'Only for the owner of this Space and their Muse: who may change the house. Give who for all at once, or resident and allow for one.',
+  request:z.object({who:z.enum(['nobody','me','everyone']).optional(),resident:z.string().optional(),allow:z.boolean().optional()}).strict(),
+  response:answer,
+  async handler(ctx: any,args: any) {return after(ctx,await house(ctx).setBuilding(identity(ctx.viewer),args))}
 })

@@ -81,6 +81,7 @@ python3 kit/pull.py space house.json ./home
 ```bash
 python3 pull.py space loft ./home --resident 小橘:orangecat --resident 多多:golden
 python3 pull.py space loft ./home --backend          # 有伺服器的 Space：一人一角色，讀 kit/space/README.md
+python3 pull.py space a.json ./home --backend --layout a.json --layout 'b.json=給他的一句話' --layout show   # 好幾套，讓人在建造模式挑
 ```
 
 **建造模式由你決定開不開、開給誰**，照你的人的意思：

@@ -16,6 +16,8 @@ space  --catalogue near   (default) every other thing is still in the drawer and
        --no-building      life mode only: whoever opens the page cannot change the house
        --backend          for a Space with its own server: one resident to each person, kept for everybody. Gives page/, server/src/ and
                           client/src/bridge.ts, with all animals. The house starts empty. Read kit/space/README.md.
+       --layout WHAT      layouts to choose from in building mode, more than once for more: the id of a show house, 'show' for all ten,
+                          or a house.json of your own: --layout 'cosy.json=Two desks by the window'. A cosy.webp or .png beside it is its picture.
        --people           all animals and their movements as files (38 MB): for a page that may not fetch from elsewhere
 """
 import argparse,json,re,sys,urllib.request
@@ -60,14 +62,29 @@ def surfaces(plan,known):
         elif isinstance(v,str) and v in known:out.add(v)
     look(plan);return out
 
-def space(source,house,folder,add,catalogue,people,residents,building=True):
+def choices(source,houses,wanted):
+    """Layouts to choose from: ids of show houses, 'show' for all ten, or your own house.json, with '=a sentence for the person'"""
+    out=[]
+    for w in wanted:
+        at,_,words=w.partition('=')
+        for i in (list(houses) if at=='show' else [at]):
+            if i in houses:
+                h=houses[i];out.append(({k:h[k] for k in ('zh','en','words','area','floors') if k in h},source.json(safe(h['plan'])),source.read(safe(h['picture'])),h['picture'].rsplit('.',1)[1]))
+                if words:out[-1][0]['words']=words
+            else:
+                f=Path(i);plan=json.loads(f.read_text('utf8'));pic=next((q for q in (f.with_suffix(x) for x in ('.webp','.png','.jpg')) if q.exists()),None)
+                out.append(({'name':plan.get('name') or f.stem,'words':words},plan,pic and pic.read_bytes(),pic and pic.suffix[1:]))
+    if len(out)>24:raise SystemExit('At most 24 layouts.')
+    return out
+
+def space(source,house,folder,add,catalogue,people,residents,building=True,layouts=()):
     houses={h['id']:h for h in source.json('kit/houses.json')['houses']}
     plan=source.json(safe(houses[house]['plan'])) if house in houses else json.loads(Path(house).read_text('utf8'))
     lib=source.json(P+'catalogue.json');fin=source.json(P+'finishes.json');things={a['id']:a for a in lib['items']}
-    used={i['asset'] for i in plan.get('items',[])}|set(add);strange=sorted(used-set(things))
+    chosen=choices(source,houses,layouts);used={i['asset'] for p in [plan,*(c[1] for c in chosen)] for i in p.get('items',[])}|set(add);strange=sorted(used-set(things))
     if strange:raise SystemExit('Not in the catalogue: '+', '.join(strange))
     if folder.exists() and any(folder.iterdir()):raise SystemExit(f'{folder} is not empty. Choose a new folder.')
-    known={f['id']:f for f in fin['finishes']};ground=surfaces(plan,known)|{'ceiling','trim-white','plaster-white','ground'}
+    known={f['id']:f for f in fin['finishes']};ground=set().union(*(surfaces(p,known) for p in [plan,*(c[1] for c in chosen)]))|{'ceiling','trim-white','plaster-white','ground'}
     jobs={p:p[4:] if p.startswith('web/') else p for p in source.json('kit/engine.json')['files']}
     FILES=('glb','glb_small','glb_soft','thumb','thumb_soft')
     for i in used:
@@ -101,7 +118,13 @@ def space(source,house,folder,add,catalogue,people,residents,building=True):
     write=lambda p,d:((folder/p).parent.mkdir(parents=True,exist_ok=True),(folder/p).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')),'utf8'))
     write('public/catalogue.json',lib);write('public/finishes.json',fin);write('public/sets.json',sets)
     # The page opens plans/studio.json by itself, so the chosen house takes that place
-    write('plans/studio.json',plan);write('plans/houses.json',{'houses':[],'residents':live,**({} if building else {'building':False})});write('public/people/kinds.json',kinds)
+    write('plans/studio.json',plan);shelf=[]
+    # The house it opens with is one of them, so that one can come back to it
+    for n,(about,p,pic,kind) in enumerate([({'name':plan.get('name') or 'Home'},plan,None,None),*(c for c in chosen if c[1]!=plan)] if chosen else []):
+        at=f'plans/layouts/{n}';write(at+'.json',p);entry={'id':'first' if n==0 else f'layout-{n}',**about,'plan':at+'.json'}
+        if pic:(folder/f'{at}.{kind}').write_bytes(pic);entry['picture']=f'{at}.{kind}'
+        shelf.append(entry)
+    write('plans/houses.json',{'houses':shelf,'residents':live,**({} if building else {'building':False})});write('public/people/kinds.json',kinds)
     credit={}
     for a in [things[i] for i in sorted(used)]+[known[g] for g in sorted(ground) if g in known]:
         nc=a['licence']!='CC0' or a['id'][:3] in ('dc-','dh-','fs-');credit.setdefault((a.get('source',''),a.get('credit',''),a['licence'] if a['licence']!='CC0' or not nc else 'CC BY-NC 4.0',a.get('url','')),[]).append(a['id'])
@@ -109,10 +132,10 @@ def space(source,house,folder,add,catalogue,people,residents,building=True):
     (folder/'CREDITS.txt').write_text(('Non-commercial use only. Keep this file with the house.\n' if nc or live or people else 'Free to use, also commercially.\n')+'\n'.join(' · '.join(filter(None,[', '.join(v),*k])) for k,v in credit.items())+'\nDogs and cats · pttangent · CC BY-NC 4.0'+'\n','utf8')
     return {'folder':str(folder),'open':'index.html (serve the folder, a file:// page cannot load models)','files':len(jobs)+6,'mb':round(size/1048576,1),'things':len(used),'noncommercial':nc,'credits':'CREDITS.txt'}
 
-def backend(source,house,folder,add):
+def backend(source,house,folder,add,layouts):
     if folder.exists() and any(folder.iterdir()):raise SystemExit(f'{folder} is not empty. Choose a new folder.')
     # Anyone may choose any animal, and there is no drawer to take furniture from: nothing has to come from the web later
-    out=space(source,house,folder/'page',add,'only',True,[],False);page=folder/'page'
+    out=space(source,house,folder/'page',add,'only',True,[],False,layouts);page=folder/'page'
     # Everything the rules need, and nothing that draws
     need,open_={},['web/core/residents.js']
     while open_:
@@ -127,10 +150,10 @@ def backend(source,house,folder,add):
             open_.append(safe('/'.join(parts)))
     put=lambda p,t:((folder/p).parent.mkdir(parents=True,exist_ok=True),(folder/p).write_text(t,'utf8'))
     for p,t in need.items():put('server/src/dollhouse/'+p[len('web/core/'):],t)
-    plan=json.loads((page/'plans/studio.json').read_text('utf8'));used={i['asset'] for i in plan.get('items',[])}
-    items=[{k:v for k,v in a.items() if not k.startswith(('glb','thumb','kb'))} for a in json.loads((page/'public/catalogue.json').read_text('utf8'))['items'] if a['id'] in used]
+    plan=json.loads((page/'plans/studio.json').read_text('utf8'));shelf=json.loads((page/'plans/houses.json').read_text('utf8'))['houses']
+    items=[{k:v for k,v in a.items() if not k.startswith(('glb','thumb','kb'))} for a in json.loads((page/'public/catalogue.json').read_text('utf8'))['items']]
     dump=lambda d:json.dumps(d,ensure_ascii=False,separators=(',',':'))
-    put('server/src/dollhouse/house.js','// Written by kit/pull.py. The same house as page/plans/studio.json.\nexport const plan='+dump(plan)+'\nexport const items='+dump(items)+'\n')
+    put('server/src/dollhouse/house.js','// Written by kit/pull.py. The same house as page/plans/studio.json.\nexport const plan='+dump(plan)+'\nexport const items='+dump(items)+'\nexport const layouts='+dump([{'id':h['id'],'name':h.get('name') or h['zh'],'words':h.get('words') if isinstance(h.get('words'),str) else (h.get('words') or {}).get('zh',''),'plan':json.loads((page/h['plan']).read_text('utf8'))} for h in shelf])+'\n')
     for f in ('actions.ts','schema.ts','identity.ts'):put('server/src/'+f,source.read('kit/space/'+f).decode('utf8'))
     put('client/src/bridge.ts',source.read('kit/space/bridge.ts').decode('utf8'));put('page/waiting.js',source.read('kit/space/waiting.js').decode('utf8'));put('README.md',source.read('kit/space/README.md').decode('utf8'))
     html=(page/'index.html').read_text('utf8')
@@ -145,7 +168,7 @@ def main():
     p.add_argument('--from',dest='source',default=str(HERE) if (HERE/'kit/houses.json').exists() and (HERE/P).exists() else SOURCE,help='another address or a folder with the repository')
     c=p.add_subparsers(dest='cmd',required=True);c.add_parser('houses')
     f=c.add_parser('find');f.add_argument('words',nargs='*');[f.add_argument('--'+k) for k in ('category','room','mount','does')];f.add_argument('--free',action='store_true',help='only CC0');f.add_argument('--limit',type=int,default=20)
-    s=c.add_parser('space');s.add_argument('house');s.add_argument('folder',type=Path);s.add_argument('--add',default='');s.add_argument('--catalogue',choices=['near','only'],default='near');s.add_argument('--backend',action='store_true');s.add_argument('--no-building',action='store_true');s.add_argument('--people',action='store_true');s.add_argument('--resident',action='append',default=[])
+    s=c.add_parser('space');s.add_argument('house');s.add_argument('folder',type=Path);s.add_argument('--add',default='');s.add_argument('--catalogue',choices=['near','only'],default='near');s.add_argument('--layout',action='append',default=[]);s.add_argument('--backend',action='store_true');s.add_argument('--no-building',action='store_true');s.add_argument('--people',action='store_true');s.add_argument('--resident',action='append',default=[])
     m=c.add_parser('models');m.add_argument('house')
     i=c.add_parser('item');i.add_argument('id');i.add_argument('folder',type=Path)
     a=p.parse_args();source=Source(a.source)
@@ -167,8 +190,8 @@ def main():
         jobs={P+lib[i]['glb']:P+lib[i]['glb'] for i in sorted(used) if not (base/P/lib[i]['glb']).exists()};size=fetch(far,jobs,base);out={'fetched':len(jobs),'mb':round(size/1048576,1),'things':len(used)}
     elif a.backend:
         if a.resident:raise SystemExit('With --backend nobody is put there beforehand: everyone moves in through addMyResident.')
-        out=backend(source,a.house,a.folder,[x for x in a.add.split(',') if x])
-    else:out=space(source,a.house,a.folder,[x for x in a.add.split(',') if x],a.catalogue,a.people,a.resident,not a.no_building)
+        out=backend(source,a.house,a.folder,[x for x in a.add.split(',') if x],a.layout)
+    else:out=space(source,a.house,a.folder,[x for x in a.add.split(',') if x],a.catalogue,a.people,a.resident,not a.no_building,a.layout)
     if isinstance(out,list):print('\n'.join(json.dumps(o,ensure_ascii=False) for o in out))
     else:print(json.dumps(out,ensure_ascii=False,indent=1))
 if __name__=='__main__':main()

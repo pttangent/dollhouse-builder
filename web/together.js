@@ -44,7 +44,7 @@ export async function start(ui,editor) {
     return answer
   }
   const SAID={full:'房子满了。',slow_down:'一次太多了，过一分钟再试。',where:'那里站不下。',no_way:'走不过去。',nothing_for_it:'这间房子里没有可以做这件事的东西。',by_itself:'这件事要它自己想做才会做。',chosen:'主人已经选好要做什么了。',no_place:'位子都有人了。',idle:'对方现在没有在做什么。',moving:'对方正在走，等他停下来。',closed:'对方现在不收你的消息。',host_only:'只有主人可以这样做。',
-    key:'你已经不在这间房子里了。',no_house:'找不到这间房子，请检查链接。',name:'请写一个名字。',busy:'门口等的人太多了，晚点再来。',too_long:'太长了，请写短一点。',pass:'密码不对，或没有填。',no_agent:'你的 Muse 还没有连上。',errands:'Muse 手上的话太多了，等它来过再说。',self:'这是你自己。',no_building:'现在没有对你开放建造。',guest:'访客只能看。',one_each:'你已经住在这里了，一人一个角色。',name_taken:'已经有人叫这个名字了。',not_yours:'那不是你的角色。',no_resident:'你还没有住进来。',hands:'有人正在改房子，等一下再动。',empty:'先写点什么。'}
+    key:'你已经不在这间房子里了。',no_house:'找不到这间房子，请检查链接。',name:'请写一个名字。',busy:'门口等的人太多了，晚点再来。',too_long:'太长了，请写短一点。',pass:'密码不对，或没有填。',no_agent:'你的 Muse 还没有连上。',errands:'Muse 手上的话太多了，等它来过再说。',self:'这是你自己。',no_building:'现在没有对你开放建造。',guest:'访客只能看。',one_each:'你已经住在这里了，一人一个角色。',name_taken:'已经有人叫这个名字了。',not_yours:'那不是你的角色。',no_resident:'你还没有住进来。',hands:'有人正在改房子，等一下再动。',changed:'房子刚被别人改过，换成最新的样子。',asset:'这里没有这件东西。',no_floor:'房子至少要有一个房间。',empty:'先写点什么。'}
   const sorry=e=>notice(SAID[e.code]??'没有成功，请再试一次。',e.message)
   const act=async(action,args={})=>{
     try {return solo?solo.do(action,args):space?await inSpace(action,args):await ask('/do',{data:{action,args}})} catch(e) {sorry(e);return null}
@@ -54,12 +54,17 @@ export async function start(ui,editor) {
   async function call(name,args) {
     const answer=await globalThis.dollhouseSpace[name](args)
     if (!answer?.ok) throw Object.assign(Error(answer?.message??'No answer'),{code:answer?.code})
+    // Whoever changed it has it before them already
+    if (name==='changeHouse') planRev=answer.plan_rev
     settle(answer)
     return answer
   }
   const STATE={read:'reading',play:'gaming'}
-  async function inSpace(action,{what,to,text,...a}) {
+  let planRev=0,fetching
+  async function inSpace(action,what_) {
+    if (action==='house') {await call('changeHouse',{plan:JSON.parse(JSON.stringify(what_.plan)),base:planRev});return {ok:true}}
     if (!self()) return null
+    const {what,to,text,...a}=what_
     const change={do:()=>a.thing!=null?{use:a.thing}:a.with!=null?{join:a.with}:{status:STATE[what]??what},go:()=>({position:a}),say:()=>({say:text}),status:()=>({note:text}),
       wave:()=>({gesture:{name:'wave',...(to?{to}:{})}}),emote:()=>({gesture:{name:what,...(to?{to}:{})}}),stop:()=>({stop:true}),leave:()=>({leave:true}),
       look:()=>({...(a.name?{name:a.name}:{}),...(a.kind?{animal:a.kind}:{}),...(a.colours?{coat:a.colours}:{})})}[action]?.()
@@ -74,7 +79,17 @@ export async function start(ui,editor) {
     const me=answer.viewer.resident?.id??null
     news.house({room:{id:'space',name:answer.house,rev:answer.rev},me,now:answer.now,guest:answer.viewer.guest,mayMoveIn:answer.viewer.can_move_in,
       people:answer.residents.map(({animal,coat,note,...p})=>({...p,kind:animal,colours:coat,status:note,wanted:p.status})),
-      said:answer.said,log:answer.log,errands:[],mail:[],muted:[],agent:null,build:false})
+      said:answer.said,log:answer.log,errands:[],mail:[],muted:[],agent:null,build:answer.viewer.can_build,hands:answer.building_now})
+    if (answer.plan_rev!==planRev) refetch()
+  }
+
+  async function refetch() {
+    if (fetching) return
+    fetching=true
+    try {
+      const h=await globalThis.dollhouseSpace.getHouse()
+      if (h?.ok) {planRev=h.plan_rev;await plan(h.plan);if (arranging && JSON.stringify(ui.plan)===shownPlan) await take(h.plan)}
+    } catch {} finally {fetching=false}
   }
 
   // ---- at the door: a name and an animal
@@ -168,7 +183,7 @@ export async function start(ui,editor) {
   }
 
   // ---- in the house
-  if (id) document.body.classList.add('home')
+  if (id || space) document.body.classList.add('home')
   const names=el('div'),panel=el('div'),sheet=el('div',null,'sheet'),shut=button('',()=>openCard({is:'none'}))
   names.id='people-names'
   panel.id='home-panel'
@@ -504,7 +519,7 @@ export async function start(ui,editor) {
   function building(on) {
     open=on
     live.hidden=build.hidden=divider.hidden=!on
-    if (!on && !living && (id || solo)) {if (id) notice('建造已经关上','Building was closed');mode(true)}
+    if (!on && !living && (id || solo || space)) {if (id || space) notice('建造已经关上','Building was closed');mode(true)}
   }
   // Living: walls are lines on the floor and the day outside is the day in here. Building: the whole workshop.
   function mode(on) {
@@ -513,7 +528,7 @@ export async function start(ui,editor) {
     living=on
     ui.visiting=on
     editor.cancel()
-    arranging=!on && !!id
+    arranging=!on && !!(id || space)
     document.body.classList.toggle('living',on)
     document.body.classList.toggle('arranging',arranging)
     document.body.classList.toggle('closed',on || ui.mobile.matches)
@@ -525,7 +540,7 @@ export async function start(ui,editor) {
       if (view.shot.view!=='dollhouse') ui.run('look',{view:'dollhouse'})
       stage.append(names,panel)
       hud_.on()
-      if (solo) {solo.plan(ui.plan);settled();solo.start()} else if (!space) send()
+      if (solo) {solo.plan(ui.plan);settled();solo.start()} else send()
       if (state) {label3d();draw()}
     } else {
       view.follow(null)
@@ -535,7 +550,7 @@ export async function start(ui,editor) {
       solo?.stop()
       view.people.show([],Date.now())
       view.hour(null)
-      if (id || solo) ui.run('look',{view:'dollhouse'})
+      if (id || solo || space) ui.run('look',{view:'dollhouse'})
       if (arranging) {timer=setInterval(send,1200);if (state) view.people.show(state.people,state.now)}
     }
     dispatchEvent(new Event('resize'))
@@ -553,6 +568,8 @@ export async function start(ui,editor) {
   async function live_() {
     open=false
     live.hidden=build.hidden=divider.hidden=true
+    shownPlan=JSON.stringify(ui.plan)
+    theirs=ui.plan
     stage.append(modes)
     mode(true)
     for (let n=0;!globalThis.dollhouseSpace && n<60;n++) await new Promise(r=>setTimeout(r,200))
@@ -613,7 +630,7 @@ export async function start(ui,editor) {
       const before=state?unread():0,first=!state
       state={...next,got:Date.now()}
       if (first && id) {stage.append(modes);mode(true)}
-      if (id && open!==state.build) building(state.build)
+      if ((id || space) && open!==state.build) building(state.build)
       // Somebody else is at it while this one looks on in building mode
       if (arranging && theirs && state.hands && state.hands!==state.me && JSON.stringify(ui.plan)===shownPlan && taken!==theirs) take(taken=theirs)
       if (id && !arranging) document.title=(unread()?'('+unread()+') ':'')+state.room.name

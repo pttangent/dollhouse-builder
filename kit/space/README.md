@@ -3,7 +3,7 @@
 For a Space with a server. `python3 pull.py space house.json ./home --backend` makes this folder:
 
 - `page/`: the house, as plain files. `index.html` must be served with the files beside it, as modules.
-- `server/src/`: `actions.ts` with `getResidents`, `addMyResident`, `updateMyResident`; `schema.ts` with one table; `identity.ts`, which says who is asking; `dollhouse/`, the rules.
+- `server/src/`: `actions.ts` with `getResidents`, `addMyResident`, `updateMyResident`, `getHouse`, `changeHouse`, `setBuilding`; `schema.ts` with one table; `identity.ts`, which says who is asking; `dollhouse/`, the rules.
 - `client/src/bridge.ts`: gives the page the space's own typed client. Bundle it with the space's build and load it in `page/index.html` as a module.
 
 ## To do in the Space
@@ -28,7 +28,13 @@ Every answer has `ok`. A refusal is `{ok:false, code, message}` and changes noth
 | `not_yours` | `updateMyResident` with `resident` of somebody else |
 | `no_resident` | an update before moving in |
 
-There is no field for the owner of a resident and no action that writes somebody else's. The owner of the Space has no more rights than the others.
+There is no field for the owner of a resident and no action that writes somebody else's. The owner of the Space cannot move anybody else's either.
+
+## Changing the house
+
+At first only the owner may. `setBuilding` (owner only: `owner_only`) gives or takes the right, for one resident or for all; moving in never gives it. `changeHouse` takes a `layout` from `getHouse`, a changed `plan` with the `plan_rev` it was made from as `base`, or `back`. It refuses with `no_building`, `hands` (somebody else is at it), `changed` (get the house again), `asset` (a thing this Space does not carry), `no_floor`. A house that people changed is kept when the Space is deployed again.
+
+The owner is whoever `identity.ts` calls `owner`.
 
 ## Status
 
