@@ -249,6 +249,7 @@ Space 的網頁版一次收到太多檔案請求，會丟掉一些。新版把�
 - `pack.bin` 一定要跟 `index.html` 放在一起、原樣送出，不要改名、不要壓縮、不要拆開
 - 不要自己把 JSON 內嵌進程式，也不要改 `data.js`。以前內嵌過的，換回新版的檔案就好
 - 改了 `house.json` 要重跑 `pull.py`，不能只換 `plans/studio.json`，不然 `pack.bin` 裡還是舊的
+- `pack.bin` 是這一間房子專用的：裡面只有這間布局用到的家具、材質、資料，不是全部目錄。別人要的不是這間房子，就用他那間的 `house.json` 跑 `pull.py`，產生他那間自己的 `page/` 和 `pack.bin`，不要拿別間的 `pack.bin` 來用。換布局、改家具一樣重跑 `pull.py` 重新打包；多布局在打包時帶 `--layout`，主人在建造模式裡挑。
 
 **更新 Space 會不會弄掉住戶？**
 不會，只要資料庫留著、不改 `schema.ts`。換 `page/` 和 `server/src/` 裡的檔案，你改過的 `identity.ts` 要留著。
