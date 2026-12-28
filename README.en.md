@@ -4,7 +4,7 @@
 
 ![The page on a computer: a two-storey doll house beside the furniture catalogue](docs/page.jpg)
 
-Build a furnished doll house in the browser. Do it all yourself, have an AI help beside you, or say one sentence and change what it makes.
+Build a furnished doll house in the browser. Start from a show house, draw your own, or build it together with your AI agent.
 
 ```bash
 git clone https://github.com/pttangent/dollhouse-builder
@@ -18,12 +18,13 @@ cd dollhouse-builder
 python3 serve.py --open
 ```
 
-Your browser opens http://127.0.0.1:5190. It works while that terminal stays open; Ctrl+C ends it, and `--port 5200` helps when the number is taken. There is nothing to install and no build step. It needs Python 3. Homes from a sentence, and checks and pictures on the command line, also need Node 22 or later.
+Your browser opens http://127.0.0.1:5190. It works while that terminal stays open; Ctrl+C ends it, and `--port 5200` helps when the number is taken. There is nothing to install and no build step. It needs Python 3. Checks and pictures on the command line, also need Node 22 or later.
 
 ## What it does
 
 - **Drag to build.** Pull furniture from the drawer into a room. It finds the wall, lines up, and turns red where it does not fit. Doors, windows, walls, stairs and whole rooms drag too. One finger is enough on a phone.
-- **A home from a sentence.** Say who lives there, how big it is and what you do at home. You get three different layouts. Things you placed yourself stay where they are when you switch.
+- **Ten show houses.** A loft, three courtyards, a Taiwanese farmhouse and townhouse, a Kyoto machiya, a glass pavilion, a barn and a house on stilts. Open one and move anything in it.
+- **The agent is the designer.** It decides who lives there, which rooms they need and what belongs where. The tools work out the centimetres and say what is in the way when something does not fit. It never moves what you placed.
 - **Checks from interior fitting, in plain words.** Is the aisle wide enough, does the door open, can you stand in front of the toilet. No drawings to read.
 - **Live light.** Drag the hour from morning to night and the sun and lamps follow, with no baking. A lamp is an ordinary item: put it down and it shines. Set its brightness and warmth.
 - **Soft and round, or another look.** By default no edge is sharp and the light is gentle. Turn the house, or a single thing in it, realistic, watercolour, pencil or clay.
@@ -35,7 +36,9 @@ Your browser opens http://127.0.0.1:5190. It works while that terminal stays ope
 
 ## Let an AI build
 
-The simplest way: give this folder to your AI and say "Read AGENTS.md and build a home for two people and a dog". It builds, shows you a picture and a link, and you drag things around from there.
+The simplest way: give this folder to your AI and say "Read AGENTS.md and build a home for two people and a dog". It starts from the closest show house, makes it yours, looks at the picture and gives you a link. You drag things around from there.
+
+![Ten show houses](docs/houses.jpg)
 
 | Your AI | How to connect |
 |---|---|

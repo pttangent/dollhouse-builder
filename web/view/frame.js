@@ -3,11 +3,12 @@ import {GTAOShader,generateMagicSquareNoise} from 'three/addons/shaders/GTAOShad
 
 const levels=['light','normal','fine']
 export function qualityControl(change) {
-  let rank=0,fixed=false,fast=0,slow=0,hold=0
+  let rank=0,fixed=false,fast=0,slow=0,hold=0,fell=false,asked=0
   function set(next) {
     fast=slow=0
     if (rank===next) return
     hold=next<rank?120:30
+    fell||=next<rank
     rank=next
     change(rank)
   }
@@ -21,6 +22,13 @@ export function qualityControl(change) {
       return {level:levels[rank],fixed}
     },
     lower(){fixed=false;set(Math.max(0,rank-1))},
+    // Someone who only looks deserves the better picture too: a finished picture that came easily earns a step.
+    get idle(){return !fixed && !fell && rank<2 && asked<6},
+    rest(ms) {
+      asked++
+      // The first one still carries the building of the shaders
+      if (ms<(rank?30:45)) set(rank+1)
+    },
     // Only sample consecutive interactive frames. Idle gaps and loading stalls are not GPU pressure.
     sample(ms) {
       if (fixed) return
@@ -72,7 +80,7 @@ export function textureMB(renderer,scene,extra) {
 
 import {ink} from './look.js'
 export function frame(renderer) {
-  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:2,depthTexture:new T.DepthTexture(1,1)})
+  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1)})
   const contact=new T.WebGLRenderTarget(1,1,{format:T.RedFormat,depthBuffer:false})
   const bloom=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})
   const screen=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -106,7 +114,10 @@ export function frame(renderer) {
       vec3 col=texture2D(photo,coord).rgb;
       vec2 delta=1./vec2(textureSize(mask,0));
       float v=0.,w=0.,z=texture2D(depth,coord).r;
-      if(amount>0. && z<1.){
+      // Against the open sky there is nothing to touch
+      vec2 px=1.5/vec2(textureSize(photo,0));
+      float open=max(max(texture2D(depth,coord+vec2(px.x,0.)).r,texture2D(depth,coord-vec2(px.x,0.)).r),max(texture2D(depth,coord+vec2(0.,px.y)).r,texture2D(depth,coord-vec2(0.,px.y)).r));
+      if(amount>0. && open<1.){
         for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
           vec2 p=coord+vec2(float(x),float(y))*delta;
           float k=1./(1.+900.*abs(texture2D(depth,p).r-z));

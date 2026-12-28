@@ -23,7 +23,10 @@ function indoors(t,e) {
   t.indoors??=t.faces.map(f=>{
     if(f.end<=f.start) return false
     const i=(f.start+f.end)>>1, [x,,z]=t.centres.subarray(i*3,i*3+3), r=t.plan?.rooms.find(r=>r.id===f.room)
-    return !!r && !r.open && within(r.poly,x+f.n[0]*.06,z+f.n[2]*.06)
+    if(!r) return false
+    // The far side of a door belongs to the room it looks into
+    const at=[r,...t.plan.rooms.filter(q=>q!==r && q.level===r.level)].find(q=>within(q.poly,x+f.n[0]*.06,z+f.n[2]*.06))
+    return at && !at.open && (at===r?f.space??at.id:at.id)
   })
   let sum=0,area=0
   const own=new Map()
@@ -31,8 +34,9 @@ function indoors(t,e) {
   t.faces.forEach((f,k)=>{
     if(!t.indoors[k] || Math.abs(f.n[1])<.99) return
     const a=f.area/(f.end-f.start)
-    if(!own.has(f.room)) own.set(f.room,[0,0])
-    const mine=own.get(f.room)
+    const room=t.indoors[k]
+    if(!own.has(room)) own.set(room,[0,0])
+    const mine=own.get(room)
     for(let i=f.start;i<f.end;i++) {const y=a*(.2126*e[i*3]+.7152*e[i*3+1]+.0722*e[i*3+2]);mine[0]+=y;mine[1]+=a;for(let h=0;h<3;h++) mean3[h]+=a*e[i*3+h];sum+=a*(.2126*e[i*3]+.7152*e[i*3+1]+.0722*e[i*3+2]);area+=a}
   })
   const mean=area?sum/area:0, gain=mean>.001?Math.max(.5,Math.min(12,2.9*mean**-.7,2.1/mean)):1
@@ -44,7 +48,7 @@ function indoors(t,e) {
   })
   // Room by room it looks again: a lit hall does not leave the bedroom beside it black. Part of the way, so they still differ.
   tint.rooms=new Map([...own].map(([id,[y,a]])=>[id,mean>.001?Math.max(.6,Math.min(2.2,(Math.max(1e-4,y/a)/mean)**-.45)):1]))
-  t.faces.forEach((f,k)=>{if(t.indoors[k]) for(let i=f.start*3,g=tint.rooms.get(f.room)??1;i<f.end*3;i++) e[i]*=tint[i%3]*g})
+  t.faces.forEach((f,k)=>{if(t.indoors[k]) for(let i=f.start*3,g=tint.rooms.get(t.indoors[k])??1;i<f.end*3;i++) e[i]*=tint[i%3]*g})
   return tint
 }
 let transfer

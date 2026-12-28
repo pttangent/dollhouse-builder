@@ -1,9 +1,9 @@
 import {normalize} from './plan.js'
-import {layout,ceilingY} from './layout.js'
-import {roof} from './roof.js'
+import {layout,ceilingY,air,spaces} from './layout.js'
+import {roof,roofed} from './roof.js'
 import {builder} from './mesh.js'
-import {opening,railing,staircase} from './joinery.js'
-import {add,dot,inside,grid,subtract,left,sub,unit,rect,EPS} from './math.js'
+import {opening,railing,staircase,beams,underStair} from './joinery.js'
+import {add,right,dot,inside,grid,subtract,left,sub,unit,rect,EPS} from './math.js'
 import {flights} from './build/stairs.js'
 
 function flightMesh(mesh,t,timber,metal){
@@ -47,7 +47,7 @@ function flightMesh(mesh,t,timber,metal){
 export function shell(input,finishes,{square=false}={}){
   const p=normalize(input), mesh=builder(finishes,square)
   const geo=layout(p),{walls}=geo,stairs=flights(p,geo.stairs)
-  const high=new Map()
+  const high=new Map(),space=spaces(p)
   for(const c of geo.cuts) if(c.o.tall){
     const low=geo.cuts.find(a=>a.o.id===c.o.tall)
     if(low&&low.w.level.y<c.w.level.y&&low.o.kind==='window'&&c.o.width===low.o.width&&
@@ -98,14 +98,29 @@ export function shell(input,finishes,{square=false}={}){
         layer('slab',slab,lower?soffit+.012:y-.16,y-.018,holes)
         if(lower) layer('ceiling',under.find(t=>t.id===lower).ceiling,soffit,soffit+.012,holes,{room:lower,level:below.id})
       }
-      if(!r.open&&above==='sky') layer('ceiling',r.ceiling,top,top+.04,stairs.filter(t=>t.from===level))
+      if(!air(p,r)&&above==='sky'){
+        layer('ceiling',r.ceiling,top,top+.04,stairs.filter(t=>t.from===level))
+        const mid=poly.reduce(([x,z],q)=>[x+q[0]/poly.length,z+q[1]/poly.length],[0,0])
+        if(!roofed(p,level,mid)) layer('roof',p.roof.finish,top+.04,top+.12,[],{room:null,level:level.id})
+      }
     }
+    for(const c of p.columns??[]) if(c.level===level.id){
+      const s=c.size/2,[x,z]=c.at,n=c.round?16:4
+      const foot=c.round?Array.from({length:n},(_,i)=>[x+s*Math.sin(i*Math.PI/8),z+s*Math.cos(i*Math.PI/8)]):[[x-s,z-s],[x+s,z-s],[x+s,z+s],[x-s,z+s]]
+      mesh.prism({kind:'column',name:c.id,room:rooms.find(r=>inside(c.at,r.poly))?.id??null,level:level.id,finish:c.finish},foot,y,top)
+    }
+    for(const r of rooms) if(r.beams) beams(mesh,r,level,top)
+    const roomTop=top
     for(const w of lw){
       if(w.hidden) continue
+      const top=typeof w.solid[0]?.room.enclosed==='number'?Math.min(roomTop,y+w.solid[0].room.enclosed):roomTop
       const {a,v,length,half,cuts}=w
       const loc=(x,n,d)=>add(add(a,v,x),n,d)
-      const side=w.sides.find(s=>!s.room.open)??w.sides[0]
-      const info=s=>({room:s.room.id,level:level.id,side:{room:s.room.id,normal:s.normal}})
+      const side=w.solid[0]??w.sides[0]
+      // An inside wall that is mostly glass or opening can be seen through, so a cut through the house leaves it standing
+      const sheer=w.sides.length>1&&w.solid.length>1&&(cuts.some(c=>c.o.grid||c.o.panel)||
+        cuts.reduce((t,c)=>t+(c.o.kind!=='door'&&c.o.height>1.8?c.o.width:0),0)>.55*length)
+      const info=s=>({...(sheer&&{sheer}),room:s.room.id,...(space.has(s.room.id)&&{space:space.get(s.room.id)}),level:level.id,side:{room:s.room.id,normal:s.normal}})
       const base=info(side)
       const foot=side.room.void&&below?ceilingY(p,below):y
       if(w.rail){
@@ -132,7 +147,7 @@ export function shell(input,finishes,{square=false}={}){
       }
       for(const sign of [1,-1]){
         const n=left(v).map(x=>x*sign)
-        const s=w.sides.find(s=>!s.room.open&&dot(s.normal,n)>.99)
+        const s=w.solid.find(s=>dot(s.normal,n)>.99)
         const meta=s?info(s):base
         const finish=s?s.room.walls[s.edge]??s.room.wall:p.outside.wall
         function span(lo,hi,bottom,cap){
@@ -142,8 +157,21 @@ export function shell(input,finishes,{square=false}={}){
           const plan=shape(half,start,end)
           // Split at the cut plane so both finish regions remain sealed for baking.
           const seam=cap===top?Math.max(bottom,cap-.003):cap
-          mesh.prism({...meta,kind:'wall',finish},plan,bottom,seam)
-          if(seam<cap) mesh.prism({...meta,kind:'wall',name:'cut',finish:'cut'},plan,seam,cap)
+          // Where a wall above ends halfway along, the rest of this one has an open top. Cut there, so that each piece has one kind of top.
+          const marks=cap===top?others.flatMap(r=>r.poly).filter(q=>Math.abs(dot(sub(q,a),n))<EPS).flatMap(q=>[-1,1].map(k=>dot(sub(q,a),v)+k*p.wall.outer/2))
+            .filter(x=>x>lo+start+.05&&x<hi-end-.05).sort((x,y)=>x-y).filter((x,i,l)=>!i||x-l[i-1]>.01):[]
+          const stops=[lo,...marks,hi]
+          for(let i=1;i<stops.length;i++){
+            const x0=stops[i-1],x1=stops[i],s0=i===1?start:0,s1=i===stops.length-1?end:0
+            const piece=marks.length?[loc(x0,n,0),loc(x1,n,0),loc(x1-s1,n,half),loc(x0+s0,n,half)]:plan
+            // Under a wall that goes on upstairs there is no top to finish, and a hairline would show in the seam
+            const mid=loc((x0+x1)/2,n,0),covered=others.some(r=>!r.open&&r.poly.some((q,k)=>{
+              const t=r.poly[(k+1)%r.poly.length],len=Math.hypot(...sub(t,q)),e=sub(t,q).map(c=>c/len),d=sub(mid,q),x=dot(d,e)
+              return x>0&&x<len&&Math.abs(d[0]*e[1]-d[1]*e[0])<EPS
+            }))
+            mesh.prism({...meta,kind:'wall',finish},piece,bottom,covered?cap:seam)
+            if(seam<cap&&!covered) mesh.prism({...meta,kind:'wall',name:'cut',finish:'cut'},piece,seam,cap)
+          }
           if(!s||s.room.void||bottom>y+EPS) return
           const extend=x=>x?Math.sign(x)*.012:0
           const a0=lo+start,b0=hi-end
@@ -172,9 +200,25 @@ export function shell(input,finishes,{square=false}={}){
     }
   }
   roof(p,mesh,walls)
+  // A wall that a gable stands on has no top of its own to finish either
+  const box=q=>[0,1,2].map(k=>{let a=Infinity,b=-Infinity;for(let i=k;i<q.positions.length;i+=3){a=Math.min(a,q.positions[i]);b=Math.max(b,q.positions[i])}return [a,b]})
+  const boxes=new Map(),of=q=>boxes.get(q)??boxes.set(q,box(q)).get(q)
+  const gables=mesh.parts.filter(q=>q.kind==='wall'&&/gable/.test(q.name))
+  if(gables.length) for(const c of mesh.parts) if(c.finish==='cut'){
+    const [x,y,z]=of(c),mid=[(x[0]+x[1])/2,(z[0]+z[1])/2]
+    const g=gables.find(g=>{const [u,v,w]=of(g);return Math.abs(v[0]-y[1])<.01&&mid[0]>u[0]&&mid[0]<u[1]&&mid[1]>w[0]&&mid[1]<w[1]})
+    if(g) c.finish=g.finish
+  }
   for(const t of stairs) {
+    const timber=t.s.finish??mesh.finish(p.trim,'trim')
     if(t.steps) flightMesh(mesh,t,timber,metal)
     else staircase(mesh,t,timber,metal)
+    if(t.s.under&&t.steps&&(!t.kind||t.kind==='straight')){
+      // They open towards the side with more floor
+      const across=right(t.exit),mid=add(t.end,t.exit,-t.going*t.n/2)
+      const free=k=>{let d=t.s.width/2+.1;while(d<4&&t.lower&&inside(add(mid,across,k*d),t.lower.poly)) d+=.1;return d}
+      underStair(mesh,t,free(1)>=free(-1)?1:-1,timber)
+    }
   }
   const points=p.rooms.flatMap(r=>r.poly)
   if(points.length){

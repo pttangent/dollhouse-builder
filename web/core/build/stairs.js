@@ -105,9 +105,11 @@ export function stairFit(t,walls){
     w.sides.some(s=>!s.room.void&&dot(s.normal,t.exit)>.999)&&
     Math.abs(dot(sub(t.end,w.a),t.exit))<.002&&
     Math.abs(dot(sub(t.end,w.a),w.v)-w.length/2)+t.s.width/2<=w.length/2+.001)) return false
-  return t.steps.every(({poly})=>poly.every(q=>inside(q,t.lower.poly)&&
+  return t.steps.every(({poly,height})=>poly.every(q=>inside(add(q,sub(t.s.at,q),.00001),t.lower.poly)&&
     inside(add(q,sub(t.upper.poly[0],q),.00001),t.upper.poly))&&
-    !walls.some(w=>(w.level===t.from||w.level===t.to&&!w.rail)&&!w.hidden&&overlap(poly,w.foot)>.002))
+    !walls.some(w=>(w.level===t.from||w.level===t.to&&!w.rail&&height+2>t.rise)&&!w.hidden&&overlap(poly,w.foot)>.002&&
+      // The wall that carries the upper edge may take the last nosing
+      !(t.noHole&&w.level===t.from&&Math.abs(dot(w.v,t.exit))<.001&&Math.abs(dot(sub(t.end,w.a),t.exit))<.002)))
 }
 
 export function stairContact(t,l,foot){
@@ -119,6 +121,13 @@ export function stairContact(t,l,foot){
     d=Math.max(d,depth)
   }
   return {d,tread}
+}
+
+// Where a flight must begin so that it arrives at a given place
+export function stairStart({kind='straight',width=.9,hand=1,yaw=0,end,rise}){
+  const shape=profile(kind,width,rise),angle=yawOf(place(shape,[0,0],[0,1],hand).forward)
+  const f=front(yaw-angle)
+  return clean(add(end,place(shape,[0,0],f,hand).start))
 }
 
 function findStair(p,room,deck,f,kind,rise,catalogue){

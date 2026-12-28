@@ -27298,6 +27298,493 @@
    ]
   },
   {
+   "id": "mk-boulder-tall",
+   "zh": "立石",
+   "en": "Standing boulder",
+   "category": "outdoor",
+   "tags": [
+    "boulder",
+    "standing"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    1.203,
+    1.259,
+    0.99
+   ],
+   "mount": "floor",
+   "glb": "items/mk-boulder-tall.glb",
+   "thumb": "thumbs/mk-boulder-tall.webp",
+   "tris": 1040,
+   "kb": 80,
+   "glb_soft": "items/soft/mk-boulder-tall.glb",
+   "thumb_soft": "thumbs/soft/mk-boulder-tall.webp",
+   "mean": "#95938b",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "stone"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-boulder-low",
+   "zh": "卧石",
+   "en": "Low boulder",
+   "category": "outdoor",
+   "tags": [
+    "boulder",
+    "low"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    1.251,
+    0.538,
+    0.926
+   ],
+   "mount": "floor",
+   "glb": "items/mk-boulder-low.glb",
+   "thumb": "thumbs/mk-boulder-low.webp",
+   "tris": 528,
+   "kb": 29,
+   "glb_soft": "items/soft/mk-boulder-low.glb",
+   "thumb_soft": "thumbs/soft/mk-boulder-low.webp",
+   "mean": "#9e9b94",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "stone"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-stones-group",
+   "zh": "石组",
+   "en": "Group of stones",
+   "category": "outdoor",
+   "tags": [
+    "group",
+    "stones"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    1.105,
+    0.384,
+    0.818
+   ],
+   "mount": "floor",
+   "glb": "items/mk-stones-group.glb",
+   "thumb": "thumbs/mk-stones-group.webp",
+   "tris": 816,
+   "kb": 53,
+   "glb_soft": "items/soft/mk-stones-group.glb",
+   "thumb_soft": "thumbs/soft/mk-stones-group.webp",
+   "mean": "#8e8d88",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "stone"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-stepping-stones",
+   "zh": "踏脚石",
+   "en": "Stepping stones",
+   "category": "outdoor",
+   "tags": [
+    "stepping",
+    "stones"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    2.53,
+    0.03,
+    0.538
+   ],
+   "mount": "rug",
+   "glb": "items/mk-stepping-stones.glb",
+   "thumb": "thumbs/mk-stepping-stones.webp",
+   "tris": 265,
+   "kb": 51,
+   "mean": "#999893",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "path"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-maple",
+   "zh": "鸡爪枫",
+   "en": "Japanese maple",
+   "category": "plant",
+   "tags": [
+    "japanese",
+    "maple"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    3.19,
+    2.945,
+    2.432
+   ],
+   "mount": "floor",
+   "foot": [
+    0.4,
+    0.4
+   ],
+   "glb": "items/mk-maple.glb",
+   "thumb": "thumbs/mk-maple.webp",
+   "tris": 4056,
+   "kb": 83,
+   "mean": "#607438",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "plants",
+    "tree"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-garden-spot",
+   "zh": "庭院射灯",
+   "en": "Garden spotlight",
+   "category": "lighting",
+   "tags": [
+    "garden",
+    "spotlight"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    0.1,
+    0.229,
+    0.135
+   ],
+   "mount": "floor",
+   "lamp": {
+    "at": [
+     [
+      0.0,
+      0.183,
+      0.027
+     ]
+    ],
+    "color": "#ffd9a8",
+    "lumens": 380,
+    "glow": [
+     "glow LED"
+    ]
+   },
+   "power": true,
+   "glb": "items/mk-garden-spot.glb",
+   "thumb": "thumbs/mk-garden-spot.webp",
+   "tris": 816,
+   "kb": 6,
+   "glb_soft": "items/soft/mk-garden-spot.glb",
+   "thumb_soft": "thumbs/soft/mk-garden-spot.webp",
+   "mean": "#787978",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "light",
+    "outdoor"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-stone-lantern",
+   "zh": "石灯笼",
+   "en": "Stone lantern",
+   "category": "lighting",
+   "tags": [
+    "lantern",
+    "stone"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    0.62,
+    1.25,
+    0.537
+   ],
+   "mount": "floor",
+   "lamp": {
+    "at": [
+     [
+      0.0,
+      0.875,
+      0.0
+     ]
+    ],
+    "color": "#ffd9a8",
+    "lumens": 220,
+    "glow": [
+     "glow paper"
+    ]
+   },
+   "power": true,
+   "glb": "items/mk-stone-lantern.glb",
+   "thumb": "thumbs/mk-stone-lantern.webp",
+   "tris": 2336,
+   "kb": 52,
+   "glb_soft": "items/soft/mk-stone-lantern.glb",
+   "thumb_soft": "thumbs/soft/mk-stone-lantern.webp",
+   "mean": "#9d9991",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "light",
+    "outdoor"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-water-basin",
+   "zh": "蹲踞水钵",
+   "en": "Stone water basin",
+   "category": "outdoor",
+   "tags": [
+    "basin",
+    "stone",
+    "water"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    0.783,
+    0.56,
+    0.67
+   ],
+   "mount": "floor",
+   "glb": "items/mk-water-basin.glb",
+   "thumb": "thumbs/mk-water-basin.webp",
+   "tris": 560,
+   "kb": 32,
+   "glb_soft": "items/soft/mk-water-basin.glb",
+   "thumb_soft": "thumbs/soft/mk-water-basin.webp",
+   "mean": "#94938b",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "water"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-deck-platform",
+   "zh": "木平台 · 2.4 × 1.2 m",
+   "en": "Timber platform · 2.4 × 1.2 m",
+   "category": "outdoor",
+   "tags": [
+    "1.2",
+    "2.4",
+    "m",
+    "platform",
+    "timber",
+    "·",
+    "×"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    2.4,
+    0.3,
+    1.192
+   ],
+   "mount": "floor",
+   "step": true,
+   "glb": "items/mk-deck-platform.glb",
+   "thumb": "thumbs/mk-deck-platform.webp",
+   "tris": 1296,
+   "kb": 14,
+   "glb_soft": "items/soft/mk-deck-platform.glb",
+   "thumb_soft": "thumbs/soft/mk-deck-platform.webp",
+   "mean": "#b68467",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "deck"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-deck-step",
+   "zh": "木踏阶 · 2.4 m",
+   "en": "Timber step · 2.4 m",
+   "category": "outdoor",
+   "tags": [
+    "2.4",
+    "m",
+    "step",
+    "timber",
+    "·"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    2.4,
+    0.15,
+    0.356
+   ],
+   "mount": "floor",
+   "step": true,
+   "glb": "items/mk-deck-step.glb",
+   "thumb": "thumbs/mk-deck-step.webp",
+   "tris": 540,
+   "kb": 12,
+   "glb_soft": "items/soft/mk-deck-step.glb",
+   "thumb_soft": "thumbs/soft/mk-deck-step.webp",
+   "mean": "#b78466",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "deck"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-stone-bench",
+   "zh": "石凳",
+   "en": "Stone bench",
+   "category": "outdoor",
+   "tags": [
+    "bench",
+    "stone"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    1.5,
+    0.45,
+    0.42
+   ],
+   "mount": "floor",
+   "seats": 2,
+   "clear": {
+    "front": 0.45
+   },
+   "glb": "items/mk-stone-bench.glb",
+   "thumb": "thumbs/mk-stone-bench.webp",
+   "tris": 900,
+   "kb": 29,
+   "glb_soft": "items/soft/mk-stone-bench.glb",
+   "thumb_soft": "thumbs/soft/mk-stone-bench.webp",
+   "mean": "#9e9b94",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "bench"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
+   "id": "mk-bamboo-fence",
+   "zh": "竹篱",
+   "en": "Bamboo fence",
+   "category": "outdoor",
+   "tags": [
+    "bamboo",
+    "fence"
+   ],
+   "rooms": [
+    "outdoor"
+   ],
+   "size": [
+    1.96,
+    1.52,
+    0.095
+   ],
+   "mount": "floor",
+   "glb": "items/mk-bamboo-fence.glb",
+   "thumb": "thumbs/mk-bamboo-fence.webp",
+   "tris": 2520,
+   "kb": 30,
+   "mean": "#a9966e",
+   "source": "Doll-house builder",
+   "licence": "CC0",
+   "credit": "pttangent",
+   "function": [
+    "outdoors",
+    "screen"
+   ],
+   "styles": [
+    "japanese",
+    "modern"
+   ]
+  },
+  {
    "id": "mk-tatami",
    "zh": "镶边榻榻米",
    "en": "Tatami mat · 90 × 180 cm",

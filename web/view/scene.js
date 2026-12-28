@@ -7,9 +7,10 @@ import {library,appearance,illuminate} from './materials.js'
 import {lookOf,cosy,drawn,restyle} from './look.js'
 import {readBake,fetchBake} from './bake.js'
 import {studio,roomLight} from './light.js'
+import {spaces} from '../core/layout.js'
 import {liveLight} from './indirect.js'
 import {frame,textureMB,qualityControl} from './frame.js'
-import {wind,painted,shade,meadow,grow,within} from './painted.js'
+import {wind,painted,shade,meadow,grow,within,clean} from './painted.js'
 import {rig,boundsOf,depthRange} from './camera.js'
 import {inside,rad} from './geometry.js'
 import {floorTrace} from './build/levels.js'
@@ -150,7 +151,9 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     const moving=!locked && (camera.step(document.hidden) || walk.step(dt))
     const blending=!draft && bounce.step(now,reduce.matches || document.hidden)
     const strolling=round.step(document.hidden?0:dt)
-    const animate=motion(now,document.hidden) || blending || strolling
+    // A fan that turns must not keep the whole picture coarse: only what moves for a moment does
+    const spinning=motion(now,document.hidden),fade=fading.size>0,calmFan=spinning && !fade && quality.rank>0
+    const animate=spinning && !calmFan || blending || strolling
     const breeze=quality.rank>0 && !document.hidden && !reduce.matches && (garden.children.some(inView) ||
       objects.visible && objects.children.some(o=>o.painted && inView(o)))
     wind.force.value=breeze?1:0
@@ -160,14 +163,21 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     intervalMs=interactive && active?now-interactive:0
     interactive=active?now:0
     changing=false
-    render(!quick,false,breeze && calm)
+    render(!quick,false,(breeze || calmFan) && calm)
+    if (!quick && !changed && !document.hidden && quality.idle && !small && renderer.getContext) {
+      const start=performance.now(),gl=renderer.getContext()
+      render(true)
+      gl.readPixels?.(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+      quality.rest(performance.now()-start)
+      if (quality.idle) request()
+    }
     if (!active && !lib.busy && jobs?.length===0) lib.refine()
     if (intervalMs>0 && intervalMs<120 && !lib.busy && !jobs?.length) quality.sample(Math.max(intervalMs,frameMs))
     if(projectAgain||moving){overlay?.();projectAgain=moving}
     calm=!quick && !changed
     clearTimeout(qualityTimer)
     if (!document.hidden && (moving || animate || !draft && jobs?.length)) request()
-    else if (breeze && !draft) qualityTimer=setTimeout(request,quick?110:45)
+    else if ((breeze || calmFan) && !draft) qualityTimer=setTimeout(request,quick?110:calmFan?24:45)
     else if (quick && !draft && !lib.busy) qualityTimer=setTimeout(request,130)
   }
   document.addEventListener('visibilitychange',()=>{
@@ -204,8 +214,9 @@ export function createView(canvas,core,catalogue,finishes,ui) {
   function resolution(still) {
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
     const limit=still?[2.25,2.5,3][quality.rank]:[1,1.25,1.5][quality.rank]
-    const density=small && still?Math.max(devicePixelRatio,2.25):devicePixelRatio
-    const ratio=Math.min(density,limit,Math.sqrt((still?2.6e6:1.6e6)/(w*h)))
+    // At rest every screen gets two dots for one, so that no edge has steps
+    const density=still?Math.max(devicePixelRatio,small?2.25:2):devicePixelRatio
+    const ratio=Math.min(density,limit,Math.sqrt((still?small?2.6e6:[2.6e6,3.8e6,5.2e6][quality.rank]:1.6e6)/(w*h)))
     if (renderer.getPixelRatio?.()!==ratio || canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio))
       renderer.setDrawingBufferSize(w,h,ratio)
   }
@@ -529,6 +540,8 @@ export function createView(canvas,core,catalogue,finishes,ui) {
       bounds=boundsOf(plan)
       rooms=new Map(plan.rooms.map(r=>[r.id,r]))
       lights=new Map(plan.rooms.map(r=>[r.id,roomLight(r,plan)]))
+      // A double height is one space, lit as one
+      for (const [id,below] of spaces(plan)) lights.set(id,lights.get(below))
       parts=core.shell(plan,finishes,{square:cosy(lookOf(plan))})
       nodes.clear()
       terrain=bounds.clone()
@@ -586,7 +599,7 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     })
     for (const group of [house,objects,traced,garden,temporary]) for (const o of group.children) {
       const m=o.meta
-      let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
+let hide=m.kind==='roof'?!outside:m.kind==='ceiling' && !interior
       if (walk.active && m.leaf && Math.hypot(eye.x-m.leaf[0],eye.z-m.leaf[1])<1.45+m.leaf[2]) hide=true
       if (m.kind!=='ground') {
         if (!walk.active && !outside && floor && m.level && m.level!==floor) hide=true
@@ -599,7 +612,8 @@ export function createView(canvas,core,catalogue,finishes,ui) {
         if (o.neighbor===focus?.id && focus) facing=-facing
         if (o.neighbor && !focus) {
           // Keep the cross walls that separate the rooms in silhouette.
-          if (Math.abs(direction.x*x+direction.y*z)>.78) hide=true
+          // A glazed partition can be seen through, so it stays.
+          if (Math.abs(direction.x*x+direction.y*z)>.78 && !m.sheer) hide=true
           if (m.kind==='item' && facing<-.06) hide=true
         } else if (facing<-.06) hide=true
       }
@@ -620,6 +634,9 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     const cam=camera.camera
     depthRange(cam,terrain)
     ground.camera(cam,day)
+    const curve=cosy(lookOf(plan))?T.NeutralToneMapping:T.ACESFilmicToneMapping
+    renderer.toneMapping=curve
+    clean.value=+(curve===T.NeutralToneMapping)
     cut()
     if (checkDetail && hq && !draft && !photo) detail(cam)
     prepare()
@@ -690,10 +707,16 @@ export function createView(canvas,core,catalogue,finishes,ui) {
     motion(performance.now(),true)
     guides.visible=false
     try {
-      renderer.setDrawingBufferSize(w,h,1)
+      // Taken at twice the size and brought down, if the card can
+      const k=globalThis.document?.createElement && Math.max(w,h)*2<=Math.min(4096,renderer.capabilities.maxTextureSize)?2:1
+      renderer.setDrawingBufferSize(w*k,h*k,1)
       camera.resize(w/h,true,1)
       render(true,true)
-      return canvas.toDataURL('image/png')
+      const paper=k>1 && Object.assign(document.createElement('canvas'),{width:w,height:h}),pen=paper && paper.getContext('2d')
+      if (!pen) return canvas.toDataURL('image/png')
+      pen.imageSmoothingQuality='high'
+      pen.drawImage(canvas,0,0,w,h)
+      return paper.toDataURL('image/png')
     } finally {
       guides.visible=true
       if (!quality.rank) draw.release()

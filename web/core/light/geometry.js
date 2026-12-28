@@ -41,7 +41,7 @@ function face(meta,points,n) {
 
 // CORE emits independent convex fans, including the ends of every sealed solid.
 function facets(part,index) {
-  const {positions:p,indices:a,normals,kind,room,finish}=part
+  const {positions:p,indices:a,normals,kind,room,finish,space=room}=part
   const facets=[]
   for(let i=0;i<a.length;) {
     const start=a[i], ids=[start,a[i+1],a[i+2]]
@@ -49,7 +49,7 @@ function facets(part,index) {
     while(i<a.length && a[i]===start && a[i+1]===ids.at(-1)) {ids.push(a[i+2]);i+=3}
     const ps=ids.map(j=>[p[3*j],p[3*j+1],p[3*j+2]])
     const n=normal(Array.from(normals.subarray(3*start,3*start+3)))
-    facets.push(face({part:index,ids,kind,room,finish},ps,n))
+    facets.push(face({part:index,ids,kind,room,space,finish},ps,n))
   }
   return facets
 }
@@ -137,7 +137,7 @@ export function position(t,f) {
 }
 
 function mapping(f) {
-  return [f.room,f.kind,rounded(f.n),Math.round(f.d*10000)].join('|')
+  return [f.space,f.kind,rounded(f.n),Math.round(f.d*10000)].join('|')
 }
 
 // One lattice per plane so two cuts at a window have identical edge values.
@@ -200,8 +200,12 @@ export function charts(parts,geometry=shellFaces(parts),spacing=.5) {
     for(const f of g.group) {
       assign(f,g)
       const du=f.w/f.nx,dv=f.h/f.ny
-      for(let i=f.start;i<f.end;i++) cells.push([i,f.x+((i-f.start)%f.nx+.5)*du,f.y+(Math.floor((i-f.start)/f.nx)+.5)*dv,du*dv])
+      // A gable fills half of its box. What lies beyond its slope is out of doors.
+      const rim=(f.points.length!==4||f.area<.98*f.w*f.h)&&f.points.map(p=>[dot(p,f.u),dot(p,f.v)])
+      const within=(x,y)=>{let s=0;return !rim||rim.every(([a,b],k)=>{const [c,d]=rim[(k+1)%rim.length],t=(c-a)*(y-b)-(d-b)*(x-a);s||=Math.sign(t);return t*s>=0})}
+      for(let i=f.start;i<f.end;i++) if(within(f.x+((i-f.start)%f.nx+.5)*du,f.y+(Math.floor((i-f.start)/f.nx)+.5)*dv)) cells.push([i,f.x+((i-f.start)%f.nx+.5)*du,f.y+(Math.floor((i-f.start)/f.nx)+.5)*dv,du*dv])
     }
+    if(!cells.length) for(const f of g.group) cells.push([(f.start+f.end)>>1,f.x+f.w/2,f.y+f.h/2,f.area])
     for(let j=0;j<g.ny;j++) for(let i=0;i<g.nx;i++) {
       const s=g.x+g.w*i/(g.nx-1),v=g.y+g.h*j/(g.ny-1)
       const radius=spacing*(g.group[0].kind==='ground'?3.3:1.52)

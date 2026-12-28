@@ -23,6 +23,11 @@ for id,zh,en,c in plain:
     d=dict(id=id,zh=zh,en=en,**{'for':['wall','ceiling']},color=c,roughness=.88,size=[2,2],source='made here',licence='CC0')
     if any(q['id']=='plaster-white' for q in out):q=next(q for q in out if q['id']=='plaster-white');d.update(normal=q['normal'],size=q['size'])
     out.append(d)
+# this parquet was scanned freshly polished: at home it is not a mirror
+p=O/'oak-herringbone-rough.webp'
+if p.exists():
+    import numpy as np;x=np.asarray(Image.open(p).convert('RGB')).astype(float)
+    if x.mean()<60:Image.fromarray(np.clip(x*.8+110,0,255).astype('uint8')).save(p,quality=88)
 # frames, skirting, stairs: straight grain along the member, or plain paint
 from PIL import ImageFilter;import numpy as np
 def grain(n,rgb,k):
@@ -38,6 +43,17 @@ out.append(dict(id='cut',zh='剖面',en='Cut wall',**{'for':[]},color='#4a4744',
 # scans that were dirty or too dark for a home: same surface, cleaner and lighter
 for id,to,sat in (('plaster-white',(232,227,216),.25),('plaster-warm',(222,205,180),.9),('plaster-grey',(190,188,180),.12),('brick-white',(222,216,204),.25),('marble',(222,216,206),.35),('terrazzo',(214,206,194),.6),('carpet',(188,176,158),.15),('wallpaper-floral',(120,138,122),.6),('white-tiles',(236,234,228),.5),('square-tiles',(188,200,192),.35),('concrete',(168,166,160),.5),('laminate-light',(200,176,142),.8),('grass',(112,128,70),1.)):
     d=next(q for q in out if q['id']==id);p=O/f'{id}-map.webp';x=np.asarray(Image.open(p).convert('RGB')).astype(float);m=x.mean((0,1));l=x.mean(2,keepdims=True);x=(l+(x-l)*sat);x=x-x.mean((0,1));c=np.clip(np.array(to)+x*(.55 if id in('plaster-white','plaster-grey','brick-white','carpet') else .8),0,255);Image.fromarray(c.astype('uint8')).save(p,quality=88);d['color']='#%02x%02x%02x'%to
+# Stains and wear that reach further than a board or a hand look like dirt in a small house. Take them out, keep the grain.
+def even(p,k=.8):
+    from scipy.ndimage import gaussian_filter as blur
+    x=np.asarray(Image.open(p).convert('RGB')).astype(float);s=max(x.shape)/28
+    low=np.stack([blur(x[...,c],s,mode='wrap') for c in range(3)],-1);Image.fromarray(np.clip(x-(low-x.mean((0,1)))*k,0,255).astype('uint8')).save(p,quality=90)
+# Boards outdoors were almost black: a dry, sunlit deck
+def lift(p,to,k):
+    x=np.asarray(Image.open(p).convert('RGB')).astype(float);l=x.mean(2,keepdims=True);Image.fromarray(np.clip(np.array(to)+(l-l.mean())*k+(x-l-(x-l).mean((0,1)))*.4,0,255).astype('uint8')).save(p,quality=90)
+lift(O/'deck-map.webp',(158,122,88),.9);next(q for q in out if q['id']=='deck')['color']='#9e7a58'
+for id in ('oak-herringbone','wood-planks','laminate-light','laminate-warm','dark-planks','terrazzo','floor-tiles','marble','white-tiles','square-tiles','concrete','plaster-white','plaster-warm','plaster-grey','plaster-blue','wood-panel','carpet','deck','patio'):
+    even(O/f'{id}-map.webp')
 (R/'web/public/finishes.json').write_text(json.dumps({'finishes':out},ensure_ascii=False,indent=1));print(len(out),[a for a in r if not isinstance(a,dict)])
 # the painted lawn of Formosa Sports (assets/lawn.py paints the map; the page lets paper-cut blades grow on it)
 f=json.loads((R/'web/public/finishes.json').read_text())

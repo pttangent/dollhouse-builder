@@ -398,3 +398,15 @@ svg{stroke-width:2.1}
 #cards .credit{margin:-10px 0 0}
 /* Handles follow the wall they belong to at once */
 #handles .handle,.handle{transition:none;transform-origin:50% 50%}
+
+/* The show houses, as a small catalogue to leaf through */
+#start-dialog:has(#start-rooms:not([hidden])){width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#start-houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
+@media(max-width:520px){#start-houses{grid-template-columns:1fr 1fr;gap:9px}#start-dialog .show-house{border-radius:18px}.show-house img{border-radius:14px}.show-house small{display:none}}
+#start-rooms-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#start-houses:empty{min-height:200px}
+#start-dialog .show-house{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;padding:6px 6px 10px;text-align:left;border-radius:22px;line-height:1.35;white-space:normal}
+.show-house img{width:100%;height:auto;aspect-ratio:3/2;border-radius:17px;background:var(--line)}
+.show-house strong,.show-house span,.show-house small{padding:0 6px}
+.show-house span,.show-house small{font-weight:400;opacity:.78;font-size:13px}
+#start-rooms h3{font-size:15px;margin:18px 0 4px}

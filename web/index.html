@@ -140,9 +140,9 @@
       <canvas id="view" tabindex="0" data-label="房屋视图|House view"></canvas>
       <div id="plot" hidden>
         <h2 data-t="想怎么开始？|How would you like to start?"></h2>
-        <button id="start-draw" class="primary" data-icon="room"><span data-t="自己画|Draw a room"></span></button>
-        <button id="start-ready" data-icon="chair"><span data-t="用配好家具的房间|Use a furnished room"></span></button>
-        <button id="start-ask" data-t="请助手帮忙|Ask an agent"></button>
+        <button id="start-ready" class="primary" data-icon="chair"><span data-t="逛样板屋|Visit the show houses"></span></button>
+        <button id="start-ask" data-t="和 AI 助手一起盖|Build with an AI agent"></button>
+        <button id="start-draw" data-icon="room"><span data-t="自己画|Draw a room"></span></button>
       </div>
       <div id="tool-hint" class="bar" hidden><span></span><button data-icon="close" data-label="收起工具|Put tool away"></button></div>
       <div id="round" class="bar" hidden>
@@ -207,13 +207,17 @@
   </form></dialog>
   <dialog id="start-dialog" aria-labelledby="ready-title">
     <div id="start-rooms">
-      <h2 id="ready-title" data-t="选一个房间|Choose a room"></h2>
+      <h2 id="ready-title" data-t="挑一间，再改成自己的|Pick one and make it yours"></h2>
+      <div id="start-houses"></div>
+      <h3 data-t="或从一个房间开始|Or begin with one room"></h3>
+      <div id="start-rooms-row">
       <button data-ready-room="living" data-t="客厅|Living room"></button>
       <button data-ready-room="bedroom" data-t="卧室|Bedroom"></button>
       <button data-ready-room="study" data-t="书房|Study"></button>
+      </div>
     </div>
     <form id="start-ask-form">
-      <label id="ask-label" for="ask-text" data-t="你想住在什么样的家？|What would you like your home to be like?"></label>
+      <label id="ask-label" for="ask-text" data-t="想跟助手说什么？|What would you like to tell your agent?"></label>
       <textarea id="ask-text" rows="4" required></textarea>
       <button class="primary" data-t="交给已连接的助手|Send to connected agent"></button>
       <p id="ask-reply" role="status"></p>

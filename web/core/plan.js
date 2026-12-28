@@ -7,7 +7,7 @@ function number(x,path,min=-1e5,max=1e5){
   return x
 }
 function vector(a,n,path){
-  if(!Array.isArray(a)||a.length!==n) fail(path,n===2?'Expected [x,z] in metres':'Expected [x,y,z] in world metres')
+  if(!Array.isArray(a)||a.length!==n) fail(path,{2:'Expected [x,z] in metres',3:'Expected [x,y,z] in world metres'}[n]??'Expected '+n+' numbers in metres')
   return a.map(x=>number(x,path))
 }
 function polygon(poly,path){
@@ -65,6 +65,13 @@ export function normalize(input={}){
       }
       if(key==='rooms'){
         for(const flag of ['open','void']) if(o[flag]!=null&&typeof o[flag]!=='boolean') fail(path+'.'+flag,'Use true or false')
+        if(o.enclosed!=null&&typeof o.enclosed!=='boolean') num('enclosed',2.1,.4,12)
+        if(o.rail!=null&&typeof o.rail!=='boolean') fail(path+'.rail','Use false for a garden without a railing')
+        if(o.beams!=null){
+          const b=typeof o.beams==='number'?{count:o.beams}:o.beams
+          if(!b||typeof b!=='object'||b.along!=null&&!['x','z'].includes(b.along)) fail(path+'.beams','Use {count, along: x or z, finish}')
+          o.beams={count:number(b.count??2,path+'.beams.count',1,12),along:b.along??'x',finish:b.finish??'trim-black'}
+        }
         if(o.open&&o.void) fail(path,'Choose an open terrace or a void, not both')
         o.level??=p.levels[0].id; o.name??=o.id; o.use??='room'
         o.poly=polygon(o.poly,path+'.poly')
@@ -81,11 +88,19 @@ export function normalize(input={}){
         num('edge',0,0); num('at',1,0); num('width',pair?1.8:win?1.5:.9,.16); num('height',win?1.3:2.1,.16)
         num('sill',win?.9:0,0); num('open',0,0,1)
         if(o.trim!=null&&(typeof o.trim!=='string'||!o.trim)) fail(path+'.trim','Use a trim finish id')
+        if(o.grid!=null&&(!Array.isArray(o.grid)||o.grid.length!==2||o.grid.some(n=>!Number.isInteger(n)||n<1||n>12)))
+          fail(path+'.grid','Use [columns, rows] of panes, each 1 to 12')
+        if(o.panel!=null){
+          if(typeof o.panel!=='object'||typeof (o.panel.finish??'')!=='string') fail(path+'.panel','Use {height, finish}')
+          o.panel={height:number(o.panel.height??.9,path+'.panel.height',.1,o.height-.3),...(o.panel.finish?{finish:o.panel.finish}:{})}
+        }
         if(!Number.isInteger(o.edge)) fail(path+'.edge','Use an edge index starting at 0')
       }
       if(key==='stairs'){
         o.from??=p.levels[0].id; o.to??=p.levels[1]?.id
         o.at=vector(o.at,2,path+'.at'); num('yaw',0); num('width',.9,.2)
+        if(o.finish!=null&&typeof o.finish!=='string') fail(path+'.finish','Use a trim finish id')
+        if(o.under!=null&&!['books','cupboards'].includes(o.under)) fail(path+'.under','Use books or cupboards')
       }
       if(key==='items'){
         if(!o.asset||typeof o.asset!=='string') fail(path+'.asset','Choose an asset id from catalogue()')
@@ -112,6 +127,14 @@ export function normalize(input={}){
       v.at=vector(v.at,3,path+'.at')
     }
   }
+  p.columns=(p.columns??[]).map((c,i)=>{
+    const path='columns['+i+']',level=c?.level??p.levels[0].id
+    if(!p.levels.some(l=>l.id===level)) fail(path+'.level','Unknown level')
+    if(c.finish!=null&&typeof c.finish!=='string') fail(path+'.finish','Use a finish id')
+    return {...c,id:c.id??'column'+(i+1),at:vector(c.at,2,path+'.at'),level,size:number(c.size??.18,path+'.size',.05,1.5),round:!!c.round,finish:c.finish??'trim-black'}
+  })
+  if(p.columns.length>256) fail('columns','Use at most 256 columns')
+  if(!p.columns.length) delete p.columns
   p.wall={outer:number(p.wall?.outer??.2,'wall.outer',.02,2),inner:number(p.wall?.inner??.12,'wall.inner',.02,2)}
   p.light={...p.light,hour:number(p.light?.hour??15.5,'light.hour',0,24),turn:number(p.light?.turn??0,'light.turn')}
   if(p.light.lat!=null) p.light.lat=number(p.light.lat,'light.lat',-90,90)
@@ -125,6 +148,16 @@ export function normalize(input={}){
   if(!['none','flat','gable','shed'].includes(p.roof.kind)) fail('roof.kind','Use none, flat, gable or shed')
   p.roof.pitch=number(p.roof.pitch,'roof.pitch',0,80)
   p.roof.overhang=number(p.roof.overhang,'roof.overhang',0,5)
+  if(p.roof.parts!=null){
+    if(!Array.isArray(p.roof.parts)||p.roof.parts.length>16) fail('roof.parts','Use a list of {box:[x0,z0,x1,z1], along, kind, pitch, level}')
+    p.roof.parts=p.roof.parts.map((v,i)=>{
+      const path='roof.parts['+i+']',box=vector(v?.box,4,path+'.box')
+      if(box[2]-box[0]<.5||box[3]-box[1]<.5) fail(path+'.box','Give west, north, east, south in metres')
+      if(v.along!=null&&!['x','z'].includes(v.along)) fail(path+'.along','Use x or z for the direction of the ridge')
+      if(v.kind!=null&&!['flat','gable','shed'].includes(v.kind)) fail(path+'.kind','Use flat, gable or shed')
+      return {...v,box,...(v.pitch!=null?{pitch:number(v.pitch,path+'.pitch',0,80)}:{}),...(v.overhang!=null?{overhang:number(v.overhang,path+'.overhang',0,5)}:{})}
+    })
+  }
   for(const [key,v] of [['trim',p.trim],['outside.wall',p.outside.wall],['roof.finish',p.roof.finish]])
     if(typeof v!=='string'||!v) fail(key,'Use a finish id')
   return p

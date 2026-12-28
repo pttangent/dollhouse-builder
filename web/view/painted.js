@@ -4,6 +4,8 @@
 import * as T from 'three'
 import {inside} from './geometry.js'
 
+// 1 while the picture ends in the neutral curve, 0 for the film curve
+export const clean={value:0}
 export const wind={time:{value:0},force:{value:1}}
 // Broad fronts run over lawn and trees at the same moment. The trunk stands still, only the leaves tremble.
 const WIND=`uniform float windTime,windForce;
@@ -15,23 +17,30 @@ const WIND=`uniform float windTime,windForce;
 `
 // The colours were chosen by eye on the screen. Light changes how bright they are; the greens of the lawn decide the hue.
 const PAINT=`
+  uniform float cleanCurve;
   vec3 greens(vec3 c,float k){
     float y=dot(c,vec3(.3,.6,.1)); y*=1.32-.38*y;
     return mix(c,y*mix(mix(vec3(.38,1.45,.36),vec3(.60,1.31,.32),smoothstep(.20,.46,y)),vec3(.92,1.14,.34),smoothstep(.44,.70,y)),k);
   }
-  // The film curve comes later. Give it what it turns into exactly this colour.
+  // A curve comes later. Give it what it turns into exactly this colour.
   vec3 screen(vec3 c){
+    if(cleanCurve>.5){
+      vec3 q=min(pow(clamp(c,0.,1.),vec3(2.2)),vec3(.76));
+      float m=min(q.r,min(q.g,q.b));
+      return (q+(m<.04?.4*sqrt(m)-m:.04))*.79;
+    }
     const mat3 enter=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);
     const mat3 leave=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
     vec3 y=clamp(inverse(leave)*pow(clamp(c,0.,.97),vec3(2.2)),0.,.93);
     vec3 a=1.-.983729*y,b=.0245786-.432951*y,d=-(.000090537+.238081*y);
     return max(inverse(enter)*((-b+sqrt(b*b-4.*a*d))/(2.*a)),0.)*.577;
   }
-  vec3 lamp(vec3 e){float g=max(dot(e,vec3(.3,.6,.1)),1e-4); return mix(vec3(1.),e/g,.45)*min(1.22,pow(g*LEVEL));}`
+  vec3 lamp(vec3 e){float g=max(dot(e,vec3(.3,.6,.1)),1e-4); vec3 night=mix(vec3(.62,.88,1.7),vec3(1.),max(1.-cleanCurve,smoothstep(.02,.3,g))); return night*mix(vec3(1.),e/g,.45)*min(1.22,pow(g*LEVEL));}`
 
 const shared=(s,level)=>{
   s.uniforms.windTime=wind.time
   s.uniforms.windForce=wind.force
+  s.uniforms.cleanCurve=clean
   s.fragmentShader=PAINT.replace('LEVEL',level)+'\n'+s.fragmentShader
 }
 
@@ -149,7 +158,7 @@ function blades(map,size,high) {
         vec3 transformed=place.xyz+q*s+vec3(0.,t*s,0.);
         transformed.xz+=vec2(.83,.56)*(t*sqrt(t)*s*(.10*windForce+.52*gu))+t*t*s*windForce*vec2(.10*sin(windTime*2.3+place.x*2.+z*6.),.07*sin(windTime*1.9+place.z*2.3+z*9.));
         transformed.y-=t*t*s*.30*gu;
-        vec3 g=pow(textureLod(ground,vec2(place.x,-place.z)/tile,2.).rgb,vec3(1./2.2));
+        vec3 g=pow(mix(textureLod(ground,vec2(place.x,-place.z)/tile,2.).rgb,textureLod(ground,vec2(.5),12.).rgb,.55),vec3(1./2.2));
         g*=(z>.90?.84:z>.78?.93:z<.10?1.10:1.)*(blade.w>.5?1.055:.965);
         sheet=g*lift(gu); glow=blade.w*t;`)
       .replace('#include <shadowmap_vertex>','worldPosition=modelMatrix*vec4(place.xyz+vec3(0.,.02,0.),1.);\n#include <shadowmap_vertex>')
@@ -176,7 +185,7 @@ export function meadow(source,size) {
   m.onBeforeCompile=s=>{
     shared(s,'.55,.40')
     s.fragmentShader=s.fragmentShader
-      .replace('#include <map_fragment>','vec3 sheet=pow(texture2D(map,vMapUv).rgb,vec3(1./2.2)); diffuseColor=vec4(1.);')
+      .replace('#include <map_fragment>','vec3 sheet=pow(mix(texture2D(map,vMapUv).rgb,textureLod(map,vec2(.5),12.).rgb,.55),vec3(1./2.2)); diffuseColor=vec4(1.);')
       .replace('#include <opaque_fragment>','outgoingLight=screen(sheet*.90*lamp(outgoingLight));\n#include <opaque_fragment>')
   }
   m.customProgramCacheKey=()=>'meadow'

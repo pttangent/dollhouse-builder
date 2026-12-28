@@ -77,6 +77,16 @@ def add(plan,args):
     return plan
 
 
+def report(result):
+    """What was built, what moved and why, what found no place, what is still wrong."""
+    lines = [f"{len(result['plan']['rooms'])} rooms, {len(result['plan']['items'])} things"]
+    lines += ['moved  '+(x if isinstance(x,str) else f"{x['id']}{' by '+str(x['by'])+' cm' if 'by' in x else ''}: {x['why']}")
+              for x in result.get('notes',[])+result.get('moved',[])]
+    lines += [f"no room  {x['item']}: {x['why']}" for x in result.get('unplaced',[])]
+    lines += [f"{p['level']}  {p['code']}  {p['message']['en']}" for p in result['problems']]
+    return '\n'.join(lines)
+
+
 def request(path):
     require(path.stat().st_size <= LIMIT, 'File exceeds 80 MB')
     if path.suffix.lower() == '.zip':
@@ -186,6 +196,15 @@ def cli(argv=None):
     commands = parser.add_subparsers(dest='cmd', required=True)
     commands.add_parser('mcp', help='Talk MCP over stdin and stdout')
     commands.add_parser('answer',help='Find a handbook answer and picture').add_argument('question')
+    build = commands.add_parser('build',help='Turn a draft in plain relations into a checked house')
+    build.add_argument('draft',type=Path)
+    build.add_argument('--out',type=Path,default=Path('house.json'))
+    build.add_argument('--again',action='store_true',help='replace the house made from an earlier draft')
+    repair = commands.add_parser('mend',help='Repair small slips: walls, tops, doors that do not fit')
+    repair.add_argument('file',type=Path,nargs='?',default=Path('house.json'))
+    show = commands.add_parser('houses',help='List the show houses, or copy one with its draft')
+    show.add_argument('house',nargs='?')
+    show.add_argument('--out',type=Path,default=Path('house.json'))
     commands.add_parser('catalogue-short',help='Regenerate web/catalogue-short.txt')
     for action in ('open','read','render'):
         cmd = commands.add_parser(action)
@@ -211,7 +230,7 @@ def cli(argv=None):
         elif action!='new':
             cmd.add_argument('file', type=Path)
         if action=='new':
-            cmd.add_argument('sentence',help='What to build, or a .json path for a blank room')
+            cmd.add_argument('sentence',help='A .json path for a blank room. A sentence gives only a rough guess: better write a draft and use build')
             cmd.add_argument('--out',type=Path)
             cmd.add_argument('--room',default='living')
             cmd.add_argument('--name',default='My house')
@@ -273,6 +292,31 @@ def cli(argv=None):
         elif args.cmd=='catalogue-short':
             (ROOT/'web/catalogue-short.txt').write_text(tools.short_catalogue(), encoding='utf8')
             result,display = {'file':'web/catalogue-short.txt'},'web/catalogue-short.txt'
+        elif args.cmd=='build':
+            require(args.again or not args.out.exists(),'Plan already exists. Use --again or --out another.json.')
+            require(args.draft.resolve()!=args.out.resolve(),'Keep the draft and the house in two files.')
+            result = tools.worker.call('build',args=dict(draft=parse(args.draft.read_bytes())),timeout=60)
+            if args.out.exists():
+                mine = [i['id'] for f in ('rooms','openings','stairs','items') for i in read_plan(args.out).get(f,[]) if i.get('by')=='human']
+                require(not mine,'A person has placed '+', '.join(mine[:8])+'. Edit that house, or use --out another.json.')
+            save(args.out,result['plan'])
+            code = int(bool(result['unplaced']) or any(p['level']=='error' for p in result['problems']))
+            display = str(args.out)+'\n'+report(result)
+        elif args.cmd=='mend':
+            result = tools.worker.call('mend',plan=read_plan(args.file))
+            save(args.file,result['plan'])
+            code = int(any(p['level']=='error' for p in result['problems']))
+            display = report(result)
+        elif args.cmd=='houses':
+            result = tools.worker.call('houses',args=dict(house=args.house) if args.house else {})
+            if args.house:
+                note = args.out.with_suffix('.draft.json')
+                require(not args.out.exists() and not note.exists(),'Plan already exists. Use --out another.json.')
+                save(args.out,result['plan'],new=True)
+                note.write_bytes((ROOT/'examples/houses'/(args.house+'.json')).read_bytes())
+                display = f'{args.out}\n{note}  what an agent wrote to build it'
+            else:
+                display = '\n'.join(f"{h['id']:15} {h['en']} · {h['area']} m² · {h['floors']} floor{'s' if h['floors']>1 else ''} · {h['words']['en']}" for h in result['houses'])
         elif args.cmd in ('open','read'):
             result,display = exchange(args)
         elif args.cmd=='render':
@@ -294,7 +338,7 @@ def cli(argv=None):
             option = tools.worker.call('options',brief=brief,args=dict(count=1))['options'][0]
             result = option['plan']
             save(out,result,new=True)
-            display = str(out)
+            display = str(out)+'\nA rough guess. For a home that fits the person, write a draft: python3 dh.py houses, then python3 dh.py build draft.json'
         elif args.cmd=='new':
             args.file = Path(args.sentence)
             w,d = args.width,args.depth

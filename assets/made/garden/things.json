@@ -1,0 +1,137 @@
+[
+ {
+  "make": "boulder_tall",
+  "id": "mk-boulder-tall",
+  "zh": "立石",
+  "en": "Standing boulder",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor"
+ },
+ {
+  "make": "boulder_low",
+  "id": "mk-boulder-low",
+  "zh": "卧石",
+  "en": "Low boulder",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor"
+ },
+ {
+  "make": "stones_group",
+  "id": "mk-stones-group",
+  "zh": "石组",
+  "en": "Group of stones",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor"
+ },
+ {
+  "make": "stepping_stones",
+  "id": "mk-stepping-stones",
+  "zh": "踏脚石",
+  "en": "Stepping stones",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "rug"
+ },
+ {
+  "make": "maple",
+  "id": "mk-maple",
+  "zh": "鸡爪枫",
+  "en": "Japanese maple",
+  "category": "plant",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "foot": [
+   0.4,
+   0.4
+  ],
+  "root": 1
+ },
+ {
+  "make": "garden_spot",
+  "id": "mk-garden-spot",
+  "zh": "庭院射灯",
+  "en": "Garden spotlight",
+  "category": "lighting",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "lamp": {
+   "k": [
+    0.5,
+    0.8,
+    0.7
+   ],
+   "lm": 380
+  },
+  "power": 1
+ },
+ {
+  "make": "stone_lantern",
+  "id": "mk-stone-lantern",
+  "zh": "石灯笼",
+  "en": "Stone lantern",
+  "category": "lighting",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "lamp": {
+   "k": [
+    0.5,
+    0.7,
+    0.5
+   ],
+   "lm": 220
+  },
+  "power": 1
+ },
+ {
+  "make": "water_basin",
+  "id": "mk-water-basin",
+  "zh": "蹲踞水钵",
+  "en": "Stone water basin",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor"
+ },
+ {
+  "make": "deck_platform",
+  "id": "mk-deck-platform",
+  "zh": "木平台 · 2.4 × 1.2 m",
+  "en": "Timber platform · 2.4 × 1.2 m",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "step": 1
+ },
+ {
+  "make": "deck_step",
+  "id": "mk-deck-step",
+  "zh": "木踏阶 · 2.4 m",
+  "en": "Timber step · 2.4 m",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "step": 1
+ },
+ {
+  "make": "stone_bench",
+  "id": "mk-stone-bench",
+  "zh": "石凳",
+  "en": "Stone bench",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor",
+  "seats": 2,
+  "front": 0.45
+ },
+ {
+  "make": "bamboo_fence",
+  "id": "mk-bamboo-fence",
+  "zh": "竹篱",
+  "en": "Bamboo fence",
+  "category": "outdoor",
+  "rooms": "outdoor",
+  "mount": "floor"
+ }
+]

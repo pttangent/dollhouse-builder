@@ -21,7 +21,7 @@ export function suggest(input,catalogue,{room,style='any',people=1,budget,licenc
   const size=Math.abs(area(r.poly))
   const limit=Number(budget??Math.max(4,Math.min(13,Math.ceil(size/2.5)+3)))
   if(!Number.isInteger(limit)||limit<1||!Number.isInteger(+people)||people<1) return {reason:'Use positive whole numbers for people and budget (maximum new items).'}
-  const issue=check(p,catalogue).find(q=>q.level==='error')
+  const issue=check(p,catalogue,{strict:true}).find(q=>q.level==='error')
   if(issue) return {reason:issue.message.en+' Resolve this before requesting furniture.'}
   const lib=catalogue.items??catalogue,byId=new Map(lib.map(a=>[a.id,a]))
   const allowed=a=>licence!=='CC0'||cc0(a)
@@ -44,7 +44,7 @@ export function suggest(input,catalogue,{room,style='any',people=1,budget,licenc
   function accept(items){
     if(!items?.length||items.length>available()||items.some(i=>!allowed(byId.get(i.asset)))) return
     const next={...p,items:p.items.concat(items)}
-    if(check(next,catalogue).some(q=>q.level==='error'||q.code==='front'&&items.some(it=>q.ids.includes(it.id)))) return
+    if(check(next,catalogue,{strict:true}).some(q=>q.level==='error'||q.code==='front'&&items.some(it=>q.ids.includes(it.id)))) return
     p.items=next.items
     commands.push(...items.map(it=>({cmd:'add',...it})))
     return items[0]

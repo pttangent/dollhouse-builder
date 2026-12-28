@@ -1,8 +1,34 @@
 import {add,area,dot,front,inside,left,len,pairs,rect,round,sub,unit,EPS} from './math.js'
 
+// Under the sky: a terrace or garden, and the height above it.
+export function air(p,r){
+  if(!r.void) return !!r.open
+  const level=p.levels.find(l=>l.id===r.level)
+  const below=level&&p.levels.filter(l=>l.y<level.y).sort((a,b)=>b.y-a.y)[0]
+  if(!below) return false
+  const [x,z]=r.poly[0]
+  const q=[[.05,.05],[-.05,.05],[-.05,-.05],[.05,-.05]].map(([a,b])=>[x+a,z+b]).find(q=>inside(q,r.poly))
+  return p.rooms.some(t=>t.open&&t.level===below.id&&inside(q,t.poly))
+}
+
+// A double height is one space with the room below it: void id -> that room's id
+export function spaces(p){
+  const all=new Map()
+  for(const r of p.rooms) if(r.void){
+    const y=p.levels.find(l=>l.id===r.level)?.y
+    const below=p.levels.filter(l=>l.y<y).sort((a,b)=>b.y-a.y)[0]
+    const q=r.poly.reduce(([x,z],b)=>[x+b[0]/r.poly.length,z+b[1]/r.poly.length],[0,0])
+    const lower=below&&p.rooms.filter(t=>t.level===below.id&&!t.void)
+    const hit=lower?.find(t=>inside(q,t.poly))??lower?.find(t=>r.poly.some(c=>inside(c.map((v,k)=>v+(q[k]-v)*.02),t.poly)))
+    if(hit) all.set(r.id,hit.id)
+  }
+  return all
+}
+
 // Split at every party-wall end before choosing thickness or cutting openings.
 export function layout(p){
   const walls=[], cuts=[], stairs=[]
+  const sky=new Set(p.rooms.filter(r=>air(p,r)))
   for(const level of p.levels){
     const rooms=p.rooms.filter(r=>r.level===level.id)
     const vertices=rooms.flatMap(r=>r.poly)
@@ -21,10 +47,14 @@ export function layout(p){
       }
     }
     for(const w of spans.values()){
-      const solid=w.sides.filter(s=>!s.room.open)
+      // A walled garden has walls only where it meets the world outside
+      const solid=w.solid=w.sides.filter(s=>!sky.has(s.room)||w.sides.length===1&&s.room.enclosed)
       w.rail=!solid.length||solid.length>1&&solid.some(s=>s.room.void)
+      const same=w.sides.every(s=>s.room.void)||w.sides.every(s=>!s.room.void)
+      // A garden may simply end, where nothing falls away
+      w.bare=w.rail&&w.sides.every(s=>s.room.open&&s.room.rail===false)
       w.half=(w.rail?.07:solid.length>1?p.wall.inner:p.wall.outer)/2
-      w.hidden=w.rail&&w.sides.length>1&&(!solid.length||solid.every(s=>s.room.void))
+      w.hidden=w.bare||w.rail&&(w.sides.length>1?solid.length?solid.every(s=>s.room.void):same:!!w.sides[0].room.void)
       walls.push(w)
       if(w.hidden) continue
       for(const [pt,dir] of [[w.a,w.v],[w.b,w.v.map(x=>-x)]]){

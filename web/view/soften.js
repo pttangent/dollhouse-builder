@@ -1,6 +1,6 @@
 // Rounds the arrises of the shell for the cosy look. Only what is drawn changes: plans, checks and light keep the true walls.
 // Every part is convex. An edge is rounded where nothing carries on past it, so seams between neighbours stay shut.
-const size={wall:.042,floor:.02,slab:.03,trim:.006,door:.012,window:.014,rail:.014,stair:.014}
+const size={wall:.042,floor:.02,slab:.03,trim:.006,door:.012,window:.014,rail:.014,stair:.014,beam:.012,column:.014}
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
@@ -129,7 +129,7 @@ export function soften(p,around) {
     dot(n,m)<0?indices.push(a,c,b):indices.push(a,b,c)
   }
   // Faces that stand against another wall show only when that wall is taken away: the cut through the house
-  if (p.kind==='wall') for (const a of f) a.cut=a===top || Math.abs(a.normal[1])<.1 && a.points.every((_,j)=>{const e=edge(a,j);return e.seam||e.mitre===a})
+  if (p.kind==='wall') for (const a of f) a.cut=a===top || Math.abs(a.normal[1])<.1 && solid(add(a.points.reduce((s,q)=>add(s,q,1/a.n),[0,0,0]),a.normal,.004)) && a.points.every((_,j)=>{const e=edge(a,j);return e.seam||e.mitre===a})
   let ends=[]
   for (const a of f) {
     const keep=indices.length

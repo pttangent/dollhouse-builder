@@ -93,7 +93,7 @@ function shift(p,r,edge,delta,lib,keep){
     }
   }
   if(Math.abs(newArea-oldArea)>.002||!same(protectedParts(p,keep),protectedParts(q,keep))) return
-  if(!check(q,lib).some(error)) return q
+  if(!check(q,lib,{strict:true}).some(error)) return q
 }
 
 export function revise(input,brief,request,settings){
@@ -141,6 +141,6 @@ export function mix(first,second,selection={},settings={}){
     q.items=q.items.filter(i=>i.room!==r.id).concat(items)
     for(const k of ['floor','wall','ceiling','walls']) dest[k]=structuredClone(r[k])
   }
-  if(!same(protectedParts(a,keep),protectedParts(q,keep))||check(q,settings.catalogue).some(error)) return incompatible()
+  if(!same(protectedParts(a,keep),protectedParts(q,keep))||check(q,settings.catalogue,{strict:true}).some(error)) return incompatible()
   return {plan:q,why:[{about:take.join(', '),because:'The second plan’s furniture and finishes fit the first plan’s walls.',zh:'第二个方案的家具和饰面能放进第一个方案。'}]}
 }

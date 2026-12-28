@@ -386,6 +386,18 @@ mk-prep-cart|Rolling prep cart|cook/cart|0.859,0.9,0.489|floor
 mk-pullout-30|Pull-out pantry base 30|cook/pullout|0.3,0.9,0.6|floor
 mk-linen-tower|Linen tower|store/linen|0.426,1.895,0.402|floor
 mk-cheval-mirror|Pivoting floor mirror|store/mirror|0.692,1.802,0.488|floor
+mk-boulder-tall|Standing boulder|outdoors/stone|1.203,1.259,0.99|floor
+mk-boulder-low|Low boulder|outdoors/stone|1.251,0.538,0.926|floor
+mk-stones-group|Group of stones|outdoors/stone|1.105,0.384,0.818|floor
+mk-stepping-stones|Stepping stones|outdoors/path|2.53,0.03,0.538|rug
+mk-maple|Japanese maple|plants/tree|3.19,2.945,2.432|floor
+mk-garden-spot|Garden spotlight|light/outdoor|0.1,0.229,0.135|floor
+mk-stone-lantern|Stone lantern|light/outdoor|0.62,1.25,0.537|floor
+mk-water-basin|Stone water basin|outdoors/water|0.783,0.56,0.67|floor
+mk-deck-platform|Timber platform · 2.4 × 1.2 m|outdoors/deck|2.4,0.3,1.192|floor
+mk-deck-step|Timber step · 2.4 m|outdoors/deck|2.4,0.15,0.356|floor
+mk-stone-bench|Stone bench|outdoors/bench|1.5,0.45,0.42|floor
+mk-bamboo-fence|Bamboo fence|outdoors/screen|1.96,1.52,0.095|floor
 mk-tatami|Tatami mat · 90 × 180 cm|soft/rug|0.9,0.026,1.8|rug
 mk-zabuton|Indigo zabuton floor cushion|sit/pouf|0.553,0.089,0.593|floor
 mk-zaisu|Bentwood zaisu floor chair|sit/armchair|0.454,0.417,0.551|floor

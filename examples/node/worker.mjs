@@ -58,6 +58,18 @@ async function run({op,plan,brief={},args={},plans,commands}){
     return {plan:normalize(checked(await api.get()).plan),problems,ids}
   }
   if(op==='normalize') return normalize(plan)
+  if(op==='houses'){
+    const root=new URL('../../',import.meta.url),{houses}=JSON.parse(readFileSync(new URL('web/plans/houses.json',root)))
+    if(!args.house) return {houses}
+    const found=houses.find(h=>h.id===args.house)
+    if(!found) throw Error('No show house '+args.house+'. Choose '+houses.map(h=>h.id).join(', '))
+    return {...found,draft:JSON.parse(readFileSync(new URL(found.draft,root))),plan:normalize(JSON.parse(readFileSync(new URL('web/'+found.plan,root))))}
+  }
+  if(op==='build'||op==='mend'){
+    const result=op==='build'?core.arrange(args.draft,{catalogue:cat,sets:read('sets')}):core.mend(normalize(plan),{catalogue})
+    if(result.error) throw Error(result.error)
+    return {...result,plan:normalize(result.plan),summary:core.describe(result.plan,catalogue)}
+  }
   if(op==='preview') return preview(plan,catalogue,finishes,args)
   if(op==='comparison') return comparison(plans,catalogue,finishes)
   if(op==='glb') return glb((await meshes(plan,catalogue,finishes)).parts,attribution(plan,catalogue,finishes)).toString('base64')

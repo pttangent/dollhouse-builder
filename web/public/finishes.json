@@ -503,7 +503,7 @@
     "ground"
    ],
    "map": "finishes/deck-map.webp",
-   "color": "#795839",
+   "color": "#9e7a58",
    "normal": "finishes/deck-normal.webp",
    "rough": "finishes/deck-rough.webp",
    "size": [
@@ -824,6 +824,383 @@
    "licence": "CC BY-NC 4.0",
    "credit": "pttangent",
    "map_small": "finishes/small/fs-lawn-map.webp"
+  },
+  {
+   "id": "gravel-dark",
+   "zh": "深灰碎石",
+   "en": "Dark pebbles",
+   "for": [
+    "ground",
+    "floor"
+   ],
+   "color": "#696c6f",
+   "map": "finishes/gravel-dark-map.webp",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "roughness": 0.95,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/gravel-dark-map.webp"
+  },
+  {
+   "id": "gravel-white",
+   "zh": "白碎石",
+   "en": "White pebbles",
+   "for": [
+    "ground",
+    "floor"
+   ],
+   "color": "#cac6bc",
+   "map": "finishes/gravel-white-map.webp",
+   "size": [
+    1.4,
+    1.4
+   ],
+   "roughness": 0.95,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/gravel-white-map.webp"
+  },
+  {
+   "id": "water",
+   "zh": "水面",
+   "en": "Water",
+   "for": [
+    "floor",
+    "ground"
+   ],
+   "color": "#4694a0",
+   "map": "finishes/water-map.webp",
+   "size": [
+    2.6,
+    2.6
+   ],
+   "roughness": 0.12,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/water-map.webp"
+  },
+  {
+   "id": "pavers-white",
+   "zh": "白色大石板",
+   "en": "Large white pavers",
+   "for": [
+    "floor",
+    "ground"
+   ],
+   "color": "#e4e0d8",
+   "map": "finishes/pavers-white-map.webp",
+   "size": [
+    1.6,
+    1.6
+   ],
+   "roughness": 0.6,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/pavers-white-map.webp"
+  },
+  {
+   "id": "pavers-grey",
+   "zh": "灰色大石板",
+   "en": "Large grey pavers",
+   "for": [
+    "floor",
+    "ground"
+   ],
+   "color": "#a8a8a5",
+   "map": "finishes/pavers-grey-map.webp",
+   "size": [
+    1.6,
+    1.6
+   ],
+   "roughness": 0.8,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/pavers-grey-map.webp"
+  },
+  {
+   "id": "steel-red",
+   "zh": "红色浪板",
+   "en": "Red corrugated steel",
+   "for": [
+    "wall",
+    "roof"
+   ],
+   "color": "#9b4836",
+   "map": "finishes/steel-red-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.55,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/steel-red-map.webp"
+  },
+  {
+   "id": "steel-blue",
+   "zh": "蓝色浪板",
+   "en": "Blue corrugated steel",
+   "for": [
+    "wall",
+    "roof"
+   ],
+   "color": "#426d81",
+   "map": "finishes/steel-blue-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.55,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/steel-blue-map.webp"
+  },
+  {
+   "id": "steel-white",
+   "zh": "白色浪板",
+   "en": "White corrugated steel",
+   "for": [
+    "wall",
+    "roof"
+   ],
+   "color": "#bfbeb7",
+   "map": "finishes/steel-white-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.55,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/steel-white-map.webp"
+  },
+  {
+   "id": "wallpaper-clouds",
+   "zh": "云朵壁纸",
+   "en": "Cloud wallpaper",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#a2c1d7",
+   "map": "finishes/wallpaper-clouds-map.webp",
+   "size": [
+    1.9,
+    1.9
+   ],
+   "roughness": 0.9,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/wallpaper-clouds-map.webp"
+  },
+  {
+   "id": "wallpaper-stars",
+   "zh": "星星壁纸",
+   "en": "Star wallpaper",
+   "for": [
+    "wall",
+    "ceiling"
+   ],
+   "color": "#304063",
+   "map": "finishes/wallpaper-stars-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.9,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/wallpaper-stars-map.webp"
+  },
+  {
+   "id": "wallpaper-stripes",
+   "zh": "奶油条纹壁纸",
+   "en": "Cream striped wallpaper",
+   "for": [
+    "wall"
+   ],
+   "color": "#e9dcc4",
+   "map": "finishes/wallpaper-stripes-map.webp",
+   "size": [
+    1.2,
+    1.2
+   ],
+   "roughness": 0.9,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/wallpaper-stripes-map.webp"
+  },
+  {
+   "id": "check-pink",
+   "zh": "粉红格子砖",
+   "en": "Pink check tiles",
+   "for": [
+    "floor",
+    "wall"
+   ],
+   "color": "#efd1cb",
+   "map": "finishes/check-pink-map.webp",
+   "size": [
+    1.6,
+    1.6
+   ],
+   "roughness": 0.35,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/check-pink-map.webp"
+  },
+  {
+   "id": "check-mint",
+   "zh": "薄荷格子砖",
+   "en": "Mint check tiles",
+   "for": [
+    "floor",
+    "wall"
+   ],
+   "color": "#d0dccc",
+   "map": "finishes/check-mint-map.webp",
+   "size": [
+    1.6,
+    1.6
+   ],
+   "roughness": 0.35,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/check-mint-map.webp"
+  },
+  {
+   "id": "check-black",
+   "zh": "黑白格子砖",
+   "en": "Black and white check",
+   "for": [
+    "floor"
+   ],
+   "color": "#999691",
+   "map": "finishes/check-black-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.4,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/check-black-map.webp"
+  },
+  {
+   "id": "zellige-blue",
+   "zh": "蓝绿手工砖",
+   "en": "Blue-green handmade tiles",
+   "for": [
+    "wall",
+    "floor"
+   ],
+   "color": "#609595",
+   "map": "finishes/zellige-blue-map.webp",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "roughness": 0.25,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/zellige-blue-map.webp"
+  },
+  {
+   "id": "terracotta-tiles",
+   "zh": "陶土地砖",
+   "en": "Terracotta tiles",
+   "for": [
+    "floor",
+    "ground"
+   ],
+   "color": "#c4815d",
+   "map": "finishes/terracotta-tiles-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.75,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/terracotta-tiles-map.webp"
+  },
+  {
+   "id": "tatami",
+   "zh": "榻榻米",
+   "en": "Tatami",
+   "for": [
+    "floor"
+   ],
+   "color": "#c0b985",
+   "map": "finishes/tatami-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.9,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/tatami-map.webp"
+  },
+  {
+   "id": "stone-wall",
+   "zh": "石砌墙",
+   "en": "Stone wall",
+   "for": [
+    "wall",
+    "ground"
+   ],
+   "color": "#c0b49f",
+   "map": "finishes/stone-wall-map.webp",
+   "size": [
+    2.4,
+    2.4
+   ],
+   "roughness": 0.92,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/stone-wall-map.webp"
+  },
+  {
+   "id": "roof-clay",
+   "zh": "红陶瓦",
+   "en": "Clay roof tiles",
+   "for": [
+    "roof",
+    "wall"
+   ],
+   "color": "#ac6444",
+   "map": "finishes/roof-clay-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.85,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/roof-clay-map.webp"
+  },
+  {
+   "id": "roof-slate",
+   "zh": "深灰瓦",
+   "en": "Dark roof tiles",
+   "for": [
+    "roof",
+    "wall"
+   ],
+   "color": "#50575f",
+   "map": "finishes/roof-slate-map.webp",
+   "size": [
+    1.8,
+    1.8
+   ],
+   "roughness": 0.8,
+   "source": "made here",
+   "licence": "CC0",
+   "map_small": "finishes/small/roof-slate-map.webp"
   }
  ]
 }

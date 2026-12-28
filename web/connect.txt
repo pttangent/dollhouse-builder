@@ -8,13 +8,14 @@ Give the person the house link, ask which option feels right, and wait for their
 Claude Desktop or Claude Code
   In an MCP configuration, replace REPO with the absolute repository directory.
   {"mcpServers":{"dollhouse":{"command":"python3","args":["REPO/dh.py","mcp"]}}}
-  Restart the client. Ask it to run interview with your sentence, then design_house.
+  Restart the client. Say who will live there. It looks at show_houses, writes a draft and sends it to build_house.
   Alternatively from this folder in a shell with Claude Code
   claude mcp add --transport stdio dollhouse -- python3 "$PWD/dh.py" mcp
 
 ChatGPT
   With a local shell or Codex workspace, give the repository and the sentence, then ask it to read AGENTS.md.
-  python3 dh.py new "A quiet place for two with morning light"
+  python3 dh.py houses pocket-court
+  python3 dh.py build house.draft.json --again
   python3 dh.py open house.json
   In a hosted chat, give the agent AGENTS.md, llms.txt and catalogue-short.txt and ask for a house.json file.
   Drop it onto your editor page and return the edited file. Hosted chats cannot use a localhost MCP address.
@@ -50,8 +51,10 @@ The ask box
   The address must accept browser requests. Only tick Remember on a private device. Forget clears it.
 
 Taking turns
-  Give interview the person's words, then send its brief and answers to design_house. Show the comparison left to right.
-  Pass the chosen option's id as liked and its revision to choose_option. Open its link to work together.
+  show_houses lists ten finished homes in different building types, and returns the draft of one. Change that draft for the person.
+  build_house works out walls, corners, table heights and free spots. Read notes, unplaced and problems, correct the draft, send it again.
+  look_at_house shows what you made. Look before you show it. For two ideas build two houses and show both pictures.
+  mend_house repairs small slips in a plan with exact positions. design_house only guesses by rules, for when you cannot write a draft.
   For an existing file, use start_house with plan or python3 dh.py open house.json.
   check_house with include_plan:true returns ids, ownership and revision. look_at_house returns the plan and views.
   Send id and the last revision with each edit. suggest and fill_room show ghosts for acceptance or discard.

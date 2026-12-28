@@ -19,7 +19,7 @@ PNG = b'\x89PNG\r\n\x1a\n'
 
 
 def example():
-    return json.loads(re.search(r'```json\n(.*?)\n```', (ROOT/'AGENTS.md').read_text(),re.S)[1])
+    return json.loads(re.search(r'```json\n(\{"version".*?)\n```', (ROOT/'AGENTS.md').read_text(),re.S)[1])
 
 
 def rpc(method, **params):
@@ -49,6 +49,32 @@ class Connect(unittest.TestCase):
         result = mcp.rpc(rpc('tools/call',name=name,arguments=args),self.db)['result']
         self.assertFalse(result.get('isError'),str(result)[:300])
         return result['structuredContent'],result['content'][1:]
+
+    def test_draft_to_house(self):
+        homes = self.tool('show_houses')[0]['houses']
+        self.assertEqual(len(homes),10)
+        self.assertGreaterEqual(sum(h['courtyard'] for h in homes),4)
+        draft = self.tool('show_houses',house='pocket-court')[0]['draft']
+        made = self.tool('build_house',draft=draft)[0]
+        self.assertEqual(made['unplaced'],[])
+        self.assertFalse([p for p in made['problems'] if p['level']=='error'])
+        # A second build replaces the first, until a person has touched it
+        again = self.tool('build_house',draft=draft,id=made['id'],revision=made['revision'])[0]
+        self.assertEqual(again['id'],made['id'])
+        row = self.db.get(made['id'])
+        slip = next(i for i in row['plan']['items'] if i['asset']=='mk-loveseat')
+        slip['at'][0] -= .05
+        row['plan']['items'][0]['by'] = 'human'
+        saved = self.db.commit(row['plan'],key=made['id'],expected=row['revision'])
+        mended = self.tool('mend_house',id=made['id'],revision=saved['revision'])[0]
+        self.assertEqual([m['id'] for m in mended['moved']],[slip['id']])
+        with self.assertRaisesRegex(Exception,'A person has placed'):
+            self.tool('build_house',draft=draft,id=made['id'],revision=mended['revision'])
+
+    def test_incomplete_copy_names_the_file(self):
+        worker = tools.Worker(tools.ROOT/'examples/node/not-here.mjs')
+        with self.assertRaisesRegex(Exception,r'Missing: examples/node/not-here\.mjs'):
+            worker.call('normalize',plan=dict(rooms=[]))
 
     def test_transport(self):
         for version in (*mcp.VERSIONS,'unknown'):

@@ -124,6 +124,6 @@ export function assess(plan,b,catalogue,problems){
 
 export function score(input,brief={},settings={}){
   const plan=input.plan??input,catalogue=settings.catalogue??(Array.isArray(settings)||settings.items?settings:[])
-  const problems=(catalogue.items??catalogue).length?check(plan,catalogue):[]
+  const problems=(catalogue.items??catalogue).length?check(plan,catalogue,{strict:true}):[]
   return assess(plan,normalizeBrief(brief),catalogue,problems).score
 }

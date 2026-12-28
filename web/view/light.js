@@ -2,6 +2,7 @@ import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {sun as solar,lampsAt} from '../core/design/daylight.js'
 import {warmth} from '../core/roomlight.js'
+import {lookOf} from './look.js'
 
 const V=T.Vector3, C=T.Color
 export function roomLight(room,plan) {
@@ -96,7 +97,7 @@ export function studio(scene,renderer,small,...groups) {
     baseSky=bake?0:.15+day*1.09
     // By lamplight the eye closes a little. With every lamp out it opens again.
     const lit=Math.min(1,direct.reduce((n,l)=>n+l.lumens,0)/900)
-    renderer.toneMappingExposure=1.26-.22*day-.4*(1-day)*lit
+    renderer.toneMappingExposure=(1.26-.22*day-.4*(1-day)*lit)*(lookOf(plan)==='toon'?1.22:1)
     for (const [id,u] of lights) {
       const outside=plan.rooms.find(r=>r.id===id)?.open
       u.spill.value.set(0xffefdd).multiplyScalar(day*(outside?1.45:.43+.105*u.portal.value.w))

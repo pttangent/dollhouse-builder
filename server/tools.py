@@ -9,6 +9,7 @@ import selectors
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 from . import houses
 from .credits import credits, manifest
@@ -30,6 +31,29 @@ class Worker:
             proc.wait()
             proc.stdin.close()
             proc.stdout.close()
+
+    def why(self):
+        """Name what is missing. A partial checkout fails here first."""
+        script = Path(self.command[2])
+        missing = [p for p in (script, ROOT/'web/core/index.js', ROOT/'web/core/design/index.js', ROOT/'web/agent.js',
+                               PUBLIC/'catalogue.json', PUBLIC/'finishes.json') if not p.exists()]
+        if not missing:
+            try:
+                run = subprocess.run(self.command, cwd=ROOT, input=b'', capture_output=True, timeout=10)
+                text = run.stderr.decode(errors='replace')
+                found = re.search(r"Cannot find (?:module|package) '([^']+)'", text)
+                if found:
+                    missing = [Path(found[1])]
+                elif run.returncode:
+                    line = next((x for x in text.splitlines() if re.match(r'\w*Error', x)), 'Node stopped')
+                    return 'Worker stopped: ' + line.replace(str(ROOT)+'/', '')[:300]
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        if missing:
+            names = ', '.join(str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p) for p in missing)
+            return (f'Missing: {names}. This copy of the builder is incomplete. '
+                    'It needs dh.py, server/, web/, examples/node/ and handbook/.')
+        return 'Worker stopped while working on this house. Run dh.py check on it, then retry.'
 
     def _exchange(self, raw, deadline):
         if self.process is None or self.process.poll() is not None:
@@ -73,7 +97,7 @@ class Worker:
             except (OSError, ValueError, RecursionError) as exc:
                 self.close()
                 message = 'Worker timed out. Try a smaller plan.' if isinstance(exc, TimeoutError) else (
-                    'Worker stopped. Check Node and the local catalogue, then retry.')
+                    self.why())
                 raise Error(503, message) from None
             if 'error' in response:
                 raise Error(400, response.pop('error'), **response)
@@ -214,11 +238,25 @@ def tool(name, description, props, required=(), *, write=False, changes=False, o
                                           idempotentHint=not write, openWorldHint=False))
 
 
-tool('interview', 'Start here. Give words verbatim or a partial brief. Ask only useful unanswered questions, '
-     'including each resident’s wishes. Return the brief to design_house with their answers. Metres and m².',
+DRAFT = dict(type='object', description='A house in plain relations. rooms: {id,use,level,box:[west,north,east,south]} or poly, floor, wall, '
+             'open for a garden, void for a double height. openings: {room,wall:"south",along,kind,width} or {between:["living","court"],...}. '
+             'items: {asset,room,against:"north",along}, {asset,on:"desk",u,v}, {asset,beside:"bed"}, {asset,room,at:[x,z],yaw} or {set,room,against}. '
+             'along and at are metres on the plan. See the draft of any show house.')
+tool('show_houses', 'Start here. Ten finished homes in different building types: loft, courtyard houses, farmhouse, townhouse, barn and more. '
+     'With house, returns its draft: copy it, change it for this person and give it to build_house. With open:true it also opens it for them.',
+     dict(house=NAME, open=BOOL), write=True, outputs=dict(houses=array(FREE, 64)))
+tool('build_house', 'Main way to make a home. Write a draft for this person and send it. You decide the rooms and what belongs where; '
+     'wall thickness, corners, table heights and free spots are worked out. Read notes, unplaced and problems, correct the draft and send again '
+     'with the same id and revision. Then use look_at_house before you show it.',
+     dict(draft=DRAFT, id=ID, revision=REV), ['draft'], write=True, outputs=dict(notes=array(FREE), unplaced=array(FREE), problems=array(FREE, 65536)))
+tool('mend_house', 'Repair small slips in a saved house: things 3 cm inside a wall or above a shelf, doors past a corner. '
+     'Says what moved and why. Never moves what a person placed.', dict(**CHANGE), ['id', 'revision'], write=True, changes=True,
+     outputs=dict(moved=array(FREE), problems=array(FREE, 65536)))
+tool('interview', 'Questions worth asking before you build. Give words verbatim or a partial brief. Ask only useful unanswered questions, '
+     'including each resident’s wishes. Metres and m².',
      dict(words=TEXT, brief=BRIEF), anyOf=[{'required': ['words']}, {'required': ['brief']}],
      outputs=dict(brief=FREE, questions=array(FREE, 5), defaults=FREE, understood=FREE))
-tool('design_house', 'Make three furnished, checked alternatives. Put wishes in who[].wishes or wishes:[{who,text}]. '
+tool('design_house', 'Only a rough guess by rules, when you cannot write a draft: it does not understand the person as you do. Prefer build_house. Makes three alternatives. Put wishes in who[].wishes or wishes:[{who,text}]. '
      'Show the comparison and link. Ask everyone which layout feels right and why. Wait before choose_option. '
      'Use count:1 only on explicit request. licence:CC0 restricts assets to commercial-friendly choices.',
      dict(words=TEXT, brief=BRIEF, count=COUNT), anyOf=[{'required': ['words']}, {'required': ['brief']}], write=True, outputs=dict(options=array(FREE, 3), link=TEXT, id=ID))
@@ -411,6 +449,27 @@ def call(name, args, db=None, url='http://127.0.0.1:5190'):
     if name == 'search_things':
         found = search(args)
         return dict(found, **manifest(found['items'])), []
+    if name == 'show_houses':
+        found = worker.call('houses', args=dict(house=args['house']) if 'house' in args else {})
+        if 'house' not in args:
+            return found, []
+        plan = found.pop('plan')
+        if args.get('open'):
+            found.update(info(db.commit(plan),url))
+        return found, []
+    if name == 'build_house':
+        if ('id' in args) != ('revision' in args):
+            raise Error(400, 'Send id and revision together to replace an earlier build.')
+        made = worker.call('build', args=dict(draft=args['draft']), brief=dict(licence=args.get('licence')) if args.get('licence') else {}, timeout=60)
+        if 'id' in args:
+            row = db.get(args['id'], args['revision'])
+            mine = [i['id'] for f in ('rooms','openings','stairs','items') for i in row['plan'].get(f,[]) if i.get('by')=='human']
+            if mine:
+                raise Error(409, 'A person has placed '+', '.join(mine[:8])+'. Use edit_house, or build a new house without id.')
+            row = db.commit(made['plan'], key=args['id'], expected=args['revision'], brief=dict(row['brief']))
+        else:
+            row = db.commit(made['plan'])
+        return dict(info(row,url), **{k:made[k] for k in ('notes','unplaced','problems','summary')}), []
     if name == 'interview':
         return worker.call('interview', brief=brief_from(args)), []
     if name == 'design_house':
@@ -436,6 +495,10 @@ def call(name, args, db=None, url='http://127.0.0.1:5190'):
         if args.get('include_plan'):
             result['plan'] = plan
         return result, []
+    if name == 'mend_house':
+        made = worker.call('mend', plan=plan)
+        saved = db.commit(made['plan'], key=key, expected=args['revision'], brief=brief) if made['moved'] else row
+        return dict(info(saved,url), moved=made['moved'], problems=made['problems']), []
     if name == 'choose_option':
         if 'siblings' not in row:
             raise Error(400, 'Use a house id from design_house options.')

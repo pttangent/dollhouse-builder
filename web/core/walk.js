@@ -9,9 +9,14 @@ export const doorKind=o=>['arch','door','double-door','french','sliding'].includ
 export const passage=o=>doorKind(o)&&o.sill<.035&&o.height>=(o.kind==='arch'?1.98:2.025)
 export const clearWidth=o=>(o.width-(o.kind==='arch'?0:.09))/(o.kind==='sliding'?2:1)
 
+const gapPoint=(q,foot)=>Math.min(...foot.map((a,i)=>{
+  const v=sub(foot[(i+1)%foot.length],a),t=Math.max(0,Math.min(1,dot(sub(q,a),v)/(dot(v,v)||1)))
+  return Math.hypot(...sub(q,add(a,v,t)))
+}))
+
 // Rounded corners matter at doors.
-function raster(rooms,walls,stairs,bodies,l,visitor){
-  const radius=visitor==='dog'?.15:rules.passage.value/2
+function raster(rooms,walls,stairs,bodies,l,visitor,body=rules.passage.value,columns=[]){
+  const radius=visitor==='dog'?.15:body/2
   const height=visitor==='dog'?.55:1.98
   const points=rooms.flatMap(r=>r.poly)
   const [x,x1]=range(points,[1,0]),[z,z1]=range(points,[0,1])
@@ -51,7 +56,8 @@ function raster(rooms,walls,stairs,bodies,l,visitor){
     }
     wall(w.length)
   }
-  for(const b of bodies) if(b.asset.mount!=='rug'&&b.bottom<l.y+height&&b.top>l.y+.025) block(b.center,b.f,b.w,b.d)
+  for(const b of bodies) if(b.asset.mount!=='rug'&&!b.asset.step&&b.bottom<l.y+height&&b.top>l.y+.025) block(b.center,b.f,b.w,b.d)
+  for(const c of columns) if(c.level===l.id) block(c.at,[0,1],c.size,c.size)
   for(const t of stairs){
     if(t.from!==l&&t.to!==l||t.to===l&&t.noHole) continue
     if(!t.steps){block(add(t.s.at,t.f,t.run/2),t.f,t.s.width+(t.to===l?.25:0),t.run);continue}
@@ -92,10 +98,24 @@ function raster(rooms,walls,stairs,bodies,l,visitor){
   }
 }
 
-export function walk(ctx,issue,cache=new Map(),extra){
+// A home may be snug. Where 60 cm fails and a person still gets through sideways, it is advice.
+const SNUG=.45
+export function walk(ctx,issue,cache=new Map(),extra,strict){
+  const found=[]
+  route(ctx,(...a)=>found.push(a),cache,extra,rules.passage.value)
+  if(strict||extra||!found.length) return found.forEach(a=>issue(...a))
+  const still=new Set()
+  route(ctx,(code,ids)=>still.add(code+ids.join()),new Map(),null,SNUG)
+  for(const [code,ids,en,zh,fix] of found){
+    if(still.has(code+ids.join())) issue(code,ids,en,zh,fix)
+    else issue(code,ids,'Snug: '+Math.round(SNUG*100)+' cm fits, 60 is easier. '+en,'有点挤：'+Math.round(SNUG*100)+' 厘米能过，60 厘米更好走。'+zh,fix,'warning')
+  }
+}
+
+function route(ctx,issue,cache,extra,bodyWidth){
   const {p,walls,cuts}=ctx,stairs=flights(p,ctx.stairs)
   const bodies=extra?[...ctx.bodies,extra]:ctx.bodies
-  const width=Math.round(rules.passage.value*100)
+  const width=Math.round(bodyWidth*100),reach=bodyWidth/2+.09
   const grids=new Map(),edges=new Map()
   const link=(a,b)=>{
     if(!edges.has(a)) edges.set(a,new Set())
@@ -104,7 +124,7 @@ export function walk(ctx,issue,cache=new Map(),extra){
   for(const l of [...p.levels].sort((a,b)=>a.y-b.y)){
     const rooms=p.rooms.filter(r=>r.level===l.id&&!r.void)
     if(!rooms.length) continue
-    if(!cache.has(l)) cache.set(l,{flood:raster(rooms,walls.filter(w=>w.level===l),stairs,ctx.bodies,l)})
+    if(!cache.has(l)) cache.set(l,{flood:raster(rooms,walls.filter(w=>w.level===l),stairs,ctx.bodies,l,undefined,bodyWidth,p.columns)})
     const layer=cache.get(l)
     if(extra&&extra.bottom<l.y+l.height&&extra.top>l.y+.025){
       layer.clean=null
@@ -112,12 +132,21 @@ export function walk(ctx,issue,cache=new Map(),extra){
     }else grids.set(l,layer.clean??=layer.flood())
   }
   if(!grids.size) return
+  // Name what stands there, so that an agent knows which thing to move
+  const near=(q,r,own)=>{
+    const hit=bodies.filter(b=>b.id!==own&&b.asset.mount!=='rug'&&b.item.on==='floor'&&!b.asset.step&&
+      b.item.room===r.id&&gapPoint(q,b.foot)<reach).map(b=>b.id).slice(0,3)
+    return hit.length?' Near it: '+hit.join(', ')+'.':''
+  }
   const node=(l,i)=>l.id+'#'+i
   for(const t of stairs){
     const a=grids.get(t.from)?.at(add(t.s.at,t.forward??t.f,-.4),.2)
     const b=grids.get(t.to)?.at(add(t.end,t.exit??t.f,.4),.2)
     if(!a?.size||!b?.size||t.s.width<.8){
-      issue('landing',[t.s.id],'Keep 80 cm of clear floor at both ends and an 80 cm stair width.','楼梯宽度和两端的空地都需至少 80 厘米。')
+      const foot=add(t.s.at,t.forward??t.f,-.4),head=add(t.end,t.exit??t.f,.4)
+      const where=!a?.size?['foot',foot]:!b?.size?['top',head]:null
+      issue('landing',[t.s.id],where?`Keep 80 cm of clear floor at the ${where[0]} of the stair, around [${where[1].map(v=>v.toFixed(1))}].${p.rooms.map(r=>near(where[1],r)).join('')}`:'Make the stair at least 80 cm wide.',
+        where?`楼梯${where[0]==='foot'?'下端':'上端'}需要留出 80 厘米空地。`:'楼梯至少 80 厘米宽。')
     }else for(const i of a) for(const j of b){
       link(node(t.from,i),node(t.to,j)); link(node(t.to,j),node(t.from,i))
     }
@@ -135,7 +164,9 @@ export function walk(ctx,issue,cache=new Map(),extra){
         const w=walls.find(w=>w.level===l&&w.sides.some(s=>s.room===r)&&w.sides.length>1&&w.length>1.2&&!w.cuts.length)
         const s=w?.sides.find(s=>s.room===r)
         const fix=s?{cmd:'opening',kind:'arch',room:r.id,edge:s.edge,at:s.start+w.length/2,width:1}:undefined
-        issue('unreachable',[r.id],`No ${width} cm route from the entrance. Connect the room or widen the narrow spot.`,`从入口没有 ${width} 厘米宽的通路，请连通房间或加宽通道。`,fix)
+        const doors=cuts.filter(c=>c.w.level===l&&passage(c.o)&&c.w.sides.some(s=>s.room===r))
+        const what=doors.map(c=>near(c.center,r)||c.w.sides.map(s=>near(c.center,s.room)).join('')).join('')
+        issue('unreachable',[r.id],`No ${width} cm route from the entrance. ${doors.length?'Widen the narrow spot.':'It has no door or arch.'}${what}`,`从入口没有 ${width} 厘米宽的通路，请连通房间或加宽通道。`,fix)
         continue
       }
       for(const b of bodies.filter(b=>b.item.room===r.id)){
@@ -145,16 +176,16 @@ export function walk(ctx,issue,cache=new Map(),extra){
         const base=bodies.find(t=>t.id===b.item.on)??b
         const access=(dir,depth,width)=>{
           for(let x=-width/2+.12;x<=width/2-.1;x+=.12){
-            if(reached(grid.at(add(add(base.center,dir,depth/2+.39),right(dir),x),.13))) return true
+            if(reached(grid.at(add(add(base.center,dir,depth/2+reach),right(dir),x),.13))) return true
           }
-          return reached(grid.at(add(base.center,dir,depth/2+.39),.13))
+          return reached(grid.at(add(base.center,dir,depth/2+reach),.13))
         }
         const side=()=>access(base.r,base.w,base.d)||access(base.r.map(x=>-x),base.w,base.d)
         // The outside seats can also be approached around the front corners.
-        const end=()=>[-1,1].some(sign=>reached(grid.at(add(add(base.center,base.f,base.d/2+.39),
-          base.r,sign*Math.max(0,base.w/2-rules.passage.value/2)),.16)))
-        const ok=couch?side()||end():bed(a)?side():access(base.f,base.d,base.w)||(chair(a)&&(side()||access(base.f.map(v=>-v),base.d,base.w)))
-        if(!ok) issue('access',[b.id,r.id],`No ${width} cm path to ${couch?'either end of the sofa':bed(a)?'the bedside':'the front'}.`,
+        const end=()=>[-1,1].some(sign=>reached(grid.at(add(add(base.center,base.f,base.d/2+reach),
+          base.r,sign*Math.max(0,base.w/2-bodyWidth/2)),.16)))
+        const ok=couch?side()||end():bed(a)?side():access(base.f,base.d,base.w)||((chair(a)||b.top-l.y<.55&&!appliance(a))&&(side()||access(base.f.map(v=>-v),base.d,base.w)))
+        if(!ok) issue('access',[b.id,r.id],`No ${width} cm path to ${couch?'either end of the sofa':bed(a)?'the bedside':'the front'}.${near(add(base.center,base.f,base.d/2+reach),r,base.id)}`,
           `没有 ${width} 厘米宽的通路到达${couch?'沙发两端':bed(a)?'床边':'正面'}。`,{cmd:'move',id:b.id,centre:true})
       }
     }
@@ -169,7 +200,7 @@ export function dailyRound(input,catalogue=[],visitor='person'){
   for(const l of [...p.levels].sort((a,b)=>a.y-b.y)){
     const rooms=p.rooms.filter(r=>r.level===l.id&&!r.void)
     if(!rooms.length) continue
-    const g=raster(rooms,walls.filter(w=>w.level===l),stairs,bodies,l,visitor)
+    const g=raster(rooms,walls.filter(w=>w.level===l),stairs,bodies,l,visitor,undefined,p.columns)
     g.offset=size
     size+=g.cells.length
     grids.set(l.id,g)

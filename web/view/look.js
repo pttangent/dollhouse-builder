@@ -7,7 +7,7 @@ export const ink={value:0}
 // The cosy look has no sharp edge: rounded walls, and furniture modelled again without them
 export const cosy=look=>look==='toon'
 export const portrait=(plan,a)=>cosy(lookOf(plan)) && a.thumb_soft || a.thumb
-const blur={toon:1.6,paint:1.4,pencil:1.5,clay:0}
+const blur={toon:.35,paint:1.4,pencil:1.5,clay:0}
 const line={toon:0,paint:.55,pencil:1,clay:.45}
 export const drawn=plan=>[plan.render,...plan.items.map(i=>i.render)].some(l=>line[l])
 
@@ -29,7 +29,7 @@ const draw={
   // Few tones that run into each other, colour a little purer, the tint of the lamp kept
   toon:`
     vec3 sweet=mix(albedo,sqrt(albedo),.3), flatC=max(mix(vec3(lumOf(sweet)),sweet,1.3),0.);
-    drawnC=flatC*mix(vec3(1.),shade,.62)*mix(bands(lit,1.05,.3),lit,.35);`,
+    drawnC=flatC*mix(vec3(1.),shade,.62)*mix(bands(lit,1.05,.45),lit,.8);`,
   // Pigment settles in the grain of the paper, and pales where it ran thin
   paint:`
     float run=grain(place*5.), pulp=grain(place*70.);
@@ -79,7 +79,7 @@ export function restyle(m,look) {
   if (real(look)) return m
   const paint=m.onBeforeCompile,key=m.customProgramCacheKey()
   const tone={
-    toon:'outgoingLight=mix(vec3(l),hue*l,1.15)*bands(l,1.4,.09)/l;',
+    toon:'outgoingLight=mix(vec3(l),hue*l,1.04)*mix(bands(l,1.4,.3)/l,1.,.75);',
     paint:'outgoingLight=mix(hue*l,vec3(.9,.87,.8),.12+.2*grain(place*5.))*(.9+.17*grain(place*70.));',
     pencil:`float a=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/6.5)-.5)*2.;
       outgoingLight=mix(vec3(.86,.83,.77),hue*.7,.2)*(1.-.5*smoothstep(.55,.12,l)*smoothstep(.45,.9,a)-.35*smoothstep(.22,.03,l));`,

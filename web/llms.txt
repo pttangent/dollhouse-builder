@@ -7,12 +7,18 @@ Wait for document.documentElement.dataset.ready === "true". In page JavaScript u
 Await every call. Read {ok:true,...} or {ok:false,error,hint}. Edits return problems, and new objects return id.
 Use (await h.get()).plan to see the current plan before replacing anything. Save a link first if the page has work on it.
 
-One sentence or one file
-------------------------
-Read AGENTS.md and handbook/README.md in the repository. See /connect.txt for Claude, ChatGPT, Muse and MCP.
-From a shell run python3 dh.py new "A sunny home for two", then python3 dh.py check and python3 dh.py render.
+Write a draft
+-------------
+You design; the tools measure. Read AGENTS.md in the repository for the draft format, handbook/README.md for working with people, /connect.txt for MCP.
+Start from the closest of ten show houses: await h.houses() lists loft, courtyard houses, farmhouse, machiya, townhouse, glass pavilion, barn, stilt house.
+Shell: python3 dh.py houses loft, change house.draft.json, python3 dh.py build house.draft.json --again, python3 dh.py render.
+Page: await h.build(draft) returns notes (what moved and why), unplaced (what found no room) and problems. Correct the draft and build again.
+A draft in short, one set of metres (x east, z south), along = x or z of the middle of a thing or opening:
+{"rooms":[{"id":"den","use":"living","box":[0,0,5,4]}],"openings":[{"room":"den","wall":"south","along":1,"kind":"door"}],"items":[{"asset":"ph-sofa-02","id":"sofa","room":"den","against":"north","along":2.5},{"asset":"mk-tripod-lamp","beside":"sofa","side":"right"}]}
+await h.mend() repairs small slips and never moves by:"human" things. "Snug: 45 cm fits" is advice to weigh; an error cannot stay.
+MCP's design_house only guesses by rules, for when you cannot write a draft.
 Run python3 dh.py open house.json and give the person the link. Read their edits with python3 dh.py read --json.
-For a question use await house.answer("How can I move a chair?"), answer_person or python3 dh.py answer "..." --json.
+For a question use await house.answer("..."), answer_person or python3 dh.py answer "..." --json.
 Live pages use ?house=ID. Fetch /api/houses/ID before each batch. Keep by:"human" items unless the person agrees.
 POST {revision,commands,propose:true} for ghosts. Wait for the person. On 409 read the new revision before editing.
 
@@ -25,7 +31,7 @@ Read the returned plan or #p= link and keep the person's changes. Share the asse
 Two-minute path
 ---------------
 1. Run await h.help(). Open ?plan=plans/studio.json, ?plan=plans/family.json or ?plan=plans/garden.json to study an example.
-   Two more examples are ?plan=plans/modern-apartment.json and ?plan=plans/one-person-one-dog.json.
+   The show houses open the same way, for example ?plan=plans/stone-court.json. plans/houses.json lists them.
    Use ?empty to start blank. A link with #p= already contains a plan and takes priority over ?plan=.
 2. Search with await h.catalogue({q:"chair",mount:"floor",limit:6}). Use items[].id, size, mount and tops.
 3. Try the worked house below on a blank page. Replace one piece at a time with h.move() or h.add().

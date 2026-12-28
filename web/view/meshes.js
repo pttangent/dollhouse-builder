@@ -36,7 +36,7 @@ export function batches(parts,plan,uv,soft) {
     if (uv) g.setAttribute('uv1',new T.BufferAttribute(round?Float32Array.from(round.from.flatMap(j=>[uv[i][2*j],uv[i][2*j+1]])):uv[i],2))
     const c=g.boundingBox.getCenter(new T.Vector3())
     const plane=n?Math.round((c.x*n[0]+c.z*n[1])*5):null
-    const key=JSON.stringify([p.level,p.room,p.kind,p.finish,n,plane,leaf])
+    const key=JSON.stringify([p.level,p.room,p.kind,p.finish,n,plane,leaf,p.sheer])
     if (!groups.has(key)) groups.set(key,{meta:{...p,leaf},geometries:[]})
     groups.get(key).geometries.push(g)
   }

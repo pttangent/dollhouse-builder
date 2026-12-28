@@ -48,7 +48,8 @@ function resizeDoor(p,o,width=o.width){
   const opening={...o,width,height:Math.max(o.height,1.98+frame/2),sill:0}
   return {cmd:'set',plan:{...p,openings:p.openings.map(t=>t===o?opening:t)}}
 }
-const storage=a=>a.mount==='floor'&&!bed(a)&&/\b(wardrobe|drawers?|dresser)\b/.test(labels(a))
+// One sits at a desk or on a window seat, so its drawers need no floor of their own
+const storage=a=>a.mount==='floor'&&!bed(a)&&!seat(a)&&!/\bdesk\b/.test(labels(a))&&/\b(wardrobe|drawers?|dresser)\b/.test(labels(a))
 const toilet=a=>a.mount==='floor'&&/\b(toilet|wc)\b/.test(labels(a))
 const counter=a=>a.mount==='floor'&&/\b(counter|worktop|island|hob|cooktop|sink|base)\b/.test(labels(a))&&
   (a.category==='kitchen'||/\b(counter|worktop|hob|cooktop)\b/.test(labels(a)))&&!/stool/.test(labels(a))
@@ -81,6 +82,17 @@ function tucked(a,b){
     return reach>=-.04&&reach<a.d/2+.1
   }
   return lo>=-.04&&lo<a.d/2&&hi>0
+}
+// Slide first, then make narrower. Undefined when the wall cannot take it at all.
+export function fitOpening(p,c){
+  const {o,w,s}=c,inset=end=>Math.max(w.half,...w.sides.map(s=>w.inset(end,s.normal)))
+  const i=w.cuts.indexOf(c),before=w.cuts[i-1],after=w.cuts[i+1]
+  const lo=Math.max(inset(false),before?before.hi+.06:0),hi=Math.min(w.length-inset(true),after?after.lo-.06:Infinity)
+  const width=Math.min(o.width,hi-lo-.002),height=Math.min(o.height,ceilingY(p,w.level)-w.level.y-o.sill)
+  if(width<(doorKind(o)?.69:.3)||height<.3) return
+  const mid=Math.min(hi-width/2-.001,Math.max(lo+width/2+.001,c.mid)),t=dot(s.v,w.v)>0?mid:w.length-mid
+  const next={...o,at:Math.round((t+s.start)*1000)/1000,width:Math.floor(width*1000)/1000,height}
+  return {cmd:'set',plan:{...p,openings:p.openings.map(t=>t===o?next:t)}}
 }
 export function inspect(ctx,b,issue){
   const {p,walls,bodies,stairs}=ctx
@@ -132,13 +144,16 @@ export function inspect(ctx,b,issue){
     if(far<0||bottom>ceiling) continue
     for(const c of w.cuts){
       const {o,lo,hi}=c,base=l.y+o.sill
-      if(top<=base+.002||bottom>=base+o.height-.002||mount==='rug') continue
+      if(top<=base+.002||bottom>=base+o.height-.002||mount==='rug'||asset.step) continue
       const span=Math.min(end,hi)-Math.max(start,lo)
       const clear=passage(o)?rules.passage.value+.01:.16
+      // A desk, a seat or a bed under a window is where people want them
+      if(!passage(o)&&top<=base+o.height*.5&&(table(asset)||seat(asset)||bed(asset)||top<=l.y+1.05)) continue
+      if(!passage(o)&&mount==='surface'&&top<=base+o.height*.6) continue
       if(span>.003&&near<w.half+clear-.002){
         const depth=Math.min(span,w.half+clear-near)
         issue(passage(o)?'door':'window',[id,o.id],`Blocks ${o.kind} by ${cm(depth)} cm. Keep ${cm(clear)} cm clear.`,
-          `遮挡开口 ${cm(depth)} 厘米，请留空 ${cm(clear)} 厘米。`,relocate)
+          `遮挡开口 ${cm(depth)} 厘米，请留空 ${cm(clear)} 厘米。`,relocate,passage(o)||mount==='wall'?'error':'warning')
       }else if(c.swings.length&&s===c.s){
         const swing=Math.max(...c.swings.map(poly=>overlap(foot,poly)))
         measure(issue,'swing',[id,o.id],-swing,()=>shift(b,s.normal,w.half+(o.width-.09)/c.swings.length-near+.005))
@@ -184,6 +199,10 @@ export function inspect(ctx,b,issue){
     }
     if(d>.003) issue('stair',[id,t.s.id],`Overlaps stair or its opening by ${cm(d)} cm.`,`侵入楼梯或楼板洞口 ${cm(d)} 厘米。`,relocate)
   }
+  for(const c of p.columns??[]) if(c.level===l.id&&mount!=='rug'&&mount!=='ceiling'){
+    const s=c.size/2,[x,z]=c.at,d=overlap(foot,[[x-s,z-s],[x+s,z-s],[x+s,z+s],[x-s,z+s]])
+    if(d>.005) issue('column',[id,c.id],`Stands ${cm(d)} cm into a column.`,`和柱子重叠 ${cm(d)} 厘米。`,relocate)
+  }
   const clearance=storage(asset)||toilet(asset)?0:asset.clear?.front
   // Only the exposed return of an L cabinet opens into the aisle.
   const returnDepth=asset.id==='mk-corner-base'?.6:0
@@ -197,7 +216,7 @@ export function inspect(ctx,b,issue){
     const d=overlap(foot,t.foot)
     if(tucked(b,t)||tucked(t,b)) continue
     if(d<=.005){
-      if(aisle&&t.asset.mount==='floor'&&!(sofa(asset)&&lowTable(t.asset))){
+      if(aisle&&t.asset.mount==='floor'&&!t.asset.step&&!(sofa(asset)&&lowTable(t.asset))&&!(table(asset)&&chair(t.asset))&&!(chair(asset)&&table(t.asset))){
         const blocked=overlap(aisle,t.foot)
         if(blocked>.01) issue('front',[id,t.id],
           `Keep ${cm(clearance)} cm in front. The obstruction intrudes by ${cm(blocked)} cm.`,
@@ -209,7 +228,8 @@ export function inspect(ctx,b,issue){
   }
 }
 
-export function check(input,catalogue){
+// strict holds every way to 60 cm, for the generators: they look for the easy layout and do so thousands of times
+export function check(input,catalogue,{strict}={}){
   let p
   try{p=normalize(input)}catch(e){return [{code:'plan',level:'error',ids:[e.path],message:{zh:'请检查 '+e.path,en:e.message}}]}
   const ctx=context(p,catalogue),problems=[],seen=new Set()
@@ -245,7 +265,7 @@ export function check(input,catalogue){
     const {w,lo,hi}=c,prev=w.cuts[w.cuts.indexOf(c)-1]
     const inset=end=>Math.max(w.half,...w.sides.map(s=>w.inset(end,s.normal)))
     const bad=Math.max(inset(false)-lo,hi-w.length+inset(true),o.sill+o.height+w.level.y-ceilingY(p,w.level),prev?prev.hi-lo:0)
-    if(bad>.001) issue('opening',[o.id,o.room],`Opening exceeds the available wall by ${cm(bad)} cm.`,`开口超出可用墙面 ${cm(bad)} 厘米。`,remove(o.id))
+    if(bad>.001) issue('opening',[o.id,o.room],`Opening exceeds the available wall by ${cm(bad)} cm.`,`开口超出可用墙面 ${cm(bad)} 厘米。`,fitOpening(p,c))
     if(doorKind(o)&&(!passage(o)||clearWidth(o)<rules.passage.value-EPS))
       issue('clearance',[o.id],`Leave ${cm(rules.passage.value)} cm wide and 198 cm high inside the frame.`,`门框内需留出 ${cm(rules.passage.value)} 厘米宽、198 厘米高。`,resizeDoor(p,o))
   }
@@ -253,13 +273,14 @@ export function check(input,catalogue){
     const t=ctx.stairs.find(t=>t.s===s)
     if(!t){issue('stairs',[s.id],'Specify a higher destination level.','终点必须在更高的楼层。',remove(s.id));continue}
     if(!stairFit(t,ctx.walls))
-      issue('stairs',[s.id],'Keep the entire run and opening inside both rooms.','楼梯和洞口必须完全位于上下房间内。',remove(s.id))
+      issue('stairs',[s.id],`This flight rises ${t.rise.toFixed(2)} m in ${t.n} steps and runs ${(t.steps?Math.max(...t.steps.map(q=>Math.hypot(...sub(q.center,t.start??s.at)))):t.run).toFixed(2)} m. Keep all of it inside the room below, and its opening inside the room above. For less floor use kind L, U, spiral or ladder.`,
+        `这段楼梯升高 ${t.rise.toFixed(2)} 米、共 ${t.n} 级，需要完全位于下层房间内，洞口位于上层房间内。地方不够可以换 L、U、spiral 或 ladder。`)
     if(t.to.height<2||t.rise<2||p.levels.some(l=>l.y>t.from.y&&l.y<t.to.y))
       issue('headroom',[s.id],'A floor or ceiling cuts into 200 cm stair headroom.','楼板或天花板侵入楼梯 200 厘米净高。',remove(s.id))
   }
   for(const b of ctx.bodies) inspect(ctx,b,issue)
   for(const r of p.rooms) fitting(ctx,r,issue)
-  walk(ctx,issue)
+  walk(ctx,issue,undefined,undefined,strict)
   return problems
 }
 

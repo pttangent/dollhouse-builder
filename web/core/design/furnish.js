@@ -106,7 +106,7 @@ export function furnish(p,b,catalogue){
     if(!a) return
     const i=item(r,a,role,{at:at.map(round),yaw,on},layer)
     const proposed={...(role==='rug'?p:spaces.get(r)),items:items(r).concat(i)}
-    if(check(proposed,subset(r,a)).some(error)) return
+    if(check(proposed,subset(r,a),{strict:true}).some(error)) return
     p.items.push(i)
     return i
   }

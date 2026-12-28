@@ -1,0 +1,174 @@
+{
+ "houses": [
+  {
+   "id": "loft",
+   "zh": "双层 Loft",
+   "en": "Double-height loft",
+   "words": {
+    "zh": "黑框大窗、书墙楼梯，楼下有浴室、厨房和游戏房",
+    "en": "Steel windows, a stair full of books, bath, kitchen and games room below"
+   },
+   "area": 100,
+   "floors": 2,
+   "things": 57,
+   "courtyard": false,
+   "commercial": false,
+   "plan": "plans/loft.json",
+   "draft": "examples/houses/loft.json",
+   "picture": "plans/pictures/loft.webp"
+  },
+  {
+   "id": "stone-court",
+   "zh": "石庭之家",
+   "en": "Stone garden house",
+   "words": {
+    "zh": "四面围着石庭，石头、枫树和挑高的客厅",
+    "en": "Rooms around a garden of pebbles, boulders and maples"
+   },
+   "area": 146,
+   "floors": 2,
+   "things": 62,
+   "courtyard": true,
+   "commercial": false,
+   "plan": "plans/stone-court.json",
+   "draft": "examples/houses/stone-court.json",
+   "picture": "plans/pictures/stone-court.webp"
+  },
+  {
+   "id": "pocket-court",
+   "zh": "巴掌中庭",
+   "en": "Pocket courtyard",
+   "words": {
+    "zh": "小小的中庭，木平台和一棵树，进门先停脚踏车",
+    "en": "A tiny court with a timber deck and one tree"
+   },
+   "area": 105,
+   "floors": 2,
+   "things": 46,
+   "courtyard": true,
+   "commercial": false,
+   "plan": "plans/pocket-court.json",
+   "draft": "examples/houses/pocket-court.json",
+   "picture": "plans/pictures/pocket-court.webp"
+  },
+  {
+   "id": "white-court",
+   "zh": "白色长中庭",
+   "en": "White court",
+   "words": {
+    "zh": "白墙夹着长庭院，露天楼梯走到屋顶露台",
+    "en": "White walls, a strip of water and open stairs to the roof"
+   },
+   "area": 65,
+   "floors": 1,
+   "things": 36,
+   "courtyard": true,
+   "commercial": false,
+   "plan": "plans/white-court.json",
+   "draft": "examples/houses/white-court.json",
+   "picture": "plans/pictures/white-court.webp"
+  },
+  {
+   "id": "three-wings",
+   "zh": "三合院",
+   "en": "Three-wing farmhouse",
+   "words": {
+    "zh": "正身和两边护龙围着埕，前面是草地",
+    "en": "A Taiwanese farmhouse: three wings around a yard"
+   },
+   "area": 119,
+   "floors": 1,
+   "things": 56,
+   "courtyard": true,
+   "commercial": false,
+   "plan": "plans/three-wings.json",
+   "draft": "examples/houses/three-wings.json",
+   "picture": "plans/pictures/three-wings.webp"
+  },
+  {
+   "id": "machiya",
+   "zh": "京町家",
+   "en": "Kyoto townhouse",
+   "words": {
+    "zh": "又窄又长，店间、坪庭、通土间，最后面是后庭",
+    "en": "Narrow and deep, with two small gardens"
+   },
+   "area": 88,
+   "floors": 2,
+   "things": 37,
+   "courtyard": true,
+   "commercial": false,
+   "plan": "plans/machiya.json",
+   "draft": "examples/houses/machiya.json",
+   "picture": "plans/pictures/machiya.webp"
+  },
+  {
+   "id": "townhouse",
+   "zh": "透天厝",
+   "en": "Taiwanese townhouse",
+   "words": {
+    "zh": "骑楼上面三层，屋顶种了草",
+    "en": "Three floors over an arcade, with a lawn on the roof"
+   },
+   "area": 142,
+   "floors": 3,
+   "things": 52,
+   "courtyard": false,
+   "commercial": false,
+   "plan": "plans/townhouse.json",
+   "draft": "examples/houses/townhouse.json",
+   "picture": "plans/pictures/townhouse.webp"
+  },
+  {
+   "id": "glass-pavilion",
+   "zh": "草地上的玻璃屋",
+   "en": "Glass pavilion",
+   "words": {
+    "zh": "一层，四面落地窗，外面有平台和泳池",
+    "en": "One floor of glass on a lawn, with a deck and a pool"
+   },
+   "area": 102,
+   "floors": 1,
+   "things": 34,
+   "courtyard": false,
+   "commercial": false,
+   "plan": "plans/glass-pavilion.json",
+   "draft": "examples/houses/glass-pavilion.json",
+   "picture": "plans/pictures/glass-pavilion.webp"
+  },
+  {
+   "id": "barn",
+   "zh": "草原谷仓",
+   "en": "Meadow barn",
+   "words": {
+    "zh": "红铁皮斜屋顶，挑高客厅和阁楼卧室",
+    "en": "A red steel roof, a tall living room and a loft"
+   },
+   "area": 128,
+   "floors": 2,
+   "things": 48,
+   "courtyard": false,
+   "commercial": false,
+   "plan": "plans/barn.json",
+   "draft": "examples/houses/barn.json",
+   "picture": "plans/pictures/barn.webp"
+  },
+  {
+   "id": "stilt-house",
+   "zh": "高脚屋",
+   "en": "Stilt house",
+   "words": {
+    "zh": "房子架高，下面是花园，外廊绕过去",
+    "en": "Raised on posts, with a garden below and a veranda"
+   },
+   "area": 60,
+   "floors": 1,
+   "things": 41,
+   "courtyard": false,
+   "commercial": false,
+   "plan": "plans/stilt-house.json",
+   "draft": "examples/houses/stilt-house.json",
+   "picture": "plans/pictures/stilt-house.webp"
+  }
+ ]
+}

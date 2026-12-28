@@ -379,7 +379,7 @@ export function layouts(b,finishes,count){
     const finalists=(front.length?front:shortlist).sort((a,b)=>rank(a.c,b.c)||b.d-a.d)
     const next=finalists[0].c
     accepted.splice(accepted.indexOf(next),1)
-    if(!check(next.plan,[]).some(q=>q.level==='error')){
+    if(!check(next.plan,[],{strict:true}).some(q=>q.level==='error')){
       chosen.push(next.plan)
       kinds.set(next.variant,(kinds.get(next.variant)??0)+1)
     }

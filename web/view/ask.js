@@ -133,7 +133,7 @@ function controls(ui,endpoint,stop){
   }
   const button=(zh,en,onclick)=>Object.assign(make('button',zh,en),{type:'button',onclick})
   const show=()=>$('#start-ask').click()
-  const open=button('请助手帮忙','Ask an agent',show)
+  const open=button('和助手一起盖','Build with an agent',show)
   open.id='ask-open'
   $('#new-plot').before(open)
   // Switching panels clears the selection.
@@ -150,6 +150,17 @@ function controls(ui,endpoint,stop){
   Object.assign(link,{href:'./connect.txt',target:'_blank',rel:'noopener noreferrer'})
   guide.append(summary,make('p','用助手给你的房子链接打开页面，或让扩展程序连接。也可以填写自己的聊天服务。',
     'Open the house link from your agent, connect a browser extension, or use your own chat service.'),link)
+  // Any chat can be the builder's hand: this is what it needs to know
+  const hand=button('复制一段话，贴给任何 AI 助手','Copy a note for any AI agent',async()=>{
+    const wish=$('#ask-text').value.trim(),live=window.house?.live,page=location.href.split('#')[0]
+    const text=[t('请读 https://github.com/pttangent/dollhouse-builder 里的 AGENTS.md，和我一起盖房子。','Read AGENTS.md in https://github.com/pttangent/dollhouse-builder and build a home with me.'),
+      wish&&t('我想要：','I would like: ')+wish,
+      live?t('我们的房子：','Our house: ')+page:t('先挑一间最像的样板屋，改它的草稿，盖好后给我看图，再给我 house.json。','Start from the show house that comes closest, change its draft, show me a picture, then give me house.json.')].filter(Boolean).join('\n')
+    try{await navigator.clipboard.writeText(text);$('#ask-reply').textContent=t('已复制。','Copied.')}
+    catch{$('#ask-reply').textContent=text}
+  })
+  hand.id='ask-note'
+  guide.append(hand)
   function field(id,type,zh,en){
     const label=el('label')
     const input=Object.assign(el('input'),{id:'ask-'+id,type,autocomplete:'off',spellcheck:false})

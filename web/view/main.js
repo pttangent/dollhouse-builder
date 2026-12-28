@@ -190,8 +190,8 @@ async function main() {
     $('#hour').value=p.light.hour
     $('#turn').value=p.light.turn
     clock()
-    if (old && old!==p && JSON.stringify([old.rooms,old.openings,old.items,old.stairs,old.levels,old.wall,old.outside,old.roof,old.trim])===
-        JSON.stringify([p.rooms,p.openings,p.items,p.stairs,p.levels,p.wall,p.outside,p.roof,p.trim])) return
+    if (old && old!==p && JSON.stringify([old.rooms,old.openings,old.items,old.stairs,old.levels,old.wall,old.outside,old.roof,old.trim,old.columns])===
+        JSON.stringify([p.rooms,p.openings,p.items,p.stairs,p.levels,p.wall,p.outside,p.roof,p.trim,p.columns])) return
     const rooms=p.rooms.filter(r=>!r.void).map(r=>[r.id,r.name||r.id])
     stopRound()
     options($('#level'),[['',t('全部楼层','All levels')],...floors().map((l,i)=>[l.id,t((i+1)+' 层','Level '+(i+1))])])

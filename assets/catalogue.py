@@ -34,6 +34,7 @@ for e in things.T:
     o=dict(id=e['id'],zh=e['zh'],en=e['en'],category=e['category'],tags=sorted({*e['en'].lower().replace('-',' ').split()}-{'a','of','with','and','the','on','in'}),rooms=e['rooms'],size=m['size'],mount=e['mount'])
     if m['tops']:o['tops']=m['tops']
     if e.get('foot'):o['foot']=e['foot']
+    if e.get('step'):o['step']=True   # one walks over it
     if e.get('seats'):o['seats']=e['seats']
     if e.get('front'):o['clear']={'front':e['front']}
     if e.get('y') is not None:o['height']=e['y']

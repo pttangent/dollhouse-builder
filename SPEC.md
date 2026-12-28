@@ -46,7 +46,15 @@ if it must change, say so in your final message, do not edit it.
   "light":{"hour":15.5,"turn":0} }                              // clock time; turn = degrees the sun is turned
 ```
 `rooms` may have `"open":true` for balconies and gardens (floor and railing, no walls or ceiling) and
-`"void":true` for a double-height space over the room below.
+`"void":true` for a double-height space over the room below. On an open room `"rail":false` leaves the edge free and
+`"enclosed":true` (or a height in metres) puts walls around a court; the void over a court is open sky. `"beams":{count,along,finish}` on a room.
+Openings: `"grid":[columns,rows]` of panes, `"panel":{height,finish}` for a solid lower part. Stairs: `"finish"`, `"under":"books|cupboards"`.
+`columns:[{at:[x,z],level,size,round,finish}]`. `roof.parts:[{box:[west,north,east,south],along:"x|z",kind,pitch,overhang,level}]` gives each wing its own ridge;
+rooms on a lower level without a roof part get a flat one. Inside walls that are mostly glass or opening carry `sheer` and stay in the cut-away view.
+
+A **draft** (`web/core/arrange.js`, documented in AGENTS.md) is what an agent writes: rooms as boxes, things by relation. `arrange(draft,{catalogue,sets})` returns
+`{plan,notes,unplaced,problems}` or `{error}`; `mend(plan,{catalogue})` returns `{plan,moved,problems}` and never moves `by:"human"` things. The show houses are drafts in
+`examples/houses/`, built into `web/plans/` by `node examples/node/houses.mjs`, pictured by `assets/houses.mjs`.
 
 `points` is optional. Omit it or use `[]` to get the suggested service points. Each entry has a unique `id`, a `kind` of `socket`, `switch`, `lamp` or `water`,
 a `room` and `at:[east,up,south]` in metres. Reuse a suggested id to move that point, a new id adds one. Keep entries marked `"by":"human"`.

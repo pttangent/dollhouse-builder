@@ -7,7 +7,7 @@ import {lampsAt} from './core/design/daylight.js'
 
 const copy=structuredClone
 const edits=['set','room','opening','stairs','add','move','remove','finish','light','switch','render','roof','run','around','split','join','loft']
-const methods=['help','catalogue','finishes','get','describe','check','suggest','photos',...edits,'do','preview','undo','redo','look','screenshot','save','export','bake','bakes','bake_status','show_bake']
+const methods=['help','catalogue','finishes','get','describe','check','suggest','photos','houses',...edits,'do','preview','undo','redo','look','screenshot','save','export','bake','bakes','bake_status','show_bake']
 const fold=s=>String(s??'').trim().toLowerCase()
 const same=(a,b)=>fold(a)===fold(b)
 const fail=(message,hint)=>{throw Object.assign(Error(message),{hint})}
@@ -415,7 +415,7 @@ export async function start(view,{catalogue,finishes,plan:initial}){
       await apply(from.at(-1));from.pop();to.push(previous)
       return {problems:problems()}
     }
-    if(name==='help') return {guide:new URL('llms.txt',page()).href,commands:methods,
+    if(name==='help') return {guide:new URL('llms.txt',page()).href,commands:['build','mend',...methods],
       example:{cmd:'room',id:'studio',poly:[[0,0],[6,0],[6,4],[0,4]]},units:'metres · x east, z south, y up · yaw degrees',...(loadError?{loadError}:{})}
     if(name==='get') return {plan}
     if(name==='check') return {problems:problems()}
@@ -436,6 +436,10 @@ export async function start(view,{catalogue,finishes,plan:initial}){
       const proposal=core.suggest(plan,catalogue,req)
       if(proposal.reason) fail(proposal.reason,'Run check() and give the room a use such as living, bedroom, kitchen or study.')
       return proposal
+    }
+    if(name==='houses'){
+      const {houses}=await request(new URL('plans/houses.json',page()).href)
+      return {houses,hint:'Open one with ?plan=plans/<id>.json or set(). Drafts: examples/houses/<id>.json in the repository.'}
     }
     if(name==='describe') return {text:core.describe(plan,catalogue)}
     if(name==='catalogue'){
@@ -508,6 +512,16 @@ export async function start(view,{catalogue,finishes,plan:initial}){
     queue=task.then(()=>{})
     return task
   }]))
+  // These go through set(), so that a shared house sees one change
+  for(const name of ['build','mend']) api[name]=async(value={})=>{
+    try{
+      const sets=name==='build'?await request(new URL('public/sets.json',page()).href).catch(()=>[]):[]
+      const made=name==='build'?core.arrange(value,{catalogue:assets,sets}):core.mend(plan,{catalogue:assets})
+      if(made.error) fail(made.error,'Look at a draft in examples/houses/, or read "Write a draft" in llms.txt.')
+      const result=await api.set(made.plan),{plan:_,problems:found,...rest}=made
+      return result.ok?{...result,...JSON.parse(JSON.stringify(rest)),problems:found}:result
+    }catch(e){return error(e)}
+  }
   boundaries.set(api,active=>{liveHistory=active;undo=[];redo=[]})
   let loadError
   const url=page(),source=url.searchParams.get('plan')

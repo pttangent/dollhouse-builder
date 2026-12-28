@@ -91,8 +91,8 @@ export function backdrop(scene,lib) {
     sky.position.copy(cam.position)
     sky.scale.setScalar(cam.far*.94)
     uniforms.sunUp.value=day
-    uniforms.paper.value.setRGB(.012,.024,.06).lerp(cosy?new T.Color(1.32,1.62,1.36):new T.Color(1.75,1.63,1.44),day)
-    uniforms.zenith.value.setRGB(.004,.009,.034).lerp(cosy?new T.Color(.55,1.15,1.5):new T.Color(.72,1.03,1.55),day)
+    uniforms.paper.value.setRGB(.012,.024,.06).lerp(cosy?new T.Color(.55,.66,.68):new T.Color(1.75,1.63,1.44),day)
+    uniforms.zenith.value.setRGB(.004,.009,.034).lerp(cosy?new T.Color(.30,.52,.70):new T.Color(.72,1.03,1.55),day)
   }
   return {rebuild,camera}
 }
