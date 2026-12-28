@@ -20,7 +20,7 @@ space  --catalogue near   (default) every other thing is still in the drawer and
                           or a house.json of your own: --layout 'cosy.json=Two desks by the window'. A cosy.webp or .png beside it is its picture.
        --people           all animals and their movements as files (38 MB): for a page that may not fetch from elsewhere
 """
-import argparse,json,posixpath,re,sys,urllib.request
+import argparse,base64,hashlib,json,posixpath,re,sys,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -145,16 +145,41 @@ def space(source,house,folder,add,catalogue,people,residents,building=True,layou
         if pic:(folder/f'{at}.{kind}').write_bytes(pic);entry['picture']=f'{at}.{kind}'
         shelf.append(entry)
     write('plans/houses.json',{'houses':shelf,'residents':live,**({} if building else {'building':False})});write('public/people/kinds.json',kinds)
-    listed,at,body={},0,[]
-    for p in dict.fromkeys(first):
-        if (folder/p).exists():b=(folder/p).read_bytes();listed[p]=[at,len(b)];at+=len(b);body.append(b)
-    head=json.dumps(listed,separators=(',',':')).encode();(folder/'pack.bin').write_bytes(len(head).to_bytes(4,'little')+head+b''.join(body))
+    first=[p for p in dict.fromkeys(first) if (folder/p).exists()]
+    # Where a page may load scripts and fetch nothing, everything else comes as scripts too: a pack for each animal, one for the rest
+    parts={}
+    for name,k in kinds.items():
+        # The body with fewer triangles goes by the name of the whole one
+        if (folder/'public/people'/k['file']).exists():parts['public/people/'+name]={'public/people/'+k[f]:'public/people/'+(k['levels'][min(1,len(k['levels'])-1)]['file'] if f=='file' else k[f]) for f in ('file','map','mask','irises') if k.get(f)}
+    rest=[p for a in lib['items'] if not a['glb'].startswith('http') for p in ['public/'+(a.get('glb_soft') or a.get('glb_small') or a['glb'])]]+['public/'+(f.get('map_small') or f['map']) for f in fin['finishes'] if f.get('map') and not f['map'].startswith('http')]+[h['plan'] for h in shelf]
+    parts['more']={p:p for p in dict.fromkeys(rest) if p not in first and (folder/p).exists()}
+    also={p:name for name,part in parts.items() for p in part}
+    bound(folder,'pack',{p:p for p in first},also)
+    for name,part in parts.items():
+        if part:bound(folder,name,part,{},False)
+    stamp(folder,seen)
     credit={}
     for a in [things[i] for i in sorted(used)]+[known[g] for g in sorted(ground) if g in known]:
         nc=a['licence']!='CC0' or a['id'][:3] in ('dc-','dh-','fs-');credit.setdefault((a.get('source',''),a.get('credit',''),a['licence'] if a['licence']!='CC0' or not nc else 'CC BY-NC 4.0',a.get('url','')),[]).append(a['id'])
     nc=any('NC' in k[2] for k in credit)
     (folder/'CREDITS.txt').write_text(('Non-commercial use only. Keep this file with the house.\n' if nc or live or people else 'Free to use, also commercially.\n')+'\n'.join(' · '.join(filter(None,[', '.join(v),*k])) for k,v in credit.items())+'\nDogs and cats · pttangent · CC BY-NC 4.0'+'\n','utf8')
     return {'folder':str(folder),'open':'index.html (serve the folder, a file:// page cannot load models)','files':len(jobs)+6,'mb':round(size/1048576,1),'things':len(used),'noncommercial':nc,'credits':'CREDITS.txt'}
+
+def bound(folder,name,part,also,plain=True):
+    files,at,body={},0,[]
+    for p,real in part.items():b=(folder/real).read_bytes();files[p]=[at,len(b)];at+=len(b);body.append(b)
+    head=json.dumps({'files':files,'also':also},separators=(',',':')).encode();whole=len(head).to_bytes(4,'little')+head+b''.join(body)
+    if plain:(folder/(name+'.bin')).write_bytes(whole)
+    (folder/(name+'.js')).write_text('dollhousePack('+json.dumps(name)+',"'+base64.b64encode(whole).decode()+'")\n','utf8')
+
+def stamp(page,scripts):
+    # A browser keeps files by their address. After an update it would draw the new page with an old style sheet, so every file says which version it is.
+    v=hashlib.sha1(b''.join((page/f).read_bytes() for f in [*sorted(scripts),'style.css','together.css','waiting.js','pack.bin'])).hexdigest()[:10]
+    html=(page/'index.html').read_text('utf8');at=html.index('<script type="importmap">')+25;end=html.index('</script>',at)
+    names={'./'+f:f'./{f}?v={v}' for f in scripts}|{'three':'./vendor/three.module.js?v='+v}|{'three/addons/'+f[11:]:f'./{f}?v={v}' for f in scripts if f.startswith('vendor/jsm/')}
+    html=html[:at]+json.dumps({'imports':{**json.loads(html[at:end])['imports'],**names}},separators=(',',':'))+html[end:]
+    html=re.sub(r'((?:src|href)="\./(?:[\w./-]+\.(?:js|css)|pack\.bin))"',rf'\1?v={v}"',html).replace(' data-pack ',f' data-pack="{v}" ',1)
+    (page/'index.html').write_text(html,'utf8')
 
 def backend(source,house,folder,add,layouts):
     if folder.exists() and any(folder.iterdir()):raise SystemExit(f'{folder} is not empty. Choose a new folder.')

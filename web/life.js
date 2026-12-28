@@ -26,11 +26,22 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
   const own=s=>document.documentElement.lang==='zh-Hant'?hant(s):s
   const raw=(tag,text,cls)=>{const e=el(tag,text,cls);e.dataset.raw='';return e}
   // ---- top right: the time of whoever looks on, and what happened last
-  const when=el('div',null,'when'),latest=button('',()=>open({is:'events'}))
-  latest.className='latest'
+  const told_=()=>{seen=newest;keep();mark();open({is:'events'})},when=button('',told_),latest=button('',told_),others=raw('li','')
+  latest.className='news'
   latest.dataset.raw=''
   latest.setAttribute('aria-label',t('刚刚发生的事','What happened'))
-  when.setAttribute('role','img')
+  when.className='dial'
+  when.dataset.raw=''
+  others.className='more'
+  // The newest thing in words, and how many more nobody has looked at yet
+  let newest=0,seen=0,log=[]
+  try {seen=+localStorage.getItem('dollhouse.seen')||0} catch {}
+  const keep=()=>{try {localStorage.setItem('dollhouse.seen',seen)} catch {}}
+  const mark=()=>{
+    const n=log.slice(0,-1).filter(e=>+new Date(e.at)>seen).length
+    others.textContent='more '+n
+    others.hidden=!n
+  }
   const drawn=(name,set)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for (const [k,v] of Object.entries(set)) e.setAttribute(k,v);return e}
   const dial=drawn('svg',{viewBox:'-50 -50 100 100','aria-hidden':'true'}),hand=(cls,from,to)=>drawn('line',{class:cls,x1:0,y1:from,x2:0,y2:to})
   for (let k=0;k<12;k++) dial.append(drawn('line',{class:k%3?'tick':'tick main',x1:0,y1:-42,x2:0,y2:k%3?-38:-34,transform:`rotate(${k*30})`}))
@@ -40,7 +51,16 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
   corner.append(when,latest)
   const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
   // One event after the other along a line, the newest on top
-  const line=list=>list.map(e=>{const row=el('p');row.append(raw('small',clock(new Date(e.at))),raw('span',told(e)));return row})
+  // In the list a minute is written once, and the name stands out
+  const line=(list,whole)=>{
+    let before
+    return list.map(e=>{
+      const row=el('li'),at=clock(new Date(e.at)),words=told(e),text=el('span')
+      if (whole && words.startsWith(e.name)) text.append(raw('b',e.name),raw('span',words.slice(e.name.length)));else text.append(raw('span',words))
+      row.append(raw('time',whole && at===before?'':at),text);before=at
+      return row
+    })
+  }
   let minute
   function tick(force) {
     const now=new Date(),m=now.getHours()*60+now.getMinutes()
@@ -140,8 +160,11 @@ export function hud({ui,space,join,DOING,SHOW,life,act,open,focus,pick,unread,of
     const n=state.all?0:unread()
     notes.textContent=n||''
     notes.hidden=!n
-    const last=(state.log??[]).filter(e=>told(e)).slice(-3).reverse()
-    latest.replaceChildren(...line(last))
+    log=(state.log??[]).filter(e=>told(e))
+    newest=Math.max(0,...log.map(e=>+new Date(e.at)))
+    mark()
+    const last=log.slice(-1)
+    latest.replaceChildren(...line(last),others)
     latest.hidden=!last.length
     fit()
   }

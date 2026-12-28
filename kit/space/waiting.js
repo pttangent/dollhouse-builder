@@ -2,7 +2,9 @@
 (()=>{
   const root=document.documentElement,cover=document.getElementById('waiting'),text=cover.querySelector('p'),[again,skip]=cover.querySelectorAll('button'),start=Date.now()
   const zh=/^zh/i.test(navigator.language),say=(a,b)=>zh?a:b
-  let lost
+  let lost,barred=''
+  // What the page around this one forbids, in its own word: connect-src, img-src
+  addEventListener('securitypolicyviolation',e=>{if (!barred.includes(e.effectiveDirective)) barred+=' · '+e.effectiveDirective})
   again.textContent=say('再試一次','Try again')
   skip.textContent=say('跳過','Skip')
   again.onclick=()=>location.reload()
@@ -14,7 +16,7 @@
   const draws=()=>{try {return !!document.createElement('canvas').getContext('webgl2')} catch {return false}}
   function stuck(why) {
     cover.classList.add('stuck')
-    text.textContent=say('房子打不開：','The house did not open: ')+why
+    text.textContent=say('房子打不開：','The house did not open: ')+why+barred+' · '+(root.dataset.pack??'')
     again.hidden=skip.hidden=false
   }
   const can=draws()

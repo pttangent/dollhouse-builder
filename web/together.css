@@ -26,14 +26,15 @@
 #home-panel .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
 #home-panel .tabs button{flex:none;gap:5px}
 #home-panel .tabs button[aria-pressed=true]{background:var(--sun)!important;color:var(--ink)}
-/* What happened, along a line */
-.events p{position:relative;display:flex;gap:7px;margin:0;padding:0 0 9px 15px;color:var(--ink);overflow-wrap:anywhere;text-align:left}
-.events p::before{content:'';position:absolute;left:3px;top:8px;bottom:-5px;width:2px;background:#d9c69a}
-.events p:last-child{padding-bottom:0}
-.events p:last-child::before{display:none}
-.events p::after{content:'';position:absolute;left:0;top:4px;width:8px;height:8px;border-radius:50%;background:#d9c69a}
-.events p:first-child::after{background:var(--accent)}
-.events small{flex:none;font-variant-numeric:tabular-nums}
+/* What happened: the time, a line with a dot in the middle of the first row of words, the words */
+.timeline{list-style:none;margin:0;padding:2px 0 0;font-size:14px;line-height:22px}
+.timeline li{position:relative;display:grid;grid-template-columns:40px 22px minmax(0,1fr);padding-bottom:12px;color:var(--ink)}
+.timeline time{font-size:12px;line-height:22px;text-align:right;color:var(--soft,#7a6549);font-variant-numeric:tabular-nums}
+.timeline li>span{grid-column:3;overflow-wrap:anywhere}
+.timeline li::before{content:'';position:absolute;left:50px;top:11px;bottom:-11px;width:2px;background:#e4d3a8}
+.timeline li:last-child::before{display:none}
+.timeline li::after{content:'';position:absolute;left:47px;top:7px;width:8px;height:8px;border-radius:50%;background:#cdb886}
+.timeline li:first-child::after{background:var(--accent);box-shadow:0 0 0 3px #24795b33}
 #home-panel h2{font-size:16px;margin:0}
 #home-panel h3{margin:6px 0 0}
 #home-panel .line{display:flex;align-items:center;gap:7px}
@@ -84,7 +85,7 @@
 #life{position:absolute;inset:0;z-index:2;pointer-events:none}
 #life :is(button,.states){pointer-events:auto}
 #life .people{position:absolute;left:14px;top:14px;max-height:calc(100% - 130px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow:auto;scrollbar-width:none;padding:2px 6px 8px 2px;pointer-events:auto}
-#life .face,#life .round,#life .when{background:#fffaeaf2;box-shadow:0 2px 8px #4a371a30}
+#life .face,#life .round,#life .dial{background:#fffaeaf2;box-shadow:0 2px 8px #4a371a30}
 #life .face{position:relative;min-height:40px;padding:2px 11px 2px 2px;border-radius:20px;gap:6px;text-align:left;justify-content:flex-start;max-width:158px;flex:none}
 #life .face img{width:36px;height:36px;border-radius:50%;background:#f6e6c4;flex:none;object-fit:cover}
 #life .face span:not(.count){display:flex;flex-direction:column;min-width:0}
@@ -98,19 +99,19 @@
 #life .face.mine img{box-shadow:0 0 0 2px var(--accent)}
 #life .face .count{position:absolute;left:25px;top:-3px}
 #life .round{border-radius:22px;padding:0 14px 0 11px;font-size:13px;flex:none}
-#life .corner{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:7px;max-width:min(220px,44vw)}
-#life .when{width:68px;height:68px;border-radius:50%;pointer-events:auto}
-#life .when svg{display:block;width:100%;height:100%;stroke-width:2.6;color:var(--ink)}
-#life .when .tick{opacity:.4}#life .when .main{opacity:.85}
-#life .when .hour{stroke-width:5.4}#life .when .minute{stroke-width:3.4}
-#life .when circle{fill:var(--accent);stroke:none}
-#life .when.night{background:#22304cf2}#life .when.night svg{color:#fdf3da}#life .when.night circle{fill:var(--sun)}
-/* The last three things that happened, each a dark see-through pill against the right edge */
-#life .latest{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:100%;min-height:0;padding:0;border:0;background:none;box-shadow:none;font-size:11.5px;font-weight:500;line-height:1.4}
-#life .latest[hidden]{display:none}
-#life .latest p{display:flex;gap:6px;max-width:100%;margin:0;padding:3px 10px;border-radius:99px;background:#0000006b;color:#fff}
-#life .latest span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#life .latest small{flex:none;font-size:inherit;color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
+#life .corner{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:7px;max-width:min(280px,66vw)}
+#life .dial{width:104px;height:104px;border-radius:50%;pointer-events:auto}
+#life .dial svg{display:block;width:100%;height:100%;stroke-width:2.6;color:var(--ink)}
+#life .dial .tick{opacity:.4}#life .dial .main{opacity:.85}
+#life .dial .hour{stroke-width:5.4}#life .dial .minute{stroke-width:3.4}
+#life .dial circle{fill:var(--accent);stroke:none}
+#life .dial.night{background:#22304cf2}#life .dial.night svg{color:#fdf3da}#life .dial.night circle{fill:var(--sun)}
+/* The last thing that happened and how many more, a dark see-through pill and plain words against the right edge */
+#life .news{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:100%;min-height:0;padding:0;border:0;background:none;box-shadow:none;font-size:12px;font-weight:500;line-height:18px}
+#life .news[hidden]{display:none}
+#life .news li{display:flex;gap:6px;max-width:100%;padding:3px 10px;border-radius:99px;background:#0000006b;color:#fff;list-style:none}
+#life .news li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#life .news time{flex:none;opacity:.75;font-variant-numeric:tabular-nums}
 #life .foot{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;display:flex;gap:8px;align-items:stretch;max-width:calc(100% - 28px)}
 #life .states{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:#fffaeaf7;border-radius:28px;padding:6px;box-shadow:var(--shadow)}
 #life .states button{gap:6px;min-width:0;min-height:44px;padding:0 12px;border-radius:22px;font-size:14px;white-space:nowrap}
@@ -133,7 +134,7 @@
   #life .round span:not(.count){display:none}
   #life .round{padding:0 12px}
   #life .face{max-width:42vw}
-  #life .when{width:56px;height:56px}
+  #life .dial{width:84px;height:84px}
   #life .corner{right:8px;top:14px}
   #life .foot{width:auto;left:8px;right:8px;transform:none;max-width:none}
   #life .states{flex:1;min-width:0;gap:2px}
@@ -160,5 +161,8 @@ html[data-space] body:not(.arranging) :is(header,#drawer,#topbar,#dock,#tool-hin
 #life .round.primary span{display:inline}
 .home #new-plot{display:none}
 #waiting p{margin:0;max-width:300px;text-align:center;overflow-wrap:anywhere}#waiting p:empty,#waiting.stuck i{display:none}
-#stage:has(#home-panel.open) #life .latest{visibility:hidden}
-@media(max-width:760px){#life .corner{max-width:52vw}#life .latest{font-size:11px}}
+#stage:has(#home-panel.open) #life .news{visibility:hidden}
+@media(max-width:760px){#life .corner{max-width:66vw}#life .news{font-size:11px}}
+#life .dial{position:relative;padding:0;border:0;min-height:0;min-width:0;flex:none}
+#life .news .more{padding:0 10px;background:none;text-shadow:0 1px 3px #000a}
+#life .news .more[hidden]{display:none}

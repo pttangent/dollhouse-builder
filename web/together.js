@@ -24,7 +24,7 @@ const memory={
 
 export async function start(ui,editor) {
   const {$,t,el,button,pressed,notice,view}=ui,canvas=$('#view'),stage=$('#stage')
-  document.head.append(Object.assign(el('link'),{rel:'stylesheet',href:new URL('together.css',import.meta.url).href}))
+  if (!document.querySelector('link[href*="together.css"]')) document.head.append(Object.assign(el('link'),{rel:'stylesheet',href:new URL('together.css',import.meta.url).href}))
   const kinds=await looks()
   const url=new URL(location.href),id=url.searchParams.get('home')
   // Kept by the server of a Space: one resident to each person, and the server knows who that is
@@ -274,8 +274,8 @@ export async function start(ui,editor) {
       return out
     },
     events() {
-      const list=(state.log??[]).map(e=>[e,hud_.told(e)]).filter(([,x])=>x).reverse(),box=el('div',null,'events')
-      box.append(...hud_.line(list.map(([e])=>e)))
+      const list=(state.log??[]).map(e=>[e,hud_.told(e)]).filter(([,x])=>x).reverse(),box=el('ol',null,'timeline')
+      box.append(...hud_.line(list.map(([e])=>e),true))
       return [el('h2',t('刚刚发生的事','What happened')),list.length?box:el('p',t('还没有什么事。','Nothing yet.'))]
     },
     // Aloud to everyone, or a letter to one

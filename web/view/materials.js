@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {again,home,packed,patient} from '../data.js'
+import {again,home,packed,patient,route} from '../data.js'
 import {HereLoader} from './unpack.js'
 import {bounceShader} from './indirect.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -14,20 +14,23 @@ const pictures=new T.TextureLoader()
 // The second time without a worker. Once that was the way, it is the way for the rest.
 let plainly=false
 const here=new GLTFLoader().setDRACOLoader(new HereLoader())
+// Pictures inside a model as ordinary images too: the other way fetches them
+here.register(parser=>{parser.textureLoader=new T.TextureLoader(parser.options.manager);return {name:'plain-pictures'}})
 export async function model(file) {
   const path='public/'+file,bytes=await packed(path)
   return patient(async n=>{
-    const way=n||plainly?here:models,g=await (bytes?way.parseAsync(bytes.slice(0),base.href):way.loadAsync(again(new URL(file,base).href,n)))
+    const way=n||plainly||route.scripts?here:models,g=await (bytes?way.parseAsync(bytes.slice(0),base.href):way.loadAsync(again(new URL(file,base).href,n)))
     if (n && bytes) plainly=true
     return g
   },bytes?{quiet:[6000,20000],pause:[0]}:undefined)
 }
 export async function picture_(file) {
   const bytes=await packed('public/'+file)
-  if (bytes) try {
-    const url=URL.createObjectURL(new Blob([bytes],{type:/png$/.test(file)?'image/png':/jpe?g$/.test(file)?'image/jpeg':'image/webp'}))
-    try {return (await pictures.loadAsync(url)).image} finally {URL.revokeObjectURL(url)}
-  } catch {}
+  if (bytes) {
+    const blob=new Blob([bytes],{type:/png$/.test(file)?'image/png':/jpe?g$/.test(file)?'image/jpeg':'image/webp'}),url=URL.createObjectURL(blob)
+    try {return (await pictures.loadAsync(url)).image} catch {} finally {URL.revokeObjectURL(url)}
+    try {return (await pictures.loadAsync(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)}))).image} catch {}
+  }
   return patient(async n=>(await pictures.loadAsync(again(new URL(file,base).href,n))).image)
 }
 

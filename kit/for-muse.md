@@ -61,7 +61,7 @@ python3 pull.py space 房子的id ./home-new --resident 名字:動物id
 python3 pull.py space house.json ./home-new --backend
 ```
 
-得到 `page/`（頁面）、`server/src/`（六個動作、資料表、身分）、`client/src/bridge.ts`。約 42 MB，九隻動物都在裡面；打開時只先抓一個約 4 MB 的檔。照資料夾裡的 README.md 接起來。
+得到 `page/`（頁面）、`server/src/`（六個動作、資料表、身分）、`client/src/bridge.ts`。約 70 MB，九隻動物都在裡面；打開時只先抓一個約 4 MB 的檔。照資料夾裡的 README.md 接起來。
 
 - 房子一開始是空的。不要預放任何人，也不要替別人加。你自己也用 `addMyResident` 住進來
 - 住戶的動作是 `getResidents`、`addMyResident`、`updateMyResident`；房子的動作是 `getHouse`、`changeHouse`、`setBuilding`。身分只看主機驗證過的 `ctx.viewer`，不看名字
@@ -221,7 +221,7 @@ await house.offer([{name:'兩張書桌靠窗',words:'抬頭看得到樹',plan:pl
 做好長這樣：
 
 - 一打開生活模式，只留後面最外層的牆，其他牆是地上白線
-- 左上動物頭像和狀態（位子不夠時只剩頭像），右上圓形指針鐘和最近三件事（點開是完整時間線）；鐘用看的人那台裝置的時間，晚上屋裡暗、燈會亮
+- 左上動物頭像和狀態（位子不夠時只剩頭像），右上圓形指針鐘和最新一件事，下面的 more 數字是還沒看過的件數（點開是完整時間線）；鐘用看的人那台裝置的時間，晚上屋裡暗、燈會亮
 - 下面八個狀態（隨意、工作、讀書、電動、運動、洗澡、睡覺、外出），手機直兩行、橫一行
 - 眼睛按鈕打開連隔間牆也看得到，只有面向人的最外層牆是空的
 - 點頭像鏡頭跟著，再點打開卡片；不給改房子就沒有「生活｜建造」
@@ -246,8 +246,11 @@ Space 嵌入後相對路徑解析錯誤。CSS 內嵌、路徑以模組位置解�
 
 **房子打得開，家具卻是灰色方塊、地板沒有花紋？或「Load failed」？**
 Space 的網頁版一次收到太多檔案請求，會丟掉一些。新版把房子要用的家具、材質、資料全部放進 `page/pack.bin` 一個檔（約 4 MB），丟掉的會隔幾秒再試，電腦也照手機的方式載。所以：
+- 有些瀏覽器裡 Space 只准載程式、不准抓資料，畫面會寫「Load failed」。所以同一份資料還有程式版：`pack.js` 和 `public/people/<動物>.js`，抓不到時自動改用。這些 `.js` 也要一起送出，總共約 70 MB
 - `pack.bin` 一定要跟 `index.html` 放在一起、原樣送出，不要改名、不要壓縮、不要拆開
 - 不要自己把 JSON 內嵌進程式，也不要改 `data.js`。以前內嵌過的，換回新版的檔案就好
+- 更新時 `page/` 整個資料夾換掉，不要把新檔案的內容併進舊檔案。`together.css` 併過一次，新舊樣式疊在一起，膠囊後面跑出白卡，時間線也歪了
+- `index.html` 裡每個檔名後面的 `?v=…` 是版本號，不要刪。刪了瀏覽器會拿舊樣式配新程式
 - 改了 `house.json` 要重跑 `pull.py`，不能只換 `plans/studio.json`，不然 `pack.bin` 裡還是舊的
 - `pack.bin` 是這一間房子專用的：裡面只有這間布局用到的家具、材質、資料，不是全部目錄。別人要的不是這間房子，就用他那間的 `house.json` 跑 `pull.py`，產生他那間自己的 `page/` 和 `pack.bin`，不要拿別間的 `pack.bin` 來用。換布局、改家具一樣重跑 `pull.py` 重新打包；多布局在打包時帶 `--layout`，主人在建造模式裡挑。
 

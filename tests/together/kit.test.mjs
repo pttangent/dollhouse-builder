@@ -27,10 +27,17 @@ test('one house is taken with everything it needs and nothing else',()=>{
     for (const a of lib.items) for (const k of ['glb','glb_small','glb_soft','thumb']) if (a[k] && !a[k].startsWith('https:')) assert.ok(statSync(to+'/public/'+a[k]).size>0,a[k])
     assert.ok(lib.items.some(a=>a.id==='mk-loveseat'))
     // One file holds what the house needs at once, exactly as the single files are
-    const pack=readFileSync(to+'/pack.bin'),n=pack.readUInt32LE(0),list=JSON.parse(pack.subarray(4,4+n))
+    const pack=readFileSync(to+'/pack.bin'),n=pack.readUInt32LE(0),{files:list,also}=JSON.parse(pack.subarray(4,4+n))
     for (const [p,[from,size]] of Object.entries(list)) assert.ok(pack.subarray(4+n+from,4+n+from+size).equals(readFileSync(to+'/'+p)),p)
     for (const i of plan.items) {const a=lib.items.find(a=>a.id===i.asset);assert.ok(list['public/'+(a.glb_soft??a.glb_small??a.glb)],a.id)}
     assert.ok(list['plans/studio.json'] && list['public/catalogue.json'])
+    // The same once more as a script, for a page that may fetch nothing
+    assert.ok(Buffer.from(readFileSync(to+'/pack.js','utf8').match(/^dollhousePack\("pack","(.*)"\)$/m)[1],'base64').equals(pack))
+    for (const name of new Set(Object.values(also))) assert.ok(existsSync(to+'/'+name+'.js'),name)
+    // After an update no browser may put an old style sheet or script beside the new ones
+    const page=readFileSync(to+'/index.html','utf8'),v=page.match(/data-pack="(\w{10})"/)[1],map=JSON.parse(page.match(/importmap">(.*?)<\/script>/s)[1]).imports
+    for (const [,f] of page.matchAll(/(?:src|href)="(\.\/[^"]+\.(?:js|css|bin)[^"]*)"/g)) assert.ok(f.endsWith('?v='+v),f)
+    for (const f of ['./life.js','./view/materials.js','./vendor/three.core.js','three']) assert.ok(map[f]?.endsWith('?v='+v),f)
     assert.match(readFileSync(to+'/CREDITS.txt','utf8'),/^Non-commercial/)
     assert.throws(()=>py('space','loft',to),/not empty|Command failed/)
   } finally {rmSync(dir,{recursive:true})}
