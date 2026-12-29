@@ -289,3 +289,27 @@ test('a tap on a thing does what one does with it, out goes through the door and
   assert.deepEqual(p.way[0],outside)
   assert.equal((await act(h.room,h.key,'do',{thing:'nothing'})).status,404)
 })
+test('a coffee machine and whatever plays music are there to be used, and so are windows and the way out',async()=>{
+  const catalogue=JSON.parse(await readFile(new URL('../../web/public/catalogue.json',import.meta.url))),{act,arrives,enter,found,looks,map}=await import('../../web/core/people.js')
+  const court=JSON.parse(await readFile(new URL('../../web/plans/pocket-court.json',import.meta.url))),ways=map(court,catalogue),loft=map(plan,catalogue)
+  const machine=court.items.find(i=>i.asset==='mk-coffee-machine'),[first,second]=ways.activities.find(x=>x.what==='coffee').slots
+  assert.equal(ways.uses(machine.id).what,'coffee')
+  assert.ok(first.machine && first.host===machine.on)
+  // Right before it, facing it, at arm's length
+  assert.ok(Math.abs(first.at[0]-machine.at[0])<.02 && first.reach>.3 && first.reach<.5)
+  assert.ok(second.help)
+  assert.equal(loft.uses(plan.items.find(i=>i.asset==='dc-boombox').id).what,'music')
+  const pane=ways.activities.find(x=>x.what==='window'),out=ways.activities.find(x=>x.what==='out')
+  assert.equal(ways.opening([pane.centre[0],court.levels.find(l=>l.id===pane.slots[0].level).y+1.3,pane.centre[1]]),pane.thing)
+  assert.equal(ways.uses(pane.thing).what,'window')
+  assert.equal(ways.uses(out.thing).what,'out')
+  assert.equal(ways.opening([-40,1,-40]),undefined)
+  // Asked in the middle of a stair, it goes to the end of it and on from there
+  const room=found({name:'Home',plan:court,now:0}),p=enter(room,ways,looks({name:'Ann'}),'k',0,true)
+  act(room,ways,p.id,'do',{what:'sleep'},1000,'agent')
+  assert.notEqual(p.level,court.rooms.find(r=>r.id===machine.room).level)
+  for (let t=1500;t<arrives(p);t+=400) {
+    const copy=structuredClone(room)
+    assert.equal(act(copy,ways,p.id,'do',{thing:machine.id},t,'person').activity,'coffee')
+  }
+})

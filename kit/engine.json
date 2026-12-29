@@ -1,4 +1,4 @@
-{"version":1,"kb":4952,"files":[
+{"version":1,"kb":4970,"files":[
 "LICENSE",
 "LICENSE-ASSETS.md",
 "NOTICE",
@@ -66,6 +66,7 @@
 "web/style.css",
 "web/together.css",
 "web/together.js",
+"web/tunes.js",
 "web/ui/options.js",
 "web/ui/proposal.js",
 "web/vendor/LICENSE-draco",

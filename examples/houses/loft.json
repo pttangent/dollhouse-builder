@@ -62,6 +62,7 @@
   { "asset": "mk-shell-chair", "beside": "dining", "side": "behind", "yaw": 0 },
   { "asset": "mk-fruit-bowl", "on": "dining" },
   { "asset": "mk-coffee-mugs", "on": "dining", "u": 0.1 },
+  { "asset": "mk-pour-over", "on": "dining", "u": 0.9 },
   { "asset": "dh-monstera", "room": "living", "at": [ 6.4, 6.2 ] },
   { "asset": "dh-ficus", "room": "living", "at": [ 10.9, 6.3 ] },
   { "asset": "dh-snake-plant", "room": "living", "at": [ 4.0, 6.3 ] },

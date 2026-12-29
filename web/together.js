@@ -1,16 +1,17 @@
-import {CHOICES,EMOTES,KINDS,LIMITS,PARTS,map} from './core/people.js'
+import {CHOICES,EMOTES,KINDS,LIMITS,PARTS,arrives,map} from './core/people.js'
 import {hant} from './core/hant.js'
 import {own} from './data.js'
 import {looks} from './view/people.js'
 import {alone} from './core/alone.js'
 import {face} from './view/portrait.js'
 import {hud,icon} from './life.js'
+import {tunes} from './tunes.js'
 
 const NAMES={golden:['黄金猎犬','Golden retriever'],collie:['边境牧羊犬','Border collie'],shiba:['柴犬','Shiba'],husky:['哈士奇','Husky'],sake:['唐狗','Tugou'],
   blackcat:['黑猫','Black cat'],orangecat:['橘猫','Orange cat'],greycat:['灰白猫','Grey cat'],peachcat:['奶桃猫','Peach cat'],mainecoon:['缅因猫','Maine coon']}
 const PARTNAMES={coat:['毛色','Coat'],pale:['浅色','Pale'],marks:['花纹','Marks'],eyes:['眼睛','Eyes']}
 const DOING={auto:['自己找事做','Whatever it likes'],read:['看书','Read','reading'],work:['工作','Work','working'],play:['打电动','Play a game','playing a game'],bath:['洗澡','Wash','washing'],
-  exercise:['运动','Exercise','exercising'],sleep:['睡觉','Sleep','sleeping'],out:['外出','Go out','out'],rest:['坐着休息','','resting'],eat:['喝茶','','having tea'],cook:['做饭','','cooking'],
+  exercise:['运动','Exercise','exercising'],sleep:['睡觉','Sleep','sleeping'],out:['外出','Go out','out'],rest:['坐着休息','','resting'],eat:['喝茶','','having tea'],cook:['做饭','','cooking'],coffee:['煮咖啡','','making coffee'],music:['听音乐','','listening to music'],
   water:['浇花','','watering the plants'],dance:['跳舞','','dancing'],stars:['看星星','','looking at the stars'],window:['看窗外','','looking out of the window'],fridge:['找东西吃','','raiding the fridge'],
   mirror:['照镜子','','looking in the mirror'],stretch:['伸懒腰','','stretching']}
 const SHOW={greet:['打招呼','Hello'],me:['举手','Me!'],yay:['欢呼','Hooray'],banzai:['万岁','Banzai'],excited:['雀跃','Excited'],clap:['拍手叫好','Bravo'],pump:['加油','Go!'],highfive:['击掌','High five'],
@@ -29,7 +30,7 @@ export async function start(ui,editor) {
   const url=new URL(location.href),id=url.searchParams.get('home')
   // Kept by the server of a Space: one resident to each person, and the server knows who that is
   const space=!id && 'space' in document.documentElement.dataset
-  let key,state,stream,card={is:'none'},arranging=false,living=false,solo,secret,invite,draft={},shownPlan,offers=new Set(CHOICES)
+  let key,state,stream,card={is:'none'},arranging=false,living=false,solo,secret,invite,draft={},shownPlan,offers=new Set(CHOICES),ways
   const label=k=>t(...NAMES[k])
   const colour=(p,part='coat')=>p.colours[part]??kinds[p.kind]?.colours[part]??'#cccccc'
   // What a person wrote is shown as written, never turned into another script
@@ -475,16 +476,78 @@ export async function start(ui,editor) {
     const p=press
     press=null
     if (!living || view.walk.active || !p || p.id!==e.pointerId || Math.hypot(e.clientX-p.x,e.clientY-p.y)>6) return
-    const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
-    const hit=[...bodies].filter(([,b])=>b.screen && y>b.screen.y && y<b.screen.foot+8 && Math.abs(x-b.screen.x)<Math.max(16,(b.screen.foot-b.screen.y)*.34))
-      .sort((a,b)=>b[1].screen.foot-a[1].screen.foot)[0]
-    if (hit) return pick(hit[0])
+    const {at,id:thing,use,who:hit}=under(e)
+    if (hit) return pick(hit)
     if (card.is!=='none' && ui.mobile.matches) return openCard({is:'none'})
     if (space && !self()) return
-    const at=view.point(e)
-    if (at?.id) act('do',{thing:at.id})
+    if (use) {
+      point_(e,use)
+      // Whoever puts a record on wants to hear it
+      if (use.what==='music') hear(true)
+    }
+    if (thing) act('do',{thing})
     else if (at?.meta.kind==='floor') act('go',{at:at.at.toArray()})
   })
+  // What is there under the hand, and what the animal would do with it
+  function under(e) {
+    const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,at=view.point(e),near=at?view.distance(at.at.toArray()):Infinity
+    // An animal, unless something stands before it
+    const who=[...bodies].filter(([,b])=>b.screen && y>b.screen.y && y<b.screen.foot+8 && Math.abs(x-b.screen.x)<Math.max(16,(b.screen.foot-b.screen.y)*.34) && near>view.distance([b.at[0],b.at[1]+.5,b.at[2]])-.24)
+      .sort((a,b)=>b[1].screen.foot-a[1].screen.foot)[0]?.[0]
+    if (who) return {at,who}
+    const id=at?.id??(at && at.meta.kind!=='floor'?ways?.opening(at.at.toArray()):undefined)
+    return {at,id,use:id?ways?.uses(id):undefined}
+  }
+  // A word beside the pointer: read, make coffee, look out. After a tap it stays for a moment.
+  const hint=el('div',null,'use')
+  let hiding,looked=0,sure=0
+  function point_(e,use) {
+    clearTimeout(hiding)
+    const r=canvas.getBoundingClientRect(),[zh,en,ing]=DOING[use.what]
+    hint.textContent=t(zh,en||ing)
+    hint.style.transform=`translate(${Math.round(Math.max(44,Math.min(r.width-44,e.clientX-r.left)))}px,${Math.round(Math.max(40,e.clientY-r.top-16))}px) translate(-50%,-100%)`
+    names.append(hint)
+    hint.classList.add('on')
+    if (e.type!=='pointermove') {sure=performance.now()+1300;hiding=setTimeout(unpoint,1300)}
+  }
+  function unpoint() {
+    hint.classList.remove('on')
+    canvas.style.cursor=''
+  }
+  canvas.addEventListener('pointermove',e=>{
+    // A ray through the whole house is not for every pixel
+    if (!living || e.pointerType==='touch' || e.buttons || view.walk.active || space && !self()) return
+    const now=performance.now()
+    if (now<sure || now-looked<70) return
+    looked=now
+    const {use}=under(e)
+    if (!use) return unpoint()
+    point_(e,use)
+    canvas.style.cursor='pointer'
+  })
+  canvas.addEventListener('pointerleave',()=>{if (performance.now()>sure) unpoint()})
+  // ---- what plays in the house can be heard
+  const tune=tunes(),sound=button('',()=>hear(!heard))
+  let heard=false
+  sound.className='round sound'
+  sound.hidden=true
+  function hear(on) {
+    heard=on
+    sound.replaceChildren(icon(on?'tune':'hush'))
+    sound.title=on?t('关掉音乐','Turn the music off'):t('听听看','Listen')
+    sound.setAttribute('aria-label',sound.title)
+    pressed(sound,on)
+    listen()
+  }
+  function listen() {
+    const now=state?clock():0,p=living && state?.people.find(p=>['music','dance'].includes(p.doing?.what) && !String(p.doing.thing).startsWith('room:') && now>arrives(p)+(p.doing.what==='music'?2200:0))
+    const asset=(p && ui.plan.items.find(i=>i.id===p.doing.thing)?.asset)??''
+    sound.hidden=!p
+    tune.play(p && heard && !/piano/.test(asset)?/turntable|record/.test(asset)?'record':'radio':null)
+  }
+  setInterval(()=>{if (state) listen()},700)
+  hud_.root.querySelector('.corner').append(sound)
+  hear(false)
 
   // ---- the host arranges, the others see it at once
   let saving,timer
@@ -551,7 +614,11 @@ export async function start(ui,editor) {
     }
     dispatchEvent(new Event('resize'))
   }
-  const settled=()=>{try {offers=new Set(solo.ways().activities.map(x=>x.what))} catch {offers=new Set(CHOICES)}}
+  // Where one can do what in this house
+  function settled() {
+    ways=undefined
+    try {ways=solo?solo.ways():map(ui.plan,{items:[...ui.assets.values()]});offers=new Set(ways.activities.map(x=>x.what))} catch {offers=new Set(CHOICES)}
+  }
   function joinSpace() {
     outside(door({title:t('住进来','Move in'),text:t('一人一个角色。只有你能控制它。','One resident each. Only you can move yours.'),go:t('搬进来','Move in'),change:null,fresh:true,
       async done({name,kind,colours}) {
@@ -570,7 +637,7 @@ export async function start(ui,editor) {
     mode(true)
     for (let n=0;!globalThis.dollhouseSpace && n<60;n++) await new Promise(r=>setTimeout(r,200))
     if (!globalThis.dollhouseSpace) return wait(t('连不上这间房子','This house cannot be reached'),t('关掉再打开一次。如果还是这样，请告诉做这间房子的人。','Close it and open it again. If it stays like this, tell whoever made this house.'))
-    try {offers=new Set(map(ui.plan,{items:[...ui.assets.values()]}).activities.map(x=>x.what))} catch {}
+    settled()
     for (let missed=0;;) {
       // Once in any case: a page may be opened behind another
       if (!document.hidden || !state) try {await call('getResidents',{});missed=0} catch {if (++missed===3) notice('重新连线中…','Reconnecting…')}
@@ -617,7 +684,7 @@ export async function start(ui,editor) {
     await ui.run('set',next)
     if (living) hud_.light()
     shownPlan=JSON.stringify(ui.plan)
-    try {offers=new Set(map(ui.plan,{items:[...ui.assets.values()]}).activities.map(x=>x.what))} catch {offers=new Set(CHOICES)}
+    settled()
     draw()
   }
   let taken

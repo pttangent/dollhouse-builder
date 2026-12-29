@@ -34,7 +34,7 @@
  {"room":"studio","wall":"west","kind":"window","along":2.4,"width":2},
  {"room":"studio","wall":"north","kind":"window","along":1.4,"width":1.4}],
 "items":[
- {"set":"kitchen-mid-century","room":"kitchen","against":"north","along":2.0,"without":["decoration","upper","hood"]},
+ {"set":"kitchen-mid-century","room":"kitchen","against":"north","along":2.0,"without":["decoration","upper","hood"],"swap":{"appliance":"mk-coffee-machine"}},
  {"asset":"mk-oak-table","id":"table","room":"kitchen","at":[1.7,3.4],"yaw":90},
  {"asset":"ph-dining-chair-02","room":"kitchen","at":[0.95,3.4],"yaw":90},
  {"asset":"ph-dining-chair-02","room":"kitchen","at":[2.45,3.0],"yaw":-90},

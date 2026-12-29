@@ -1,7 +1,7 @@
 import {bytes,own} from '../data.js'
 import * as T from 'three'
 import {pace} from './pace.js'
-import {EMOTES,place,showing} from '../core/people.js'
+import {EMOTES,arrives,place,showing} from '../core/people.js'
 import {model as glb,picture_} from './materials.js'
 import {COMBOS,fitted,perform,screen} from './acts.js'
 import {Body,smooth,unpack} from './motion.js'
@@ -276,10 +276,12 @@ export function shade() {
   return m
 }
 
+// Head, hands and tail
+const HELD=[5,9,13,20],turnedAway=new T.Vector3(1e4,0,0)
 // Everyone in the house. The scene calls step() before each picture and hears whether anything still moves.
 export function crowd(group,request,home={}) {
   const all=new Map(),still=matchMedia('(prefers-reduced-motion: reduce)')
-  const screens=new Map(),tubs=new Map(),key=d=>d.what+d.thing+d.at.join()
+  const screens=new Map(),tubs=new Map(),tunes=new Map(),key=d=>d.what+d.thing+d.at.join()
   const point=new T.Vector3(),turned=new T.Quaternion()
   let ahead=0,last=0,after=()=>{}
   const hash=e=>e.n??=[...e.p.id].reduce((s,c)=>s+c.charCodeAt(0),0)%7
@@ -334,6 +336,11 @@ export function crowd(group,request,home={}) {
     if (x.mug && show) {
       const o=prop(e,'mug',()=>real('dc-enamel-mug',1.25))
       if (o) {o.scale.setScalar(here);o.position.copy(x.mug.at);o.rotation.set(-x.mug.tip,0,0);o.translateY(-.055)}
+    }
+    if (x.coffee && w>.45) {
+      const o=prop(e,'coffee',things.coffee),q=x.mug.at
+      o.position.copy(q)
+      o.userData.set(t,x.coffee)
     }
     if (x.can && show) {
       const o=prop(e,'can',()=>real('dc-watering-can',.62)),d=prop(e,'pour',()=>things.drops(12,.004,.02))
@@ -397,9 +404,9 @@ export function crowd(group,request,home={}) {
       s.top=y-s.at[1]-(s.high-.09)
       break
     }
-    if (s.top===undefined && (s.table || s.what==='cook' && !s.help)) {
+    if (s.top===undefined && (s.table || ['cook','coffee','music'].includes(s.what) && !s.help)) {
       // Some tops cannot be hit from above: then the size in the catalogue says it
-      const id=s.table??s.thing,known=home.size(id),y=[.42,.5,.36].map(k=>top(id,s.what==='cook'?k+.05:k)).find(y=>y!==undefined)??(known && s.at[1]+Math.min(known.h,.95))
+      const id=s.table??s.host??s.thing,known=home.size(id),y=[.42,.5,.36].map(k=>top(id,s.what==='cook'?k+.05:s.host?k-.04:k)).find(y=>y!==undefined)??(known && s.at[1]+Math.min(known.h,.95))
       if (y===undefined) return false
       const body=s.kind==='seat'?s.high-.09:0
       s.top=y-s.at[1]-body
@@ -509,7 +516,7 @@ export function crowd(group,request,home={}) {
       if (!all.size) return after(all),''
       const clock=Date.now()+ahead,time=still.matches?0:clock/1000
       let busy=''
-      const games=new Map(),baths=new Map()
+      const games=new Map(),baths=new Map(),playing=new Map()
       slides.clear()
       const wanted=new Set()
       const everyone=[...all.values()].map(e=>e.p)
@@ -579,11 +586,13 @@ export function crowd(group,request,home={}) {
             const dx=o.at[0]-at[0],dz=o.at[2]-at[2],far=Math.hypot(dx,dz),aside=dx*Math.cos(e.turn)-dz*Math.sin(e.turn)
             if (Math.abs(aside)>far*.6) {const side=aside>0?'Left':'Right';k.near[side]=Math.max(k.near[side],1-smooth((far-.72)/.3))}
           }
+          if (act && on) act.age=still.matches?12:Math.max(0,(clock-arrives(e.p))/1000)
           extra=perform(k,{time,dt:still.matches?0:dt,walk:smooth(e.walk),gone:e.trod,act:x?act:null,w:soft,n:hash(e),fetching:x?undefined:w.fetching,
             carrying:!x && w.fetched && e.p.doing?.what==='read',gesture:show?.what,gt:show?.t,five:meet,ft:since})
           if (x) {
             if (act.kind==='shower') extra.rain=true
             if (act.what==='play' && on) games.set(act.thing,[...games.get(act.thing)??[],e])
+            if ((act.what==='music' || act.what==='dance') && on && (act.what==='dance' || act.age>2.2) && home.size?.(act.thing)) playing.set(act.thing,playing.get(act.thing) || (!floor || e.floor===level))
             if (act.kind==='tub') baths.set(act.on,act)
           }
         }
@@ -630,6 +639,9 @@ export function crowd(group,request,home={}) {
         else if (gesture && gesture.at>clock && gesture.at<clock+9000) busy='walk'
         else if ((rich || act) && !away && !still.matches) busy||='idle'
       }
+      // The shade where things touch is kept while nobody walks. Whoever sways or reaches more than a finger's breadth takes it along too.
+      if (busy==='idle') for (const e of all.values()) if (e.k && e.root.visible && HELD.some(b=>e.k.bones[b].getWorldPosition(point).distanceTo(e.shade?.[b]??turnedAway)>.005)) {busy='walk';break}
+      if (busy==='walk') for (const e of all.values()) if (e.k && e.root.visible) {e.shade??={};for (const b of HELD) e.k.bones[b].getWorldPosition(e.shade[b]??=new T.Vector3())}
       home.slide?.(slides)
       if (home.ajar?.(wanted,dt)) busy='walk'
       for (const [id,g] of tubs) if (!baths.has(id)) {things.drop(g);tubs.delete(id)}
@@ -649,6 +661,16 @@ export function crowd(group,request,home={}) {
         g.matrix.elements[13]=s.at[1]+s.surface
         g.matrixWorldNeedsUpdate=true
         if (duck) {duck.position.set(.03*Math.sin(time*.4),-.02+.006*Math.sin(time*1.7),.06+.03*Math.cos(time*.33));duck.rotation.set(.05*Math.sin(time*1.7),time*.12,0)}
+      }
+      for (const [id,g] of tunes) if (!playing.has(id)) {things.drop(g);tunes.delete(id)}
+      for (const [id,seen] of playing) {
+        const b=home.size(id)
+        if (!b) continue
+        if (!tunes.has(id)) {const g=things.notes();group.add(g);tunes.set(id,g)}
+        const g=tunes.get(id)
+        g.position.set(b.matrix[12],b.matrix[13]+b.h,b.matrix[14])
+        g.visible=seen
+        g.userData.set(time)
       }
       for (const [id,g] of screens) if (!games.has(id)) {g.drop();screens.delete(id)}
       for (const [id,players] of games) {

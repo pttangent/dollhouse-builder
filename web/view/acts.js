@@ -154,6 +154,35 @@ export const poses={
     k.reach('Left',v(.2,y+.055+.03*up,.375),v(-.2,-1,0),w,{pole:[1,-.4,-.3]})
     return {pan:{paw,y,toss,up},held:true}
   },
+  // Cup under the spout, a press on the button, a wait with the nose over it, then two sips
+  coffee(k,t,w,{n,s}) {
+    const y=s.top??.48,c=(s.age??t+n*3)%18,z=s.machine?(s.reach??.42)+.125:Math.min(.44,(s.reach??.5)-.1),x=s.machine?0:.13,step=(a,b)=>smooth((c-a)/(b-a))
+    const held=1-step(.5,1.7)+step(8.2,9.4),press=step(2,2.6)*(1-step(3,3.6)),flow=c>3 && c<7.2,sip=Math.max(0,Math.sin(clamp((c-10.2)/2.4,0,1)*Math.PI),Math.sin(clamp((c-13.8)/2.4,0,1)*Math.PI))**.7
+    // Cup: at the chest, or on the tray
+    const tray=v(x,y+(s.machine?.105:.055),z),at=v(0,.41+.165*sip,.385+.035*sip).lerp(tray,1-held),lift=Math.sin(held*Math.PI)
+    at.y+=.04*lift
+    const near=1-held,wait=step(3.4,4.2)*(1-step(7.4,8.2))
+    k.spine(.06+.1*near-.06*sip,0,.03*wave(t,3)*wait,w)
+    k.head(.1+(.12-.3*nosy(k))*near-.2*sip,.1*wave(t,8)*(1-near),.13*wave(t,4.2)*wait,w)
+    // Whatever is too far for the paw it lets go of, the cup then stands by itself
+    const grip=1-step(1.7,2.2)+step(7.6,8.2),rest=(side,q)=>v(.15*q,y+.05,.36)
+    const cup=q=>v(at.x+.058*q,at.y-.01,Math.min(at.z,.47)-.005)
+    k.reach('Left',rest('Left',1).lerp(cup(1),grip),v(-1,-.6*(1-grip),-.1),w,{pole:[1,-.6,-.1]})
+    k.reach('Right',rest('Right',-1).lerp(cup(-1),grip).lerp(s.machine?v(-.06,y+.27,Math.min(.46,s.reach??.42)):v(-.12,y+.15,.42),press),v(1,-.6*(1-grip),-.1).lerp(v(.1,-.1,1),press).normalize(),w,{pole:[1,-.6,-.1]})
+    return {mug:{at,tip:.62*sip},coffee:{flow:flow && !!s.machine,top:y+.185,steam:c>4?1:0},held:true,shut:sip>.8 || wait>.5 && wave(t,4.2)>.2?1:0}
+  },
+  // The needle goes down, and from then on it is only listening
+  music(k,t,w,{n,s}) {
+    const c=(s.age??t+99)%48,y=s.top??.48,set=s.help?0:smooth(c/.7)*(1-smooth((c-2.3)/.8)),u=smooth((c-.9)/1),far=Math.min(.45,(s.reach??.4)+.1)
+    round(k,t+n*2.1,w*(1-set),7.8,['h.sway','h.cup','h.sway','h.rest'],UPPER)
+    k.spine(.04+.08*set,0,.075*wave(t,3)*(1-set),w)
+    k.head(.05+.12*set,.08*wave(t,6),.15*wave(t,3)*(1-set),w*.8)
+    if (set>.001) {
+      k.reach('Right',v(-.06,y+.24-.07*u,far),v(.1,-1,.1),w*set,{pole:[1,-.5,-.3]})
+      k.reach('Left',v(.14,y+.05,.36),v(0,-1,0),w*set,{pole:[1,-.5,-.3]})
+    }
+    return {shut:set<.1 && wave(t,15.6,n*.13)>-.55?1:0,look:set<.1?'happy_arc':''}
+  },
   water(k,t,w) {
     const pour=smooth(.5+1.1*wave(t,5)),at=v(-.1,.41+.05*pour,.36)
     k.spine(.05+.07*pour,-.06*pour,.05*pour,w)

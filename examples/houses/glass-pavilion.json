@@ -58,6 +58,7 @@
   { "asset": "mk-cluster-pendant", "room": "living", "at": [ 5.9, 5.2 ] },
   { "asset": "mk-sideboard", "id": "side", "room": "living", "against": "east", "along": 2.2 },
   { "asset": "mk-turntable", "on": "side", "u": 0.2 },
+  { "asset": "mk-pour-over", "on": "side", "u": 0.85 },
   { "asset": "mk-tide-print", "room": "living", "against": "east", "along": 2.2, "height": 1.2 },
   { "asset": "mk-corner-shower", "room": "bath", "against": "north", "along": 8.6 },
   { "asset": "mk-modern-toilet", "room": "bath", "against": "north", "along": 9.9 },

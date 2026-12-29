@@ -886,6 +886,8 @@ let hide=m.kind==='roof'?!outside || wallMode==='lines':m.kind==='ceiling' && (!
     const v=new V(x,y,z).project(camera.camera)
     return [(v.x+1)*canvas.clientWidth/2,(1-v.y)*canvas.clientHeight/2]
   }
+  // How far from the eye
+  const distance=([x,y,z])=>camera.camera.position.distanceTo(new V(x,y,z))
   function resetPreview(continuing=false){
     if(!draft) return
     for(const undo of draft.restore) undo()
@@ -1035,7 +1037,7 @@ let hide=m.kind==='roof'?!outside || wallMode==='lines':m.kind==='ceiling' && (!
     bounce.relight(light.state)
     request()
   }
-  return {people,stats,previewLamp,preview:previewPlan,project,overlay(cb){overlay=cb},lock(value){locked=value},hour,previewLight,proposal,compare(value){if (!split && value) renderer.shadowMap.needsUpdate=true;split=value;request()},walk,apply,look,screenshot,exportGLB,showBake,onEdit(cb){edits=cb},edit:(...args)=>edits(...args),
+  return {people,stats,previewLamp,preview:previewPlan,project,distance,overlay(cb){overlay=cb},lock(value){locked=value},hour,previewLight,proposal,compare(value){if (!split && value) renderer.shadowMap.needsUpdate=true;split=value;request()},walk,apply,look,screenshot,exportGLB,showBake,onEdit(cb){edits=cb},edit:(...args)=>edits(...args),
     quality:quality.choose,point,ghost,select,request,rehearsal:round,wallMode(mode){wallMode=mode;request()},get walls(){return wallMode},
     // Someone who lives here stays in the middle of the picture. null: let go.
     follow(id){followed=id;fresh=!!id;camera.controls.enablePan=!id;request()},get following(){return followed},lift(v){lift=v;request()},controls:camera.controls,get shot(){return camera.shot}}

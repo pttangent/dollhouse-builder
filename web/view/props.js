@@ -181,7 +181,56 @@ export function drops(count,thick=.004,length=.05) {
   }
   return m
 }
+let cloud
+function mist() {
+  if (cloud) return cloud
+  const c=document.createElement('canvas'),pen=c.getContext('2d'),g=pen.createRadialGradient(32,32,0,32,32,32)
+  c.width=c.height=64
+  for (const [at,a] of [[0,.9],[.4,.45],[1,0]]) g.addColorStop(at,`rgba(255,255,255,${a})`)
+  pen.fillStyle=g;pen.fillRect(0,0,64,64)
+  return cloud=new T.CanvasTexture(c)
+}
+// What runs from the spout, and steam. It stands where the cup is.
+export function coffee() {
+  const root=new T.Group(),stream=new T.Mesh(new T.CylinderGeometry(.0035,.0028,1,8).translate(0,.5,0),mat('#4a2a17',{roughness:.3})),puffs=[]
+  for (let i=0;i<5;i++) {const m=new T.Sprite(new T.SpriteMaterial({map:mist(),transparent:true,depthWrite:false}));puffs.push(m);root.add(m)}
+  root.add(stream)
+  root.userData.set=(t,{flow,top,steam})=>{
+    stream.visible=flow
+    stream.scale.y=Math.max(.01,top-root.position.y)
+    puffs.forEach((m,i)=>{
+      const u=(t*.4+i/5)%1
+      m.visible=steam>0
+      m.position.set(.018*Math.sin(t*1.7+i*2.1)*(.4+u),.05+.17*u,.02*Math.cos(t*1.3+i))
+      m.scale.setScalar(.05+.09*u)
+      m.material.opacity=.42*steam*Math.sin(u*Math.PI)
+    })
+  }
+  return root
+}
+// Notes that rise from whatever plays, one after the other, and face whoever looks
+let signs
+export function notes() {
+  signs??=['\u266a','\u266b'].map(text=>{
+    const c=document.createElement('canvas'),pen=c.getContext('2d')
+    c.width=c.height=96
+    pen.font='700 76px "Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2","Noto Music",sans-serif';pen.textAlign='center';pen.textBaseline='middle'
+    pen.lineWidth=9;pen.lineJoin='round';pen.strokeStyle='#fffaf0';pen.strokeText(text,48,50);pen.fillStyle='#c4562f';pen.fillText(text,48,50)
+    const map=new T.CanvasTexture(c)
+    map.colorSpace=T.SRGBColorSpace
+    return map
+  })
+  const root=new T.Group(),all=[0,1,2,3].map(i=>{const s=new T.Sprite(new T.SpriteMaterial({map:signs[i%2],transparent:true,depthWrite:false,toneMapped:false}));root.add(s);return s})
+  root.userData.set=t=>all.forEach((s,i)=>{
+    const u=(t*.24+i/4)%1
+    s.position.set(.13*Math.sin(t*1.1+i*1.9)+.07*(i-1.5),.06+.62*u,.05*Math.cos(t+i))
+    s.scale.setScalar(.13*Math.min(1,u*5))
+    s.material.opacity=Math.min(1,u*6)*Math.min(1,(1-u)*2.6)
+    s.material.rotation=.22*Math.sin(t*1.6+i)
+  })
+  return root
+}
 export function drop(o) {
   o.removeFromParent()
-  o.traverse(m=>{if (m.isMesh) {m.geometry.dispose();m.material.dispose()}})
+  o.traverse(m=>{if (m.isSprite) m.material.dispose();if (m.isMesh) {m.geometry.dispose();m.material.dispose()}})
 }

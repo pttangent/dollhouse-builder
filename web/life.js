@@ -10,7 +10,8 @@ const ICONS={
   bath:'M2 12h20m-19 0q0 8 9 8t9-8M6 12V6a2.500 2.500 0 0 1 5 0M7 20l-1 2m11-2 1 2',exercise:'M4 9v6m3-8v10m10-10v10m3-8v6M7 12h10',
   sleep:'M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10zM15 4h5l-5 5h5',out:'M4 21V3h11v18M2 21h15M11 12h.1M18 12h5m-2-2 2 2-2 2',
   eye:'M2 12q4-7 10-7t10 7q-4 7-10 7T2 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
-  note:'M3 4h18v13H11l-5 4v-4H3zM8 9h8m-8 4h5',whole:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',more:'M5 12h14M12 5v14'
+  note:'M3 4h18v13H11l-5 4v-4H3zM8 9h8m-8 4h5',whole:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',more:'M5 12h14M12 5v14',
+  tune:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',hush:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 3l18 18'
 }
 export const icon=k=>{
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path')

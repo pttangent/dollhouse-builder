@@ -11,6 +11,8 @@ const ALONE={
   rest:[['沙发陷下去刚刚好。','The seat sinks in just right.'],['听得到冰箱的声音。','I can hear the fridge.'],['脚不想动。','My feet are staying here.']],
   eat:[['有点烫。','A bit hot.'],['留最后一口。','Saving the last bite.'],['饼干配茶。','A biscuit with it.']],
   cook:[['盐放过了吗？','Did I salt this?'],['快焦了，翻面！','Nearly burnt. Flip!'],['闻起来可以了。','Smells ready.']],
+  coffee:[['香味先到了。','The smell gets here first.'],['慢慢滴，不催你。','Drip away, no hurry.'],['胡子沾到奶泡了。','Foam on my whiskers.'],['今天第几杯？','Which cup is this today?']],
+  music:[['这段最好听。','This bit is the best.'],['换面再听一次。','Flip it and once more.'],['耳朵自己在动。','My ears move by themselves.'],['小声一点刚刚好。','Just loud enough.']],
   water:[['新叶子！','A new leaf!'],['土还是干的。','The soil is still dry.'],['这盆昨天浇过吗？','Did I water this one yesterday?']],
   dance:[['这首我会！','I know this one!'],['左、右、转圈。','Left, right, turn.'],['尾巴跟不上。','My tail is behind the beat.']],
   stars:[['那颗在闪。','That one twinkles.'],['云快走开。','Move along, cloud.'],['找到了，三颗一排。','There. Three in a row.']],
@@ -29,6 +31,8 @@ const BESIDE={
   rest:[['{n}坐得好近。','{n} sits close.'],['{n}刚刚叹气了。','{n} just sighed.']],
   eat:[['分{n}一半。','Half for {n}.'],['{n}的杯子比较大。','{n} has the bigger cup.']],
   cook:[['{n}偷吃了一块。','{n} stole a piece.'],['{n}切，我炒。','{n} chops, I fry.']],
+  coffee:[['也帮{n}做一杯。','One for {n} too.'],['{n}那杯比较香。','{n} got the better cup.']],
+  music:[['{n}也在点头。','{n} is nodding too.'],['下一张换{n}选。','{n} picks the next one.']],
   dance:[['{n}踩到我了。','{n} stepped on my foot.'],['学{n}的动作。','Copying {n}.']],
   stars:[['{n}看到了吗？','Did {n} see that?']],
   window:[['{n}也看到那只鸟了。','{n} saw the bird too.']]

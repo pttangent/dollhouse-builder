@@ -8,18 +8,18 @@ export const SPEED=.8
 export const KINDS=['golden','collie','shiba','husky','sake','blackcat','orangecat','greycat','peachcat','mainecoon']
 // What a person can choose. With auto the animal finds something by itself, and may also do the small things.
 export const CHOICES=['auto','read','work','play','bath','exercise','sleep','out']
-export const SMALL=['rest','eat','cook','water','dance','stars','window','fridge','mirror','stretch']
+export const SMALL=['rest','eat','cook','coffee','music','water','dance','stars','window','fridge','mirror','stretch']
 // Whoever does the same thing as somebody else ends up beside them.
 export const ACTIVITIES=[...CHOICES.slice(1),...SMALL]
 // How often one would think of it, and for how many seconds
-const HABITS={read:[3,140],work:[1.5,120],play:[3,140],bath:[.7,90],exercise:[1.2,60],sleep:[.5,150],rest:[2.5,80],eat:[3,70],cook:[2,60],
+const HABITS={read:[3,140],work:[1.5,120],play:[3,140],bath:[.7,90],exercise:[1.2,60],sleep:[.5,150],rest:[2.5,80],eat:[3,70],cook:[2,60],coffee:[2.2,48],music:[1.8,75],
   water:[2.5,30],dance:[1,45],stars:[1.5,50],window:[3,40],fridge:[1.5,12],mirror:[1.5,16],stretch:[2,16]}
 const RISE=750, FETCH=1500
 // What one can show with paws and face, and for how many seconds: whole rounds of the gesture. Alone, or to somebody.
 export const EMOTES={greet:3.4,me:4.8,yay:4,banzai:4,excited:3.7,clap:4.2,pump:3.4,highfive:4,hug:3.4,hum:6.4,hum_smile:6.4,hum_wink:4,wink:3.4,laugh:4.3,proud:4,confused:2.6,think:6,oops:4.5,shy:4,please:3.4,
   come:3.9,look:4.8,bow:2.8,eat:6,full:4.8,sleepy:5.4,asleep:6,shocked:3.2,blank:4,sad:4,angry:3.7,frustrated:3.7,scared:3.4,dizzy:4.5}
 // What an animal left to itself may show while it does something, and what it shows when it has company
-const MOODS={read:['think','hum'],work:['think','confused','sleepy'],play:['yay','frustrated','excited'],rest:['hum_smile','sleepy'],eat:['full','hum'],cook:['proud'],window:['look'],stars:['shocked'],mirror:['wink'],dance:['hum_wink']}
+const MOODS={read:['think','hum'],work:['think','confused','sleepy'],play:['yay','frustrated','excited'],rest:['hum_smile','sleepy'],eat:['full','hum'],cook:['proud'],music:['hum_smile','hum'],window:['look'],stars:['shocked'],mirror:['wink'],dance:['hum_wink']}
 const COMPANY=['greet','laugh','clap','wink','highfive']
 export const PARTS=['coat','pale','marks','eyes']
 export const LIMITS={people:24,name:24,status:60,say:140,message:500,mail:60,said:20,errand:300,errands:12,invites:40,knocks:20,perMinute:20}
@@ -147,6 +147,24 @@ export function map(plan,catalogue) {
   const sits=new Map(chairs.map(b=>[b,onto(b,'seat')]).filter(([,s])=>s.length))
   const find=(what,test,slots)=>bodies.filter(b=>test(b.asset,words(b.asset))).map(b=>({what,thing:b.id??b.item.id,centre:b.center,slots:slots(b)})).filter(x=>x.slots.length)
   const close=(b,s,gap)=>{const q=add(b.center,b.f,b.d/2+gap);return {...s,at:mm([q[0],s.at[1],q[1]]),face:Math.atan2(-b.f[0],-b.f[1])}}
+  // Right before a small thing, as close as what it stands on allows. reach: how far ahead its front is then.
+  function before(b) {
+    let h=b
+    while (h.item.on) {const next=bodies.find(o=>idOf(o)===h.item.on);if (!next || next===h) break;h=next}
+    const level=levelOf(b),along=(o,n)=>Math.abs(o.f[0]*n[0]+o.f[1]*n[1])*o.d/2+Math.abs(right(o.f)[0]*n[0]+right(o.f)[1]*n[1])*o.w/2
+    for (const n of [b.f,h.f,b.f.map(v=>-v),right(b.f),right(b.f).map(v=>-v)]) {
+      const edge=(h.center[0]-b.center[0])*n[0]+(h.center[1]-b.center[1])*n[1]+along(h,n),q=add(b.center,n,edge+.34),node=free(level,q,.42,undefined,[])
+      if (node<0) continue
+      return [{at:mm([q[0],floorOf(level),q[1]]),level,face:Math.atan2(-n[0],-n[1]),kind:'stand',node,host:idOf(h),reach:Math.round((edge+.34-along(b,n))*1000)/1000}]
+    }
+    return []
+  }
+  // Whoever comes second stands beside the first
+  const beside=(b,wish,kind,more)=>{
+    const [one]=before(b)
+    return one?[one,...round(b,wish,kind,.7).filter(s=>Math.hypot(s.at[0]-one.at[0],s.at[2]-one.at[2])>.6).map(s=>({...s,...more}))]:[]
+  }
+  const player=w=>/boombox|radio|turntable|record player|cassette|tape-recorder|smart-speaker/.test(w)
   // An open patch of floor with room for swinging arms
   function patch(r,taken=[]) {
     const [x,z]=middle(r),reach=size(r),spots=[]
@@ -205,6 +223,9 @@ export function map(plan,catalogue) {
     ...tables.map(t=>({what:'eat',thing:t.id??t.item.id,centre:t.center,slots:[...sits].flatMap(([,s])=>s.filter(q=>q.table===idOf(t)))}))
       .map((x,i)=>x.slots.length>1?x:{...x,slots:[...x.slots,...round(tables[i],[[tables[i].w/2+.3,-tables[i].d/2],[-tables[i].w/2-.3,-tables[i].d/2],[0,.3]],'stand',.55)]}).filter(x=>x.slots.length),
     ...find('cook',(a,w)=>/stove|cooker|\bhob\b/.test(w) && a.mount==='floor' && !/barrel/.test(a.id),b=>round(b,[[0,.34],[-.62,.36],[.62,.36]],'stand',.6).map((s,i)=>i?{...s,help:true}:close(b,s,.34))),
+    ...find('coffee',(a,w)=>/coffee-machine|espresso|pour-over|coffee maker/.test(w),b=>beside(b,[[-.64,.5],[.64,.5]],'stand',{help:true})).map(x=>({...x,machine:!/pour-over/.test(labels(bodies.find(b=>idOf(b)===x.thing).asset))}))
+      .map(({machine,...x})=>({...x,slots:x.slots.map(s=>({...s,...(machine?{machine}:{})}))})),
+    ...find('music',(a,w)=>player(w),b=>beside(b,[[-.66,.7],[.66,.7],[-.5,1.4],[.5,1.4]],'stand',{help:true})),
     ...find('sleep',(a,w)=>bed(a) && a.mount==='floor' && a.size[1]<1.7 && !/bunk|raised|garden|planter/.test(w),b=>onto(b,'bed')),
     ...find('water',a=>a.category==='plant' && a.mount==='floor' && a.size[1]<2.4,b=>round(b,[[0,.4],[.5,.2],[-.5,.2]],'stand',.8)),
     ...find('fridge',(a,w)=>/fridge|refrigerator/.test(w) && a.mount==='floor',b=>round(b,[[0,.32]],'stand',.6).map(s=>close(b,s,.4))),
@@ -256,14 +277,23 @@ export function map(plan,catalogue) {
   const way_=exit()
   if (way_) spotsFor.push({what:'out',...way_})
   const shelves=bodies.filter(b=>/book/.test(words(b.asset)) && b.item && tall(b)>.5 && b.asset.mount==='floor').map(b=>({id:idOf(b),centre:b.center,level:levelOf(b),slots:round(b,[[0,.3],[-.4,.3],[.4,.3]],'stand',.6)})).filter(x=>x.slots.length)
-  const FIRST=['sleep','bath','play','work','eat','cook','water','dance','stars','fridge','mirror','rest','read']
+  const FIRST=['sleep','bath','play','work','eat','cook','coffee','music','water','dance','stars','fridge','mirror','rest','read']
   return {
     activities:spotsFor,shelves,
+    // The window or the way out at a point on a wall
+    opening(at) {
+      for (const x of spotsFor) {
+        const o=(x.what==='window' || x.what==='out') && p.openings.find(o=>o.id===x.thing)
+        if (!o) continue
+        const y=at[1]-floorOf(home.find(r=>r.id===o.room).level),low=o.sill??0
+        if (Math.hypot(at[0]-x.centre[0],at[2]-x.centre[1])<o.width/2+.08 && y>low-.1 && y<low+(o.height??2.1)+.15) return x.thing
+      }
+    },
     // What one can do with a thing somebody points at: the thing, or whatever it stands on
     uses(id) {
       for (let k=0;k<4 && id && id!=='floor';k++) {
         if (shelves.some(s=>s.id===id)) return {what:'read',shelf:id}
-        const x=spotsFor.filter(x=>!x.loose && x.what!=='window' && x.what!=='out' && (x.thing===id || x.slots.some(s=>s.on===id))).sort((a,b)=>FIRST.indexOf(a.what)-FIRST.indexOf(b.what))[0]
+        const x=spotsFor.filter(x=>!x.loose && (x.thing===id || x.slots.some(s=>s.on===id))).sort((a,b)=>FIRST.indexOf(a.what)-FIRST.indexOf(b.what))[0]
         if (x) return {what:x.what,thing:x.thing,on:x.thing===id?undefined:id}
         id=p.items.find(i=>i.id===id)?.on
       }
@@ -592,12 +622,14 @@ function towards(person,to,now) {
   if (Math.hypot(...v)>.01) {delete person.way;person.face=person.look=Math.atan2(...v)}
 }
 const chance=s=>{let h=2166136261;for (const c of s) h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return ((h^h>>>13)>>>0)/4294967296}
+// When somebody is there and starts
+export const arrives=p=>(p.since??0)+(p.way?long(p)*1000:0)
 // What somebody shows at this moment: what was asked for, else, left to itself, now and then something of its own. Worked out from the clock,
 // so that every screen shows the same and nobody has to be told. Those who do a thing together laugh and cheer together.
 export function showing(p,now,others=[]) {
   const g=p.gesture
   if (g && now-g.at<(g.name==='emote'?EMOTES[g.what]??0:2.6)*1000) return g
-  if ((p.mode??'auto')!=='auto' || !p.doing || !place(p,now).there || ['sleep','out','bath','exercise'].includes(p.doing.what)) return
+  if ((p.mode??'auto')!=='auto' || !p.doing || !place(p,now).there || ['sleep','out','bath','exercise','coffee'].includes(p.doing.what)) return
   const {what,thing}=p.doing,mates=others.filter(q=>q!==p && q.doing?.what===what && q.doing.thing===thing && place(q,now).there),every=26000
   const share=mates.length?thing+what:p.id,at=Math.floor((now/every)+chance(share))
   const start=(at-chance(share))*every+(mates.length?chance(p.id)*700:0),r=chance(share+at)
@@ -614,16 +646,33 @@ const mine=(person,by)=>by==='agent' && (person.mode??'auto')!=='auto' && no('ch
 function free_(person,now,by,ms) {person.mode='auto';person.until=now+ms}
 function route(room,person,ways,now,node,via,face) {
   const here=place(person,now),settled=person.doing && here.there
-  const from=settled && person.node!=null?person.node:ways.node(levelAt(room,here.at),[here.at[0],here.at[2]])
+  let from=settled && person.node!=null?person.node:ways.node(levelAt(room,here.at),[here.at[0],here.at[2]]),steps=[]
+  // In the middle of a stair there is no turning off: up or down to the end of it first
+  const floors=room.plan.levels??[],aloft=at=>!floors.some(l=>Math.abs(l.y-at[1])<.06)
+  if (here.moving && aloft(here.at)) for (const q of rest_(person,now)) {
+    steps.push(q)
+    if (!aloft(q)) {from=ways.node(levelAt(room,q),[q[0],q[2]]);break}
+  }
   const legs=from<0?[]:via>=0?[ways.way(from,via),ways.way(via,node)]:[ways.way(from,node)]
   if (!legs.length || legs.some(l=>!l)) return
   // Seated, the floor beside the seat is the first step
-  const back=settled && person.doing.tail?[...person.doing.tail].reverse():settled?[]:[here.at]
+  const back=settled && person.doing.tail?[...person.doing.tail].reverse():settled?[]:[here.at,...steps]
   let first=[...back,...(back.length && !person.doing?.tail?legs[0].slice(1):legs[0])]
   if (first.length<2) first.push(ways.spot(via>=0?via:node).at)
   const way=via>=0?[...first,...legs[1].slice(1)]:first
   if (way.length<2) way.push(way[0])
   return {way,since:now+(settled?RISE:0),fetch:face===undefined?undefined:{i:first.length-1,face}}
+}
+// What is left of its way
+function rest_(p,now) {
+  let left=(now-p.since)/1000*SPEED
+  for (let i=1;i<p.way.length;i++) {
+    const d=Math.hypot(...p.way[i].map((n,k)=>n-p.way[i-1][k]))
+    if (left<d) return p.way.slice(i)
+    left-=d
+    if (p.fetch?.i===i) left=Math.max(0,left-FETCH/1000*SPEED)
+  }
+  return []
 }
 function begin(room,ways,person,what,now,{thing,on,shelf,random=Math.random}={}) {
   const others=Object.values(room.people).filter(p=>p!==person)

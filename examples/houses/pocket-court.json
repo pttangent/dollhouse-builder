@@ -56,7 +56,7 @@
   { "asset": "mk-tumble-dryer", "room": "store", "against": "east", "along": 9.9 },
   { "asset": "mk-linen-tower", "room": "store", "against": "east", "along": 10.7 },
   { "asset": "mk-linen-hamper", "room": "store", "at": [ 7.1, 11.9 ] },
-  { "set": "kitchen-nordic", "room": "living", "against": "north", "along": 2 },
+  { "set": "kitchen-nordic", "room": "living", "against": "north", "along": 2, "swap": { "appliance": "mk-coffee-machine" } },
   { "asset": "mk-extension-table", "id": "table", "room": "living", "at": [ 4.9, 1.5 ] },
   { "asset": "mk-fork-chair", "beside": "table", "side": "left", "yaw": 90 },
   { "asset": "mk-fork-chair", "beside": "table", "side": "right", "yaw": -90 },
